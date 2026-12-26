@@ -1,0 +1,112 @@
+<header class="plus-header">
+  <button type="button" aria-label="Kembali" onclick="goBackFromPlus()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  </button>
+  <h1>NALAR Plus</h1>
+</header>
+
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 360 250">
+    <g fill="#FFC233">
+      <path d="M30 31l2.7 6.3 6.3 2.7-6.3 2.7-2.7 6.3-2.7-6.3-6.3-2.7 6.3-2.7z"/>
+      <path d="M330 23l2.1 4.9 4.9 2.1-4.9 2.1-2.1 4.9-2.1-4.9-4.9-2.1 4.9-2.1z"/>
+      <path d="M62 100l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/>
+      <path d="M308 108l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+      <path d="M95 16l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z"/>
+      <path d="M275 71l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z"/>
+    </g>
+    <path d="M30 190q150 70 300 0l-45 38q-105 40-210 0z" fill="#0A3A86"/>
+    <ellipse cx="180" cy="190" rx="150" ry="36" fill="#3D86F0"/>
+    <use href="/assets/nalar-plus-scenes.svg#b-lab_cek_fakta" x="30" y="82" width="120" height="137"/>
+    <use href="/assets/nalar-plus-scenes.svg#b-rumah" x="212" y="84" width="118" height="134"/>
+    <use href="/assets/nalar-plus-scenes.svg#b-sekolah" x="103" y="70" width="154" height="175"/>
+  </svg>
+  <svg class="coin" viewBox="-40 -34 80 72">
+    <path d="M-34 0v9a34 27 0 0 0 68 0V0z" fill="#CC7600"/>
+    <ellipse rx="34" ry="27" fill="#FF9600"/>
+    <path d="M0 0C-4-10-18-10-18 0S-4 10 0 0 4-10 18-10 18 10 0 0z" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<div class="title">
+  <h2 id="hh">Belajar tanpa menunggu energi pulih</h2>
+  <p id="hp">Plus menghapus batas Energi Otak, jadi kamu bisa terus berlatih.</p>
+  <div class="chip">Energi Otak kamu sekarang <b id="myE">8/10</b></div>
+</div>
+
+<h2 class="sec">Coba dulu mode Plus</h2>
+<p class="sub">Satu soal per mode. Tidak memakai energi.</p>
+<div class="mds">
+  <button type="button" class="md" onclick="tryMode(0)">
+    <svg viewBox="-90 -165 180 205" aria-hidden="true"><use href="/assets/nalar-plus-scenes.svg#b-lab_cek_fakta"/></svg>
+    <span><b>Uji Bukti</b><small>Cocokkan bukti dengan klaim</small></span><em>Coba</em>
+  </button>
+  <button type="button" class="md" onclick="tryMode(1)">
+    <svg viewBox="-90 -165 180 205" aria-hidden="true"><use href="/assets/nalar-plus-scenes.svg#b-sekolah"/></svg>
+    <span><b>Susun Argumen</b><small>Rangkai alasan jadi kesimpulan</small></span><em>Coba</em>
+  </button>
+  <button type="button" class="md" onclick="tryMode(2)">
+    <svg viewBox="-90 -165 180 205" aria-hidden="true"><use href="/assets/nalar-plus-scenes.svg#b-rumah"/></svg>
+    <span><b>Simulasi Kasus</b><small>Ambil keputusan, lihat akibatnya</small></span><em>Coba</em>
+  </button>
+</div>
+
+<h2 class="sec">Gratis atau Plus</h2>
+<div class="cmp">
+  <div class="r hd0"><span></span><span>Gratis</span><span>Plus</span></div>
+  <div class="r"><span>Energi Otak</span><span><i class="n">10</i></span><span><i class="y">∞</i></span></div>
+  <div class="r"><span>3 mode Lab dasar</span><span><i class="y" role="img" aria-label="Ada">✓</i></span><span><i class="y" role="img" aria-label="Ada">✓</i></span></div>
+  <div class="r"><span>3 mode Lab lanjutan</span><span><i class="n" role="img" aria-label="Tidak ada">–</i></span><span><i class="y" role="img" aria-label="Ada">✓</i></span></div>
+  <div class="r"><span>Koleksi kasus dan tantangan lanjutan</span><span><i class="n">–</i></span><span><i class="y">✓</i></span></div>
+  <div class="r"><span>Penjelasan lanjutan dan pembanding sumber</span><span><i class="n">–</i></span><span><i class="y">✓</i></span></div>
+  <div class="r"><span>Tanpa iklan</span><span><i class="n" role="img" aria-label="Tidak ada">–</i></span><span><i class="y" role="img" aria-label="Ada">✓</i></span></div>
+  <div class="r"><span>Analisis Nala mendalam</span><span><i class="n" role="img" aria-label="Tidak ada">–</i></span><span><i class="y" role="img" aria-label="Ada">✓</i></span></div>
+  <div class="r"><span>Statistik rinci dan riwayat</span><span><i class="n" role="img" aria-label="Tidak ada">–</i></span><span><i class="y" role="img" aria-label="Ada">✓</i></span></div>
+  <div class="r"><span>Bingkai dan banner profil</span><span><i class="n" role="img" aria-label="Tidak ada">–</i></span><span><i class="y" role="img" aria-label="Ada">✓</i></span></div>
+</div>
+
+<h2 class="sec">Pilih paket</h2>
+<p class="sub">Harga contoh, belum final.</p>
+<div class="plans" id="planCardsContainer" role="radiogroup" aria-label="Paket langganan">
+  <button type="button" class="plan plan-card on selected" role="radio" aria-checked="true" onclick="selectPlan('1 Bulan','Rp 29.000',this)">
+    <b>1 Bulan</b><small>Rp 29.000 / bulan</small><span class="t">Rp 29.000</span>
+  </button>
+  <button type="button" class="plan plan-card" role="radio" aria-checked="false" onclick="selectPlan('3 Bulan','Rp 79.000',this)">
+    <b>3 Bulan<em>Hemat 9%</em></b><small>Rp 26.333 / bulan</small><span class="t">Rp 79.000</span>
+  </button>
+  <button type="button" class="plan plan-card" role="radio" aria-checked="false" onclick="selectPlan('12 Bulan','Rp 249.000',this)">
+    <span class="rb">Paling hemat</span><b>12 Bulan<em>Hemat 28%</em></b><small>Rp 20.750 / bulan</small><span class="t">Rp 249.000</span>
+  </button>
+</div>
+
+<p class="sub fine">Energi tanpa batas tidak berarti Nala tanpa batas. Nala punya batas pemakaian wajar yang ditampilkan terpisah.</p>
+<div class="bar">
+  <p class="bill" id="bill">Ditagih Rp 29.000 untuk 1 bulan</p>
+  <button type="button" class="go" id="btnActivatePlus" onclick="activatePlus()"><span id="btnActivatePlusLabel">Mulai NALAR Plus</span></button>
+  <button type="button" class="lnk" onclick="openPlusInfoModal()">Lihat isi lengkap NALAR Plus</button>
+</div>
+
+<div class="ov" id="qz" onclick="closePlusQuiz(event)">
+  <div class="sh" role="dialog" aria-modal="true" aria-labelledby="qt">
+    <h3 id="qt"></h3><p id="qq"></p><div id="qa"></div><p id="qf" role="status"></p>
+    <button type="button" class="go" onclick="closePlusQuiz()">Tutup</button>
+  </div>
+</div>
+<div class="ov" id="ov" onclick="closePlusInfo(event)">
+  <div class="sh" role="dialog" aria-modal="true" aria-label="Isi NALAR Plus">
+    <h3>Isi NALAR Plus</h3>
+    <ul>
+      <li>Semua fitur NALAR Gratis.</li>
+      <li>Keenam mode Lab, termasuk Uji Bukti, Susun Argumen, dan Simulasi Kasus.</li>
+      <li>Energi Otak tanpa batas, tanpa menunggu pulih dan tanpa menonton iklan.</li>
+      <li>Tanpa iklan.</li>
+      <li>Koleksi kasus dan tantangan lanjutan.</li>
+      <li>Analisis Nala lebih mendalam, dengan batas pemakaian wajar yang transparan.</li>
+      <li>Penjelasan lanjutan dan pembanding sumber.</li>
+      <li>Statistik keterampilan rinci dan riwayat analisis lengkap.</li>
+      <li>Bingkai, avatar, dan banner profil. Hanya kosmetik, tidak memengaruhi belajar.</li>
+    </ul>
+    <button type="button" class="go" onclick="closePlusInfo()">Tutup</button>
+  </div>
+</div>
+<div class="toast" id="plusToast" role="status" aria-live="polite"></div>

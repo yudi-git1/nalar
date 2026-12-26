@@ -1,0 +1,15 @@
+
+<button aria-label="Buka Profil" class="top-status-stat h-10 w-10 p-0 flex items-center justify-center shrink-0" id="topProfileButton" onclick="navigateTo('profil')" title="Buka Profil" type="button">
+<span class="block h-9 w-9 rounded-full bg-gradient-to-b from-[#66B8FF] to-[#1769E8] p-0.5">
+<span class="grid h-full w-full place-items-center overflow-hidden rounded-full bg-blue-100 text-sm font-extrabold text-[#1769E8]" id="topProfileAvatarFallback">N</span>
+<img alt="" class="h-full w-full rounded-full object-cover" id="topProfileAvatarImage" style="display:none"/>
+</span>
+</button>
+<button aria-label="Buka kalender streak" class="top-status-stat h-10 rounded-full px-2.5 flex items-center justify-center gap-1.5 shrink-0 font-display font-extrabold text-sm" id="topStreakButton" onclick="openStreakCalendar()" title="Buka kalender aktivitas belajar" type="button">
+<span aria-hidden="true" class="w-5 h-5 flex items-center justify-center" id="topStreakFlame"></span>
+<span class="text-main" id="topStreakCount">0</span>
+</button>
+<button aria-label="Buka Energi Otak" class="top-status-stat h-10 rounded-full px-2.5 flex items-center justify-center gap-1.5 shrink-0 font-display font-extrabold text-sm" id="topEnergyButton" onclick="navigateTo('plus')" title="Buka Energi Otak" type="button">
+<svg aria-hidden="true" class="w-5 h-5" viewbox="70 10 1160 1160"><use href="#nb-utuh"></use></svg>
+<span class="text-main" id="topEnergyText">8</span>
+</button>

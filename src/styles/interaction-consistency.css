@@ -1,0 +1,395 @@
+#appModal {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: rgba(20, 41, 75, .45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease-out;
+}
+
+#appModal.hidden {
+  display: none !important;
+}
+
+#appModal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#appModal.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#appModal #appModalContent {
+  display: contents;
+}
+
+#appModal #appModalContent .app-modal-panel,
+#appModal #profileAvatarDialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 20px 28px;
+  border: 0;
+  border-radius: 22px 22px 0 0;
+  background: #FFFFFF;
+  box-shadow: none;
+  color: #14294B;
+  transform: translateY(100%);
+  transition: transform 250ms ease-out;
+  animation: none;
+}
+
+#appModal #appModalContent .app-modal-panel {
+  margin: 0;
+}
+
+#appModal #profileAvatarDialog {
+  display: none;
+}
+
+#appModal.is-avatar-picker #appModalContent {
+  display: none;
+}
+
+#appModal.is-avatar-picker #profileAvatarDialog:not(.hidden) {
+  display: block;
+}
+
+#appModal.is-open #appModalContent .app-modal-panel,
+#appModal.is-open #profileAvatarDialog:not(.hidden) {
+  transform: translateY(0);
+}
+
+#appModal.is-closing #appModalContent .app-modal-panel,
+#appModal.is-closing #profileAvatarDialog:not(.hidden) {
+  transform: translateY(100%);
+}
+
+#appModal .app-modal-panel > .flex.items-start {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+#appModal #modalTitle {
+  margin-top: 0;
+}
+
+#appModal.is-avatar-picker .app-modal-panel,
+#appModal.is-avatar-picker #appModalContent {
+  display: none;
+}
+
+#appModal #modalBody button {
+  min-height: 50px;
+  border-radius: 14px !important;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+}
+
+#appModal #modalBody button[class*="border-slate-200"],
+#appModal #modalBody button.nalar-modal-secondary,
+#appModal #modalBody button.language-option,
+#appModal #modalBody button.opt {
+  border: 2px solid #E2E8F3 !important;
+  border-bottom-width: 5px !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+  color: #14294B !important;
+}
+
+#appModal #modalBody button.language-option.is-selected,
+#appModal #modalBody button.opt.sel {
+  background: #E3EEFF !important;
+}
+
+#appModal #modalBody button[class*="bg-[#1769E8]"],
+#appModal #modalBody button[class*="bg-gradient"],
+#appModal #modalBody button.nalar-modal-primary {
+  border: 0 !important;
+  background: #1769E8 !important;
+  background-image: none !important;
+  box-shadow: 0 5px 0 #0E4CAE !important;
+  color: #FFFFFF !important;
+  font-weight: 800;
+}
+
+#appModal #modalBody button.nalar-modal-danger {
+  border: 0 !important;
+  background: #D84545 !important;
+  box-shadow: 0 5px 0 #A92E2E !important;
+  color: #FFFFFF !important;
+  font-weight: 800;
+}
+
+#appModal #modalBody .nalar-modal-actions--logout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+#appModal #modalBody .nalar-modal-actions--logout button {
+  font-size: 16px;
+}
+
+#appModal #modalBody button.bg-emerald-500 {
+  background: #22A56A !important;
+  box-shadow: 0 5px 0 #16764B !important;
+  color: #FFFFFF !important;
+}
+
+#appModal #modalBody button:active,
+#appModal #profileAvatarDialog .avatar-picker-upload:active,
+#appModal #profileAvatarDialog .avatar-picker-actions button:active,
+#view-profil .profile-actions button:active,
+#view-profil .profile-section-row > button:active,
+#view-profil .profile-plus button:active,
+#view-profil .profile-list button:active,
+#view-pengaturan .settings-row:active {
+  transform: translateY(4px);
+}
+
+#appModal button:focus-visible,
+#view-profil button:focus-visible,
+#view-pengaturan button:focus-visible {
+  outline: 3px solid #FFAE36;
+  outline-offset: 3px;
+}
+
+#appModal #profileAvatarDialog .avatar-picker-panel {
+  gap: 16px;
+}
+
+#appModal #profileAvatarDialog .avatar-picker-upload {
+  box-shadow: none;
+}
+
+#appModal #profileAvatarDialog .avatar-picker-cancel {
+  box-shadow: none;
+}
+
+#appModal #profileAvatarDialog .avatar-picker-save {
+  box-shadow: 0 5px 0 #0E4CAE;
+}
+
+#view-profil .profile-actions button,
+#view-profil .profile-plus button {
+  min-height: 50px;
+  border: 2px solid #E2E8F3;
+  border-bottom-width: 5px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: none;
+  color: #14294B;
+  font-weight: 800;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+}
+
+#view-profil .profile-actions button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: #FFC233;
+  box-shadow: 0 4px 0 #C97F14;
+  color: #14294B;
+}
+
+#view-profil .profile-actions .profile-action-share {
+  background: #0E4CAE;
+  box-shadow: 0 4px 0 #0B1A33;
+  color: #FFFFFF;
+}
+
+#view-profil .profile-actions button:active {
+  box-shadow: 0 1px 0 #C97F14;
+}
+
+#view-profil .profile-actions .profile-action-share:active {
+  box-shadow: 0 1px 0 #0B1A33;
+}
+
+#view-profil .profile-plus button {
+  color: #1769E8;
+}
+
+#view-profil .profile-list button,
+#view-pengaturan .settings-row {
+  transition: transform 120ms ease, background-color 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #appModal,
+  #appModal #appModalContent .app-modal-panel,
+  #appModal #profileAvatarDialog,
+  #appModal #modalBody button,
+  #appModal #profileAvatarDialog .avatar-picker-upload,
+  #appModal #profileAvatarDialog .avatar-picker-actions button,
+  #view-profil .profile-actions button,
+  #view-profil .profile-plus button,
+  #view-profil .profile-list button,
+  #view-pengaturan .settings-row,
+  #topStatusBar .nalar-app-header__promo {
+    transition: none;
+  }
+}
+
+#appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active, #view-rank.active, #view-profil.active, #view-pengaturan.active, #view-plus.active, #view-streak.active)) #topStatusBar.nalar-app-header {
+  min-height: 72px;
+  flex-wrap: nowrap;
+  align-content: normal;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active, #view-rank.active, #view-profil.active, #view-pengaturan.active, #view-plus.active, #view-streak.active)) #topStatusBar #topProfileButton {
+  order: 0;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  margin-left: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+
+#appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active, #view-rank.active, #view-profil.active, #view-pengaturan.active, #view-plus.active, #view-streak.active)) .nalar-app-header__avatar {
+  width: 46px;
+  height: 46px;
+  border: 3px solid #FFFFFF;
+  background: #1769E8;
+  box-shadow: 0 3px 0 #A7BDE2;
+  color: #FFFFFF;
+}
+
+#appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active, #view-rank.active, #view-profil.active, #view-pengaturan.active, #view-plus.active, #view-streak.active)) #topStatusBar .top-status-stat {
+  min-height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 0 #C4D5EE;
+  color: #14294B;
+}
+
+#appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active, #view-rank.active, #view-profil.active, #view-pengaturan.active, #view-plus.active, #view-streak.active)) #topStatusBar #topEnergyButton svg {
+  width: 25px;
+  height: 25px;
+}
+
+#appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active, #view-rank.active, #view-profil.active, #view-pengaturan.active, #view-plus.active, #view-streak.active)) .nalar-app-header__promo {
+  display: none;
+}
+
+@media (max-width: 360px) {
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active, #view-rank.active, #view-profil.active, #view-pengaturan.active, #view-plus.active, #view-streak.active)) #topStatusBar.nalar-app-header {
+    gap: 8px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active, #view-rank.active, #view-profil.active, #view-pengaturan.active, #view-plus.active, #view-streak.active)) #topStatusBar .top-status-stat {
+    min-height: 46px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}
+
+@media (min-width: 1000px) {
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) {
+    grid-template-columns: 240px minmax(0, 1fr) 320px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) #topStatusBar.nalar-app-header {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: stretch;
+    height: 100%;
+    min-height: 100vh;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: space-between;
+    gap: 12px 0;
+    padding: 12px 20px;
+    border-left: 1px solid #D5E2F4;
+    background: #FFFFFF;
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) #topStatusBar #topProfileButton {
+    order: 0;
+    margin-left: 0;
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) #topStatusBar #topStreakButton {
+    order: 1;
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) #topStatusBar #topEnergyButton {
+    order: 2;
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) #topStatusBar .nalar-app-header__promo {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    order: 3;
+    margin-top: 12px;
+    padding: 18px;
+    border: 2px solid #D5E2F4;
+    border-bottom-width: 5px;
+    border-radius: 20px;
+    background: #14294B;
+    box-shadow: 0 5px 0 #0B1A33;
+    color: #FFFFFF;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) #topStatusBar .nalar-app-header__promo b {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) #topStatusBar .nalar-app-header__promo small {
+    color: #DCE9FC;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) #topStatusBar .nalar-app-header__promo span {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: #FFC233;
+    box-shadow: 0 4px 0 #C97F14;
+    color: #14294B;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  #appView:has(:is(#view-jalur.active, #view-lab.active, #view-jelajah.active, #view-liga.active)) #topStatusBar .nalar-app-header__promo:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #0B1A33;
+  }
+}

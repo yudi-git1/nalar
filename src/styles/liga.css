@@ -1,0 +1,444 @@
+#appView #view-liga.active {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: #14294B;
+  font-family: var(--nalar-font);
+}
+
+.liga-page {
+  width: min(100%, 640px);
+  margin: 0 auto;
+  padding: 0 0 24px;
+}
+
+.league-rank-hero {
+  margin-bottom: 22px;
+  padding: 16px 14px;
+  border-radius: 24px;
+  background: #1769E8;
+  box-shadow: 0 7px 0 #0E4CAE;
+  color: #FFFFFF;
+  text-align: center;
+}
+
+.league-rank-hero__medal {
+  display: grid;
+  height: 150px;
+  place-items: center;
+}
+
+.league-rank-hero__medal .rank-vector-badge {
+  width: 170px !important;
+  height: 150px !important;
+}
+
+.league-rank-hero h2 {
+  margin: 4px 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.league-rank-hero__progress {
+  height: 14px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #0E4CAE;
+}
+
+.league-rank-hero__progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #FFC233;
+  transition: width 250ms ease;
+}
+
+.league-rank-hero__status {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.league-rank-hero__status small {
+  font-size: 12px;
+}
+
+.league-rank-hero__tiers {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.league-rank-hero__tiers button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 13px;
+  background: #0E4CAE;
+  color: #FFFFFF;
+  font-weight: 800;
+}
+
+.league-rank-hero__tiers button[aria-pressed="true"] {
+  background: #FFAE36;
+  box-shadow: 0 4px 0 #C97F14;
+  color: #14294B;
+}
+
+.league-rank-hero__tracks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 16px;
+  padding: 8px 6px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  color: #14294B;
+}
+
+.league-rank-hero__tracks button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4px 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.league-rank-hero__tracks button[aria-pressed="true"] {
+  border-color: #1769E8;
+  background: #E3EEFF;
+}
+
+.league-rank-hero__tracks .rank-vector-badge {
+  width: 44px !important;
+  height: 42px !important;
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+
+.league-rank-hero__tracks .rank-is-locked {
+  filter: grayscale(1);
+  opacity: .45;
+}
+
+.league-rank-hero button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.league-rank-hero button:focus-visible,
+.liga-tabs button:focus-visible,
+.liga-card button:focus-visible {
+  outline: 3px solid #FFAE36;
+  outline-offset: 3px;
+}
+
+.liga-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 5px;
+  border-radius: 16px;
+  background: #E2E8F3;
+}
+
+.liga-tabs .liga-tab {
+  min-width: 0;
+  min-height: 42px;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #5B6B88;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.liga-tabs .liga-tab.active {
+  background: #FFFFFF;
+  box-shadow: 0 4px 0 #B9CDF0;
+  color: #1769E8;
+}
+
+#view-liga .liga-panel.hidden {
+  display: none !important;
+}
+
+.liga-podium {
+  display: grid;
+  width: 100%;
+  max-width: 600px;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 8px;
+  align-items: end;
+  margin: 8px auto 14px;
+  text-align: center;
+}
+
+.liga-podium__place {
+  min-width: 0;
+}
+
+.liga-podium__place > b {
+  display: block;
+  overflow: hidden;
+  margin: 6px 0;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.liga-avatar {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #DCE9FC;
+  color: #1769E8;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.liga-avatar--gold {
+  background: #FFAE36;
+  color: #14294B;
+}
+
+.liga-avatar--silver {
+  background: #E2E8F3;
+}
+
+.liga-avatar--bronze {
+  background: #F7D8BF;
+  color: #9B4D0A;
+}
+
+.liga-avatar--sky {
+  background: #DCEEFF;
+}
+
+.liga-avatar--rose {
+  background: #FCE1E6;
+  color: #B23C56;
+}
+
+.liga-podium__block {
+  display: grid;
+  align-content: start;
+  height: 88px;
+  padding-top: 12px;
+  border-radius: 16px 16px 6px 6px;
+  background: #14294B;
+  box-shadow: 0 6px 0 #0B1A33;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.liga-podium__block small {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.liga-podium__place--1 .liga-podium__block {
+  height: 116px;
+  background: #1769E8;
+  box-shadow: 0 6px 0 #0E4CAE;
+}
+
+.liga-podium__place--3 .liga-podium__block {
+  height: 88px;
+}
+
+.liga-leader-row {
+  display: grid;
+  grid-template-columns: 24px 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 2px solid #E2E8F3;
+  border-bottom-width: 5px;
+  border-radius: 16px;
+  background: #FFFFFF;
+}
+
+.liga-leader-row__place {
+  color: #5B6B88;
+  font-weight: 800;
+  text-align: center;
+}
+
+.liga-leader-row .liga-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 15px;
+}
+
+.liga-leader-row__name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.liga-leader-row__xp {
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.liga-leader-row--you {
+  border-color: #1769E8;
+  background: #E3EEFF;
+}
+
+.liga-avatar--you {
+  background: #1769E8;
+  color: #FFFFFF;
+}
+
+.liga-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.liga-card {
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 2px solid #E2E8F3;
+  border-bottom-width: 6px;
+  border-radius: 20px;
+  background: #FFFFFF;
+}
+
+.liga-stat-grid .liga-card {
+  margin: 0;
+}
+
+.liga-card small,
+.liga-card > span {
+  display: block;
+  color: #5B6B88;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.liga-card > b {
+  display: block;
+  font-size: 22px;
+}
+
+.liga-card__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #E2E8F3;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.liga-card__line:last-child {
+  border-bottom: 0;
+}
+
+.liga-card--reward > b {
+  margin: 4px 0;
+  color: #1769E8;
+}
+
+.liga-card--gold {
+  background: #FFF7E6;
+}
+
+.liga-card--gold > b {
+  color: #A85D00;
+}
+
+.liga-card--weekly {
+  background: linear-gradient(110deg, #FFF5DF, #E2F1FF);
+}
+
+.liga-card--weekly > b {
+  margin: 4px 0;
+}
+
+.liga-weekly-progress {
+  height: 10px;
+  margin: 12px 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #E2E8F3;
+}
+
+.liga-weekly-progress i {
+  display: block;
+  width: 12%;
+  height: 100%;
+  border-radius: inherit;
+  background: #1769E8;
+}
+
+.liga-card--weekly button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #FFAE36;
+  box-shadow: 0 4px 0 #C97F14;
+  color: #14294B;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.liga-card--weekly button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+@media (min-width: 720px) {
+  .liga-page {
+    width: min(100%, 640px);
+  }
+
+  .liga-podium {
+    max-width: 600px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .league-rank-hero__progress i {
+    transition: none;
+  }
+}

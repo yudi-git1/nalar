@@ -1,0 +1,262 @@
+#view-pengaturan.active {
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  background: #F5F8FE;
+  color: #14294B;
+}
+
+.settings-page {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 8px 0 48px;
+}
+
+.settings-header {
+  margin-bottom: 4px;
+}
+
+.settings-page > h2 {
+  margin: 26px 4px 10px;
+  color: #14294B;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.settings-list {
+  overflow: hidden;
+  border: 2px solid #E2E8F3;
+  border-bottom-width: 5px;
+  border-radius: 18px;
+  background: #FFFFFF;
+}
+
+.settings-row {
+  display: grid;
+  width: 100%;
+  min-height: 68px;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 14px;
+  padding: 14px 16px;
+  border: 0;
+  border-top: 1px solid #E2E8F3;
+  background: transparent;
+  color: #14294B;
+  text-align: left;
+  font: inherit;
+}
+
+button.settings-row {
+  appearance: none;
+  cursor: pointer;
+}
+
+.settings-list > .settings-row:first-child,
+.settings-list > button.settings-row:first-child {
+  border-top: 0;
+}
+
+.settings-row__icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: #E3EEFF;
+  color: #1769E8;
+}
+
+.settings-row__icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.settings-row__copy strong,
+.settings-row__copy small {
+  display: block;
+}
+
+.settings-row__copy strong {
+  font-size: 15px;
+}
+
+.settings-row__copy small {
+  color: #5B6B88;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.settings-row__value {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #5B6B88;
+}
+
+.settings-row__value b {
+  font-size: 13px;
+}
+
+.settings-row__value i,
+.settings-row__chevron {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  color: #9AA6BC;
+}
+
+.settings-row__value svg,
+.settings-row__chevron svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.settings-hidden {
+  display: none;
+}
+
+.settings-switch {
+  position: relative;
+  width: 54px;
+  height: 32px;
+  border: 0;
+  border-radius: 16px;
+  background: #C9D2E3;
+  box-shadow: 0 3px 0 #A9B5CD;
+}
+
+.settings-switch::after {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  content: "";
+  transition: transform 150ms ease;
+}
+
+.settings-switch[aria-pressed="true"] {
+  background: #1769E8;
+  box-shadow: 0 3px 0 #0E4CAE;
+}
+
+.settings-switch[aria-pressed="true"]::after {
+  transform: translateX(22px);
+}
+
+.settings-row--learning {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+
+.settings-segment {
+  position: relative;
+  grid-column: 1/-1;
+  display: flex;
+  gap: 0;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #E8EEF9;
+}
+
+.settings-segment::before {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 2);
+  border-radius: 10px;
+  background: #1769E8;
+  box-shadow: 0 3px 0 #0E4CAE;
+  content: "";
+  transition: transform 300ms cubic-bezier(.34, 1.5, .64, 1);
+}
+
+.settings-segment:has(button:nth-child(2)[aria-pressed="true"])::before {
+  transform: translateX(100%);
+}
+
+.settings-segment button {
+  position: relative;
+  z-index: 1;
+  min-height: 38px;
+  flex: 1;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #5B6B88;
+  font-weight: 800;
+  transition: color 200ms ease;
+}
+
+.settings-segment button[aria-pressed="true"] {
+  color: #FFFFFF;
+}
+
+.settings-list--logout {
+  margin-top: 28px;
+}
+
+.settings-list--logout .settings-row {
+  color: #C93C3C;
+}
+
+.settings-list--logout .settings-row__icon {
+  background: #FFE9E9;
+  color: #C93C3C;
+}
+
+.settings-list--logout .settings-row__copy strong {
+  color: #C93C3C;
+}
+
+@media (max-width: 639px) {
+  .settings-page {
+    width: calc(100% + 32px);
+    max-width: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .settings-page {
+    width: min(100%, 640px);
+  }
+}
+
+@media (min-width: 1000px) {
+  #appView:has(#view-pengaturan.active) {
+    grid-template-columns: 240px minmax(0, 1fr) 320px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #appView:has(#view-pengaturan.active) #topStatusBar.nalar-app-header {
+    grid-column: 3;
+    grid-row: 1;
+    min-height: 100vh;
+  }
+  #appView:has(#view-pengaturan.active) #mainScrollArea {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-switch::after,
+  .settings-segment::before,
+  .settings-segment button {
+    transition: none;
+  }
+}

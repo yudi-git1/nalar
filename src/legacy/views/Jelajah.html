@@ -1,0 +1,140 @@
+
+<div class="relative mt-2 mb-3">
+<div class="hero-banner p-4 pl-5 pr-2 text-white flex items-center justify-between min-h-[114px]">
+<div class="max-w-[56%] z-10">
+<h1 class="text-2xl font-extrabold leading-tight">Jelajah</h1>
+<p class="text-xs text-blue-100 font-semibold mt-1 leading-snug">Temukan informasi nyata dari berbagai sumber tepercaya.</p>
+</div>
+<!-- Maskot Robot Penjelajah dengan Topi Safari, Globe, Peta & Pin Merah -->
+<div class="w-[155px] -mt-5 -mb-3 shrink-0 float-anim">
+<svg class="w-full h-auto drop-shadow-md" viewbox="0 0 180 135">
+<circle cx="38" cy="84" fill="#4BA8FF" r="34"></circle>
+<path d="M22 65 Q38 60 44 76 Q32 88 20 82 Z" fill="#22C55E"></path>
+<path d="M46 82 Q60 80 62 96 Q48 106 42 94 Z" fill="#22C55E"></path>
+<path d="M156 14 C148 14 143 20 143 27 C143 36 156 47 156 47 C156 47 169 36 169 27 C169 20 164 14 156 14 Z" fill="#EF4444"></path>
+<circle cx="156" cy="26" fill="#FFFFFF" r="4.5"></circle>
+<rect fill="#1E355E" height="58" rx="28" width="64" x="78" y="26"></rect>
+<ellipse cx="110" cy="30" fill="#F5C370" rx="44" ry="11"></ellipse>
+<path d="M84 28 C84 10, 136 10, 136 28 Z" fill="#FFE09E"></path>
+<circle cx="110" cy="18" fill="#2A85FF" r="6"></circle>
+<circle cx="96" cy="52" fill="#FFFFFF" r="7"></circle>
+<circle cx="96" cy="52" fill="#182C54" r="4"></circle>
+<path d="M126 48 L119 52 L126 56" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="3"></path>
+<polygon fill="#FFB703" points="106,57 114,57 110,63"></polygon>
+<polygon fill="#FFF3D6" points="68,84 96,78 122,84 146,78 142,114 118,118 94,112 64,118" stroke="#E5B973" stroke-width="2"></polygon>
+<path d="M82 95 Q102 88 114 102 T134 94" fill="none" stroke="#EF4444" stroke-dasharray="4 3" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+</div>
+ Search Bar & Tombol Filter 
+<div class="flex items-center gap-2 mb-3">
+<div class="nalar-card flex-1 h-11 rounded-full px-4 flex items-center gap-2.5">
+<svg class="w-4 h-4 text-[#1769E8] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+</svg>
+<input class="bg-transparent w-full text-xs font-semibold text-main placeholder:text-sub focus:outline-none" id="exploreSearchInput" oninput="filterExplore()" placeholder="Cari topik, berita, atau fakta..." type="text"/>
+</div>
+<button aria-label="Reset Filter" class="nalar-card w-11 h-11 rounded-full flex items-center justify-center text-[#1769E8] shrink-0" onclick="resetExplore()" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewbox="0 0 24 24">
+<line x1="4" x2="20" y1="6" y2="6"></line><circle cx="9" cy="6" fill="currentColor" r="2"></circle>
+<line x1="4" x2="20" y1="12" y2="12"></line><circle cx="15" cy="12" fill="currentColor" r="2"></circle>
+<line x1="4" x2="20" y1="18" y2="18"></line><circle cx="10" cy="18" fill="currentColor" r="2"></circle>
+</svg>
+</button>
+</div>
+ Filter Pills Horizontal 
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3" id="categoryRow">
+<button class="cat-pill active px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#1769E8] text-white shadow-sm shrink-0" onclick="setCategory('Semua', this)" type="button"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .1 0M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18"></path></svg> Semua</button>
+<button class="cat-pill nalar-card px-3.5 py-1.5 rounded-full text-xs font-bold text-main shrink-0" onclick="setCategory('Berita', this)" type="button"> Berita</button>
+<button class="cat-pill nalar-card px-3.5 py-1.5 rounded-full text-xs font-bold text-main shrink-0" onclick="setCategory('Sains', this)" type="button"> Sains</button>
+<button class="cat-pill nalar-card px-3.5 py-1.5 rounded-full text-xs font-bold text-main shrink-0" onclick="setCategory('Teknologi', this)" type="button"> Teknologi</button>
+<button class="cat-pill nalar-card px-3.5 py-1.5 rounded-full text-xs font-bold text-main shrink-0" onclick="setCategory('Lingkungan', this)" type="button"> Lingkungan</button>
+</div>
+ Topik Populer 
+<div class="flex items-center justify-between mb-2.5">
+<h2 class="font-display font-extrabold text-base text-main flex items-center gap-1.5"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 2 3 2 3 2-2 2-5 2-8z"></path></svg> Topik Populer</h2>
+<button class="text-xs font-extrabold text-[#1769E8]" onclick="resetExplore()" type="button">Lihat Semua <svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div class="flex gap-3 overflow-x-auto no-scrollbar pb-3 mb-3">
+<div class="min-w-[155px] w-[155px] rounded-[22px] overflow-hidden bg-gradient-to-b from-[#FFE6CE] to-[#FBD3AE] shadow-sm border border-orange-200/70 shrink-0 cursor-pointer active:scale-95 transition" onclick="openArticle('Pemilu 2024: Fakta di Balik Suara', 'Politik • Topik Populer', 'Pelajari cara membedakan klaim kampanye, membaca metodologi lembaga survei yang sah, dan memeriksa rekapitulasi suara resmi berbasis data terbuka.')">
+<div class="h-24 relative bg-gradient-to-b from-[#EF4444] via-[#FFFFFF] to-[#F7D6B5] flex items-center justify-center">
+<div class="w-16 h-16 rounded-2xl bg-[#1769E8] shadow-md flex flex-col items-center justify-center text-white">
+<div class="w-8 h-6 bg-white rounded-sm -mt-4 mb-1 flex items-center justify-center text-[#EF4444] font-black text-xs shadow"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12l5 5 9-10"></path></svg></div>
+<div class="w-10 h-1 bg-[#0B4399] rounded"></div>
+</div>
+<span class="absolute bottom-1.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white text-[#B45309] text-[10px] font-extrabold shadow-sm">Politik</span>
+</div>
+<div class="p-3 pt-2 flex flex-col justify-between h-[76px]">
+<h3 class="font-display font-extrabold text-xs text-main leading-snug">Pemilu 2024:<br/>Fakta di Balik Suara</h3>
+<div class="flex justify-end">
+<span class="w-6 h-6 rounded-full bg-[#1769E8] text-white flex items-center justify-center text-xs font-bold"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+</div>
+</div>
+</div>
+<div class="min-w-[162px] w-[162px] rounded-[22px] overflow-hidden bg-gradient-to-b from-[#B9E8FF] to-[#CBEFD9] shadow-sm border border-emerald-200/70 shrink-0 cursor-pointer active:scale-95 transition" onclick="openArticle('Perubahan Iklim: Apa yang Bisa Kita Lakukan?', 'Lingkungan • Topik Populer', 'Tinjauan bukti ilmiah mengenai kenaikan suhu rata-rata global, penyebab emisi gas rumah kaca, serta aksi kolektif maupun pribadi yang terukur dampaknya.')">
+<div class="h-24 relative flex items-center justify-center">
+<span class="text-5xl"></span>
+<span class="text-2xl -ml-2 mt-3"></span>
+<span class="absolute bottom-1.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white text-[#15803D] text-[10px] font-extrabold shadow-sm">Lingkungan</span>
+</div>
+<div class="p-3 pt-2 flex flex-col justify-between h-[76px]">
+<h3 class="font-display font-extrabold text-xs text-main leading-snug">Perubahan Iklim:<br/>Apa yang Bisa Kita Lakukan?</h3>
+<div class="flex justify-end">
+<span class="w-6 h-6 rounded-full bg-[#1769E8] text-white flex items-center justify-center text-xs font-bold"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+</div>
+</div>
+</div>
+<div class="min-w-[155px] w-[155px] rounded-[22px] overflow-hidden bg-gradient-to-b from-[#CBE5FF] to-[#DCEEFF] shadow-sm border border-blue-200/70 shrink-0 cursor-pointer active:scale-95 transition" onclick="openArticle('AI: Peluang atau Ancaman?', 'Teknologi • Topik Populer', 'Memahami cara kerja kecerdasan buatan generatif, potensi kesalahan informasi (halusinasi AI), deepfake, dan etika pemanfaatan teknologi secara kritis.')">
+<div class="h-24 relative flex items-center justify-center">
+<div class="w-12 h-16 rounded-xl bg-[#1E428A] border-2 border-[#60A5FA] flex items-center justify-center text-white font-display font-extrabold text-base shadow-md">AI</div>
+<span class="absolute bottom-1.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white text-[#1769E8] text-[10px] font-extrabold shadow-sm">Teknologi</span>
+</div>
+<div class="p-3 pt-2 flex flex-col justify-between h-[76px]">
+<h3 class="font-display font-extrabold text-xs text-main leading-snug">AI: Peluang<br/>atau Ancaman?</h3>
+<div class="flex justify-end">
+<span class="w-6 h-6 rounded-full bg-[#1769E8] text-white flex items-center justify-center text-xs font-bold"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+</div>
+</div>
+</div>
+</div>
+ Berita & Fakta Terkini 
+<div class="flex items-center justify-between mb-2.5">
+<h2 class="font-display font-extrabold text-base text-main flex items-center gap-1.5"> Berita &amp; Fakta Terkini</h2>
+<button class="text-xs font-extrabold text-[#1769E8]" onclick="resetExplore()" type="button">Lihat Semua <svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div class="space-y-2.5" id="newsList">
+<article class="news-card nalar-card p-2.5 flex items-center gap-3 cursor-pointer" data-cat="Sains Berita" onclick="openArticle('NASA Kembali Luncurkan Misi Eksplorasi ke Bulan', 'Sains • 2 jam lalu', 'Misi robotik terbaru membawa instrumen pemetaan cadangan air es di kutub selatan Bulan sebagai persiapan pendaratan berawak program Artemis.')">
+<div class="w-24 h-16 rounded-2xl bg-gradient-to-b from-[#3B82F6] to-[#93C5FD] flex items-center justify-center text-3xl shrink-0"></div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 text-[10px] font-bold">
+<span class="px-2 py-0.5 rounded-full bg-blue-100 text-[#1769E8]">Sains</span>
+<span class="text-sub">• 2 jam lalu</span>
+</div>
+<h3 class="font-display font-extrabold text-[13px] text-main leading-snug mt-1">NASA Kembali Luncurkan Misi Eksplorasi ke Bulan</h3>
+</div>
+<span class="w-7 h-7 rounded-full bg-blue-50 text-[#1769E8] flex items-center justify-center font-bold shrink-0"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+</article>
+<article class="news-card nalar-card p-2.5 flex items-center gap-3 cursor-pointer" data-cat="Teknologi Berita" onclick="openArticle('Waspada! Penipuan Digital Semakin Canggih', 'Teknologi • 3 jam lalu', 'Pelaku kejahatan siber memakai rekayasa sosial (social engineering) dengan tautan palsu dan kloning suara AI. Selalu verifikasi kanal resmi sebelum klik atau transfer.')">
+<div class="w-24 h-16 rounded-2xl bg-gradient-to-br from-[#0F2952] to-[#1769E8] flex items-center justify-center text-3xl shrink-0"></div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 text-[10px] font-bold">
+<span class="px-2 py-0.5 rounded-full bg-sky-100 text-[#0284C7]">Teknologi</span>
+<span class="text-sub">• 3 jam lalu</span>
+</div>
+<h3 class="font-display font-extrabold text-[13px] text-main leading-snug mt-1">Waspada! Penipuan Digital Semakin Canggih</h3>
+</div>
+<span class="w-7 h-7 rounded-full bg-blue-50 text-[#1769E8] flex items-center justify-center font-bold shrink-0"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+</article>
+<article class="news-card nalar-card p-2.5 flex items-center gap-3 cursor-pointer" data-cat="Lingkungan Berita" onclick="openArticle('Indonesia Perkuat Komitmen untuk Jaga Hutan Tropis', 'Lingkungan • 5 jam lalu', 'Pemantauan satelit real-time dan rehabilitasi lahan gambut membantu menekan laju deforestasi serta melindungi keanekaragaman hayati nusantara.')">
+<div class="w-24 h-16 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#22C55E] flex items-center justify-center text-3xl shrink-0"></div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 text-[10px] font-bold">
+<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#15803D]">Lingkungan</span>
+<span class="text-sub">• 5 jam lalu</span>
+</div>
+<h3 class="font-display font-extrabold text-[13px] text-main leading-snug mt-1">Indonesia Perkuat Komitmen untuk Jaga Hutan Tropis</h3>
+</div>
+<span class="w-7 h-7 rounded-full bg-blue-50 text-[#1769E8] flex items-center justify-center font-bold shrink-0"><svg aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+</article>
+</div>

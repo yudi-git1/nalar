@@ -1,0 +1,453 @@
+:root {
+  --nalar-blue: #1769E8;
+  --nalar-blue-dark: #0E4CAE;
+  --nalar-ink: #14294B;
+  --nalar-muted: #5F6F82;
+  --nalar-surface: #FFFFFF;
+  --nalar-background: #F5F8FE;
+  --nalar-blue-soft: #DCE9FC;
+  --nalar-border: #D5E2F4;
+  --nalar-orange: #FFAE36;
+  --nalar-green: #22A56A;
+  --nalar-red: #E34D59;
+  --nalar-radius-control: 14px;
+  --nalar-radius-card: 20px;
+  --nalar-radius-panel: 24px;
+  --nalar-shadow-card: 0 4px 0 #D5E2F4;
+  --nalar-shadow-button: 0 5px 0 var(--nalar-blue-dark);
+  --nalar-font: 'Plus Jakarta Sans', sans-serif;
+}
+
+body.app-mode {
+  font-family: var(--nalar-font);
+  background: var(--nalar-background);
+  color: var(--nalar-ink);
+}
+
+body.app-mode #appView:not([hidden]) {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--nalar-background);
+}
+
+#appView #topStatusBar.nalar-app-header {
+  z-index: 20;
+  display: flex;
+  min-height: 62px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
+  border-bottom: 1px solid var(--nalar-border);
+  background: var(--nalar-surface);
+}
+
+.nalar-app-header .top-status-stat {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: var(--nalar-radius-control);
+  background: transparent;
+  color: var(--nalar-ink);
+  font: 800 14px/1 var(--nalar-font);
+  cursor: pointer;
+}
+
+.nalar-app-header .top-status-stat:active {
+  transform: translateY(1px);
+}
+
+.nalar-app-header__profile {
+  width: 44px;
+  padding: 2px;
+}
+
+.nalar-app-header__avatar {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--nalar-blue);
+  border-radius: 50%;
+  background: var(--nalar-blue-soft);
+  color: var(--nalar-blue);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.nalar-app-header__avatar img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nalar-app-header__stat {
+  padding: 0 10px;
+}
+
+.nalar-app-header__flame {
+  display: inline-grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  color: var(--nalar-orange);
+}
+
+.nalar-app-header__flame svg {
+  width: 100%;
+  height: 100%;
+}
+
+.nalar-app-header #topEnergyButton {
+  color: var(--nalar-blue);
+}
+
+.nalar-app-header #topEnergyButton svg {
+  width: 21px;
+  height: 21px;
+}
+
+.nalar-app-nav.bottom-nav,
+#appView .nalar-app-nav.bottom-nav {
+  position: absolute;
+  z-index: 30;
+  inset: auto 0 calc(env(safe-area-inset-bottom, 0px)) 0;
+  display: grid;
+  width: 100%;
+  height: 76px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  justify-content: initial;
+  gap: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-top: 1px solid var(--nalar-border);
+  border-radius: 0;
+  background: var(--nalar-surface);
+  box-shadow: 0 -4px 16px rgba(20, 41, 75, 0.05);
+  transform: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.nalar-app-nav .bottom-nav-brand,
+.nalar-app-nav .nav-selector {
+  display: none;
+}
+
+.nalar-app-nav .nav-btn {
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: var(--nalar-radius-control);
+  background: transparent;
+  color: var(--nalar-muted);
+  font: 700 11px/1.2 var(--nalar-font);
+  cursor: pointer;
+}
+
+.nalar-app-nav .nav-btn svg {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 auto;
+  transition: none;
+}
+
+.nalar-app-nav .nav-btn .a {
+  fill: var(--nalar-blue);
+}
+
+.nalar-app-nav .nav-btn .b {
+  fill: #9CC0F7;
+}
+
+.nalar-app-nav .nav-btn.active {
+  background: var(--nalar-blue-soft);
+  color: var(--nalar-blue-dark);
+}
+
+.nalar-app-nav .nav-btn .nav-text {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 800;
+}
+
+#appView #mainScrollArea {
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 12px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+  scrollbar-width: none;
+}
+
+#appView #mainScrollArea::-webkit-scrollbar {
+  display: none;
+}
+
+.nalar-button3d {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--nalar-radius-control);
+  background: var(--nalar-blue);
+  box-shadow: var(--nalar-shadow-button);
+  color: #FFFFFF;
+  font: 800 14px/1.2 var(--nalar-font);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.nalar-button3d:hover {
+  background: #2877EC;
+}
+
+.nalar-button3d:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--nalar-blue-dark);
+}
+
+.nalar-button3d--secondary {
+  border: 1px solid var(--nalar-border);
+  background: var(--nalar-surface);
+  box-shadow: 0 4px 0 var(--nalar-border);
+  color: var(--nalar-ink);
+}
+
+.nalar-button3d--secondary:hover {
+  background: #F8FAFE;
+}
+
+.nalar-button3d--warning {
+  background: var(--nalar-orange);
+  box-shadow: 0 5px 0 #D58619;
+  color: var(--nalar-ink);
+}
+
+.nalar-button3d--warning:hover {
+  background: #FFBB51;
+}
+
+.nalar-shared-card {
+  border: 1px solid var(--nalar-border);
+  border-radius: var(--nalar-radius-card);
+  background: var(--nalar-surface);
+  box-shadow: var(--nalar-shadow-card);
+  color: var(--nalar-ink);
+}
+
+.nalar-bottom-sheet {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(20, 41, 75, 0.45);
+}
+
+.nalar-bottom-sheet__panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 20px 20px 28px;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: #FFFFFF;
+  box-shadow: none;
+  color: var(--nalar-ink);
+  outline: none;
+  animation: nalar-sheet-enter 250ms ease-out;
+}
+
+.nalar-bottom-sheet__handle {
+  width: 38px;
+  height: 4px;
+  margin: 0 auto 14px;
+  border-radius: 99px;
+  background: #C7D3E5;
+}
+
+.nalar-bottom-sheet__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nalar-bottom-sheet__heading h2 {
+  margin: 0;
+  color: var(--nalar-ink);
+  font: 800 20px/1.25 var(--nalar-font);
+}
+
+.nalar-bottom-sheet__close {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--nalar-border);
+  border-radius: 50%;
+  background: var(--nalar-surface);
+  color: var(--nalar-ink);
+  cursor: pointer;
+}
+
+.nalar-bottom-sheet__close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.nalar-bottom-sheet__content {
+  padding-top: 16px;
+}
+
+.nalar-building-definitions {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.nalar-building-sprite {
+  display: block;
+  width: 180px;
+  height: 205px;
+  overflow: visible;
+}
+
+.nalar-button3d:focus-visible,
+.nalar-app-header button:focus-visible,
+.nalar-app-nav .nav-btn:focus-visible,
+.nalar-bottom-sheet button:focus-visible {
+  outline: 3px solid #F3A72F;
+  outline-offset: 3px;
+}
+
+@keyframes nalar-sheet-enter {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (min-width: 1000px) {
+  body.app-mode #appView:not([hidden]) {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: 76px minmax(0, 1fr);
+  }
+
+  #appView #topStatusBar.nalar-app-header {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    padding: 10px 32px;
+  }
+
+  #appView #mainScrollArea {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 28px 36px 40px;
+  }
+
+  #appView .nalar-app-nav.bottom-nav {
+    inset: 0 auto 0 0;
+    display: flex;
+    width: 240px;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 26px 16px;
+    border: 0;
+    border-right: 1px solid var(--nalar-border);
+    background: var(--nalar-surface);
+    box-shadow: 6px 0 24px rgba(18, 63, 128, 0.06);
+  }
+
+  .nalar-app-nav .bottom-nav-brand {
+    display: block;
+    width: calc(100% - 20px);
+    max-width: 180px;
+    margin: 0 10px 24px;
+  }
+
+  .nalar-app-nav .nav-btn {
+    min-height: 52px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+
+  .nalar-app-nav .nav-btn.active {
+    background: var(--nalar-blue-soft);
+  }
+
+  .nalar-app-nav .nav-btn svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  #appView.has-context-panel {
+    grid-template-columns: 240px minmax(0, 1fr) 320px;
+  }
+
+  #appView.has-context-panel #appContextPanel {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    min-width: 0;
+    border-left: 1px solid var(--nalar-border);
+    background: var(--nalar-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nalar-button3d,
+  .nalar-app-nav .nav-btn svg {
+    transition: none;
+  }
+
+  .nalar-bottom-sheet__panel {
+    animation: none;
+  }
+}

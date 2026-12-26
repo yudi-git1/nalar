@@ -1,0 +1,41 @@
+
+<div class="streak-calendar-page">
+<div class="pt-3 pb-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-2 min-w-0">
+<button aria-label="Kembali" class="nalar-card w-9 h-9 rounded-full flex items-center justify-center text-[#1769E8] font-extrabold text-lg shadow-sm shrink-0" onclick="goBackFromStreak()" type="button">‹</button>
+<div class="min-w-0">
+<h1 class="font-display font-extrabold text-[18px] text-[#0F3570] tracking-tight" id="streakCalendarTitle">Streak Belajar</h1>
+<p class="text-[11px] text-sub font-semibold">Jejak aktivitas belajarmu</p>
+</div>
+</div>
+<div class="h-9 px-2.5 flex items-center gap-1.5 text-xs font-display font-extrabold shrink-0">
+<span aria-hidden="true" class="w-5 h-5 flex items-center justify-center" id="streakCalendarFlame"></span>
+<span id="streakPageCount">0</span>
+</div>
+</div>
+<div class="streak-flame-card">
+<span aria-hidden="true" class="streak-flame-icon" id="streakSummaryFlame"></span>
+<div>
+<div class="streak-summary-count" id="streakSummaryCount">Belum ada streak</div>
+<p class="streak-summary-copy" id="streakSummaryCopy">Selesaikan tantangan untuk menandai hari belajarmu.</p>
+</div>
+</div>
+<button class="streak-go-button" hidden="" id="streakStartLearning" onclick="navigateTo('jalur')" type="button">Lanjut belajar</button>
+<div class="streak-calendar-card">
+<div class="streak-calendar-controls mb-4">
+<button aria-label="Bulan sebelumnya" onclick="changeStreakCalendarMonth(-1)" type="button">‹</button>
+<strong id="streakCalendarMonth"></strong>
+<button aria-label="Bulan berikutnya" id="streakCalendarNext" onclick="changeStreakCalendarMonth(1)" type="button">›</button>
+</div>
+<div aria-hidden="true" class="streak-calendar-weekdays mb-2" id="streakCalendarWeekdays"></div>
+<div aria-label="Hari dengan aktivitas belajar" class="streak-calendar-grid" id="streakCalendarGrid" role="grid"></div>
+<div class="streak-calendar-legend mt-4"><span class="streak-calendar-legend-mark"></span><span id="streakCalendarLegend">Hari dengan aktivitas belajar</span></div>
+</div>
+<div class="streak-goal-card">
+<b id="streakGoalTitle">Target 7 hari</b>
+<div aria-valuemax="7" aria-valuemin="0" aria-valuenow="0" class="streak-goal-bar" id="streakGoalBar" role="progressbar">
+<i style="width:0%"></i>
+</div>
+<small class="text-sub" id="streakGoalCopy">Mulai hari ini menuju target pertamamu.</small>
+</div>
+</div>

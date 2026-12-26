@@ -1,0 +1,1 @@
+#demoLegalDialog{width:min(460px,calc(100% - 28px));padding:24px;border:1px solid #D5E2F4;border-radius:20px;color:#14294B;background:#fff}#demoLegalDialog::backdrop{background:#0c1c327a}#demoLegalDialog p{color:#5F6F82;font-size:13px;line-height:1.6}#demoLegalDialog button{min-height:40px;padding:0 16px;border:0;border-radius:12px;color:#fff;background:#1769E8;font-weight:700}

@@ -1,0 +1,108 @@
+/// <reference path="./window.d.ts" />
+(function(){
+const landing=document.getElementById('landingView'),auth=document.getElementById('authView'),app=document.getElementById('appView'),authScreen=document.getElementById('authScreenView'),onboardingScreen=document.getElementById('onboardingScreenView');
+const goals=[['Meningkatkan berpikir kritis','Lebih mudah menganalisis informasi dan membuat keputusan.'],['Menambah wawasan & pengetahuan','Memahami berbagai topik dengan lebih mendalam.'],['Melatih literasi informasi','Membedakan fakta, opini, dan informasi yang menyesatkan.'],['Meningkatkan keterampilan akademik','Mendukung tugas, riset, dan pembelajaran di sekolah/kuliah.'],['Menjelajahi perspektif baru','Melihat suatu isu dari berbagai sudut pandang.'],['Lainnya','Sesuai dengan kebutuhan saya sendiri.']];
+const topics=[['Berpikir Kritis','Melatih analisis, logika, dan evaluasi informasi.'],['Literasi Informasi','Mencari, menilai, dan menggunakan informasi dengan bijak.'],['Sains & Teknologi','Memahami perkembangan teknologi dan dampaknya bagi masyarakat.'],['Sosial & Budaya','Mengenal isu sosial, keberagaman, dan dinamika masyarakat.'],['Lingkungan','Memahami isu lingkungan dan keberlanjutan.'],['Ekonomi & Keuangan','Mengenal dasar ekonomi, keuangan, dan pengambilan keputusan.'],['Seni & Kreativitas','Mengembangkan imajinasi dan ekspresi diri.'],['Kesehatan & Gaya Hidup','Menjaga kesehatan fisik, mental, dan keseimbangan hidup.'],['Lainnya','Topik lain yang ingin kamu pelajari.']];
+const onboardingSteps=[{label:'Selamat Datang'},{label:'Pertanyaan'},{label:'Minat'},{label:'Selesai'}];
+let onboardingStep=1,onboardingGoal='',onboardingInterests=[],onboardingMessage='',onboardingName='',onboardingTransitioning=false,onboardingTransitionId=0;
+let onboardingMascotRig:NalarMascotRig|null=null;
+function stopOnboardingMascot(){onboardingMascotRig?.setPlaying(false);}
+function route(hash){if(location.hash!==hash)history.pushState({nalar:true},'',hash);}
+const appRouteNames={jalur:'jalur-belajar',lab:'lab-nalar',jelajah:'jelajah',liga:'rank',profil:'profile',pengaturan:'settings',plus:'plus',streak:'streak'};
+const appRouteViews=Object.keys(appRouteNames).reduce((map,key)=>(map[appRouteNames[key]]=key,map),{});
+function appViewFromHash(hash){const match=String(hash||'').match(/^#\/app\/([^/?#]+)/);return match?appRouteViews[match[1]]||'jalur':null;}
+window.nalarSetAppRoute=function(viewName,addHistory){const slug=appRouteNames[viewName];if(!slug||addHistory===false)return;if(location.hash!=='#/app/'+slug)route('#/app/'+slug);};
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+function legalUrl(kind){return kind==='terms'?'#demo-terms':'#demo-privacy';}
+function renderAuth(type){
+ stopOnboardingMascot();
+ const page=['login','register','forgot'].includes(type)?type:'login';
+ landing.hidden=true;authScreen.hidden=false;onboardingScreen.hidden=true;auth.hidden=false;app.hidden=true;
+ document.body.className='auth-mode';
+ document.title=page==='register'?'Daftar | NALAR':page==='forgot'?'Lupa Kata Sandi | NALAR':'Masuk ke NALAR';
+ window.dispatchEvent(new CustomEvent('nalar:auth-render',{detail:{type:page}}));
+ window.scrollTo(0,0);
+}
+function onboardingKey(){const session=window.nalarCloud.getSession(),email=session&&session.user&&session.user.email?session.user.email.toLowerCase():'';return 'nalar-onboarding:'+encodeURIComponent(email);}
+function readOnboarding(){try{const data=JSON.parse(localStorage.getItem(onboardingKey())||'null');if(!data||typeof data!=='object')return null;return data;}catch(error){console.warn('Preferensi pengenalan tidak dapat dibaca.',error);return null;}}
+function showNalarOnboarding(name,addHistory){if(!window.nalarCloud.isSignedIn()){window.openNalarAuth('login');return;}if(addHistory!==false)route('#/onboarding');onboardingName=name||((window.nalarCloud.initialize&&'')||'');const saved=readOnboarding()||{};onboardingGoal=goals.some(item=>item[0]===saved.goal)?saved.goal:'';onboardingInterests=Array.isArray(saved.interests)?saved.interests.filter(value=>topics.some(item=>item[0]===value)):[];onboardingStep=1;onboardingMessage='';onboardingTransitioning=false;onboardingTransitionId++;onboardingMascotRig?.reset();renderOnboarding('hopIn','initial');landing.hidden=true;authScreen.hidden=true;onboardingScreen.hidden=false;auth.hidden=false;app.hidden=true;document.body.className='auth-mode';document.title='Mulai Belajar | NALAR';window.scrollTo(0,0);}
+function renderOnboarding(reaction?:string,transition?:'initial'|'next'|'back'){
+ const step=onboardingSteps[onboardingStep-1];
+ let content='';
+ if(onboardingStep===1){content='<section class="onboarding-welcome onboarding-welcome-compact"><h1>Selamat Datang</h1><p class="onboarding-description">Belajar menilai informasi, menguji bukti, dan menyusun alasan.</p><div class="onboarding-actions welcome-actions"><button class="onboarding-skip" type="button" data-action="skip">Lewati</button><button class="onboarding-primary" type="button" data-action="next">Mulai</button></div></section>';}
+ else if(onboardingStep===2||onboardingStep===3){
+  const goalStep=onboardingStep===2,items=goalStep?goals:topics,selected=goalStep?onboardingGoal:onboardingInterests;
+  const choices=items.map(item=>{const active=goalStep?selected===item[0]:selected.includes(item[0]);return '<button class="choice-card '+(active?'is-selected':'')+'" type="button" data-select="'+(goalStep?'goal':'interest')+'" data-value="'+escapeHtml(item[0])+'" aria-pressed="'+active+'"><span class="choice-icon" aria-hidden="true"></span><span class="choice-copy"><b>'+escapeHtml(item[0])+'</b></span></button>';}).join('');
+  content='<section class="onboarding-panel onboarding-panel-compact"><h1>'+(goalStep?'Apa yang ingin<br>kamu capai?':'Topik apa yang<br><span>kamu sukai?</span>')+'</h1><p class="panel-description">'+(goalStep?'Pilih satu.':'Pilih satu atau lebih.')+'</p><div class="choice-grid '+(goalStep?'goal-grid':'interest-grid')+'">'+choices+'</div><p class="onboarding-validation" role="alert">'+escapeHtml(onboardingMessage)+'</p><div class="onboarding-actions"><button class="onboarding-back" type="button" data-action="back">Kembali</button>'+(onboardingStep===2?'<button class="onboarding-skip" type="button" data-action="skip">Lewati</button>':'')+'<button class="onboarding-primary" type="button" data-action="next">Lanjut</button></div></section>';
+ }else{
+  const interestText=onboardingInterests.length?onboardingInterests.map(escapeHtml).join(', '):'Belum dipilih';
+  content='<section class="onboarding-finish onboarding-finish-compact"><h1>Siap mulai<br><span>belajar?</span></h1><p class="onboarding-description onboarding-summary-inline">Fokus: <b>'+escapeHtml(onboardingGoal||'Belum dipilih')+'</b> ? <b>'+interestText+'</b>. Bisa kamu ubah kapan saja.</p><button class="onboarding-primary finish-primary" type="button" data-action="finish">Mulai Belajar</button></section>';
+ }
+ if(!onboardingScreen.querySelector('.onboarding-page')){
+  onboardingScreen.innerHTML='<main class="onboarding-page"><span class="onboarding-corner onboarding-corner-top" aria-hidden="true"></span><span class="onboarding-corner onboarding-corner-bottom" aria-hidden="true"></span><header class="onboarding-header"><a class="brand" href="#top" data-auth-home><span class="nl" role="img" aria-label="NALAR"><svg viewBox="0 0 466 371" aria-hidden="true" focusable="false"><use href="#nl-owl"/></svg><span aria-hidden="true">NALAR</span></span></a><div class="onboarding-progress" role="progressbar" aria-label="Progres pengenalan" aria-valuemin="1" aria-valuemax="4"></div></header><div class="onboarding-layout"><section class="onboarding-art-wrap"><div class="mascot-stage onboarding-mascot-stage" id="mascot-stage"><div class="mascot-floating owl-placement onboarding-mascot-floating place-welcome" id="onboarding-owl-placement"></div></div></section><div class="onboarding-content"></div></div></main>';
+ }
+ const page=onboardingScreen.querySelector<HTMLElement>('.onboarding-page');
+ const progressHost=onboardingScreen.querySelector<HTMLElement>('.onboarding-progress');
+ const scene=onboardingScreen.querySelector<HTMLElement>('.onboarding-mascot-stage');
+ const host=onboardingScreen.querySelector<HTMLElement>('.onboarding-mascot-floating');
+ const contentHost=onboardingScreen.querySelector<HTMLElement>('.onboarding-content');
+ if(!page||!progressHost||!scene||!host||!contentHost)throw new Error('Kerangka onboarding NALAR tidak lengkap.');
+ page.className='onboarding-page onboarding-step-'+onboardingStep;
+ scene.dataset.step=String(onboardingStep);
+ const progress=onboardingSteps.map((item,index)=>'<span class="progress-step '+(index+1<onboardingStep?'completed ':'')+(index+1===onboardingStep?'active':'')+'" aria-hidden="true"></span>').join('');
+ progressHost.setAttribute('aria-valuenow',String(onboardingStep));
+ progressHost.setAttribute('aria-valuetext','Langkah '+onboardingStep+' dari 4: '+step.label);
+ progressHost.innerHTML=progress;
+ contentHost.innerHTML=content;
+ contentHost.className='onboarding-content'+(transition==='initial'?' is-initial-entry':transition==='next'?' is-entering-next':transition==='back'?' is-entering-back':'');
+ if(transition){const entrance=transition==='initial'?'is-entering':'is-step-entering';scene.classList.remove('is-entering','is-step-entering');void scene.offsetWidth;scene.classList.add(entrance);window.setTimeout(()=>scene.classList.remove(entrance),transition==='initial'?1200:700);}
+ if(!onboardingMascotRig){
+  const source=document.getElementById('nalaOwl');
+  if(!(source instanceof SVGSVGElement))throw new Error('SVG maskot Nala tidak tersedia untuk onboarding.');
+  const idPrefix='onboarding-';
+  const owl=source.cloneNode(true) as SVGSVGElement;
+  const elements=[owl,...Array.from(owl.querySelectorAll<SVGElement>('*'))];
+  const ids=new Map<string,string>();
+  elements.forEach(element=>{const id=element.getAttribute('id');if(!id)return;ids.set(id,idPrefix+id);element.setAttribute('id',idPrefix+id);});
+  elements.forEach(element=>Array.from(element.attributes).forEach(attribute=>{let value=attribute.value.replace(/url\(#([^)]+)\)/g,(_,id)=>'url(#'+(ids.get(id)||id)+')');if(attribute.name==='href'||attribute.name==='xlink:href')value=value.replace(/^#(.+)$/,_match=>'#'+(ids.get(_match.slice(1))||_match.slice(1)));if(value!==attribute.value)element.setAttribute(attribute.name,value);}));
+  ['left','right'].forEach(side=>{
+   const lid=owl.querySelector<SVGGElement>('#'+idPrefix+'lid-'+side);
+   if(!lid)throw new Error('Lapisan mata Nala tidak lengkap: '+side+'.');
+   if(owl.querySelector('#'+idPrefix+'smile-shape-'+side))return;
+   const shape=document.createElementNS('http://www.w3.org/2000/svg','path');
+   shape.setAttribute('id',idPrefix+'smile-shape-'+side);
+   shape.setAttribute('fill','var(--white)');
+   const edge=document.createElementNS('http://www.w3.org/2000/svg','path');
+   edge.setAttribute('id',idPrefix+'smile-edge-'+side);
+   edge.setAttribute('fill','none');
+   edge.setAttribute('stroke','var(--navy)');
+   edge.setAttribute('stroke-width','5');
+   edge.setAttribute('stroke-linecap','round');
+   edge.setAttribute('opacity','0');
+   lid.append(shape,edge);
+  });
+  owl.setAttribute('id','owl-svg');
+  owl.setAttribute('aria-label','Nala, maskot burung hantu NALAR');
+  host.appendChild(owl);
+  onboardingMascotRig=window.nalarCreateMascotRig(scene,owl,idPrefix);
+ }
+ onboardingMascotRig.setPlacement(onboardingStep===4?'celebrate':onboardingStep===2||onboardingStep===3?'compact':'welcome');
+ onboardingMascotRig.setMood(onboardingStep===2?'thinking':onboardingStep===4?'happy':'curious');
+ if(reaction)onboardingMascotRig.playExclusive(reaction);
+}
+function moveOnboardingStep(nextStep:number,direction:'next'|'back',reaction:string){const contentHost=onboardingScreen.querySelector<HTMLElement>('.onboarding-content');if(!contentHost||onboardingTransitioning)return;onboardingTransitioning=true;const transitionId=++onboardingTransitionId;contentHost.classList.add(direction==='next'?'is-leaving-next':'is-leaving-back');window.setTimeout(()=>{if(onboardingTransitionId!==transitionId||onboardingScreen.hidden){if(onboardingTransitionId===transitionId)onboardingTransitioning=false;return;}onboardingStep=nextStep;onboardingMessage='';renderOnboarding(reaction,direction);window.setTimeout(()=>{if(onboardingTransitionId!==transitionId)return;onboardingScreen.querySelector('.onboarding-content')?.classList.remove('is-entering-next','is-entering-back');onboardingTransitioning=false;},320);},220);}
+function completeOnboarding(skipped){const value={goal:onboardingGoal,interests:onboardingInterests,completed:true,skipped:!!skipped,updatedAt:new Date().toISOString()};try{localStorage.setItem(onboardingKey(),JSON.stringify(value));stopOnboardingMascot();window.showNalarApp('','',true);}catch(error){console.error('Preferensi pengenalan tidak dapat disimpan.',error);onboardingMessage='Pilihan belum dapat disimpan. Periksa penyimpanan browser, lalu coba lagi.';onboardingStep=4;renderOnboarding();}}
+function afterAuth(email,name,registered){window.nalarCloud.setDemoUser(email,name||'');const saved=readOnboarding();if(registered||!saved||saved.completed!==true)window.showNalarOnboarding(name||'',true);else window.showNalarApp('','',true);}
+window.openNalarAuth=function(type,addHistory){const page=['login','register','forgot'].includes(type)?type:'login';if(addHistory!==false)route('#/'+page);renderAuth(page);};
+window.showNalarLanding=function(addHistory){stopOnboardingMascot();if(addHistory!==false)route('#top');landing.hidden=false;auth.hidden=true;app.hidden=true;document.body.className='landing-page';document.title='NALAR — Belajar Berpikir Kritis';window.scrollTo(0,0);};
+window.showNalarOnboarding=showNalarOnboarding;
+window.showNalarApp=async function(email,name,addHistory){if(addHistory!==false){const requested=appViewFromHash(location.hash)||'jalur';route('#/app/'+appRouteNames[requested]);}if(email)window.nalarCloud.setDemoUser(email,name||'');landing.hidden=true;auth.hidden=true;app.hidden=false;document.body.className='app-mode';document.title='NALAR — Latih Berpikir Kritis';const account=await window.nalarCloud.initialize();if(account.session&&window.applyCloudSettings)window.applyCloudSettings(account);else if(window.updateAccountUI)window.updateAccountUI(null,null);const requestedView=appViewFromHash(location.hash)||'jalur';if(typeof window.navigateTo==='function')window.navigateTo(requestedView,false);window.dispatchEvent(new Event('resize'));window.scrollTo(0,0);};
+auth.addEventListener('submit',function(event){const form=event.target;if(!(form instanceof HTMLFormElement)||form.id!=='authForm')return;event.preventDefault();const data=new FormData(form),type=form.dataset.form,status=form.querySelector('.form-message');if(type==='forgot')return;if(type==='register'){afterAuth(String(data.get('identity')||'').trim(),String(data.get('name')||'').trim(),true);return;}afterAuth(String(data.get('identity')||'').trim(),'',false);});
+auth.addEventListener('click',function(event){const target=event.target instanceof Element?event.target:null;if(!target)return;const eye=target.closest('.eye-button') as HTMLButtonElement|null;if(eye){const input=eye.parentElement?.querySelector('input') as HTMLInputElement;input.type=input.type==='password'?'text':'password';return;}const home=target.closest('[data-auth-home]') as HTMLElement|null;if(home){event.preventDefault();window.showNalarLanding();return;}const action=target.closest('[data-action]') as HTMLElement|null;if(action){const name=action.dataset.action;if(name==='skip'){if(!onboardingTransitioning)completeOnboarding(true);return;}if(name==='back'){if(onboardingTransitioning)return;const nextStep=Math.max(1,onboardingStep-1);if(nextStep===onboardingStep)return;moveOnboardingStep(nextStep,'back',nextStep===1?'wave':nextStep===2?'curiousTilt':'nod');return;}if(name==='next'){if(onboardingTransitioning)return;if(onboardingStep===2&&!onboardingGoal){onboardingMessage='Pilih satu tujuan belajar untuk melanjutkan.';renderOnboarding();return;}if(onboardingStep===3&&onboardingInterests.length===0){onboardingMessage='Pilih setidaknya satu minat belajar untuk melanjutkan.';renderOnboarding();return;}const nextStep=Math.min(4,onboardingStep+1);moveOnboardingStep(nextStep,'next',nextStep===2?'curiousTilt':nextStep===3?'wingsFlutter':nextStep===4?'celebrate':'');return;}if(name==='finish'){if(!onboardingTransitioning)completeOnboarding(false);return;}}
+ const choice=target.closest('[data-select]') as HTMLElement|null;if(choice){if(onboardingTransitioning)return;const value=choice.dataset.value;if(choice.dataset.select==='goal')onboardingGoal=value;else if(onboardingInterests.includes(value))onboardingInterests=onboardingInterests.filter(item=>item!==value);else onboardingInterests=onboardingInterests.concat(value);onboardingMessage='';renderOnboarding();}});
+document.addEventListener('click',function(event){const target=event.target instanceof Element?event.target:null;if(!target)return;const authLink=target.closest('a[href^="#/login"],a[href^="#/register"],a[href^="#/forgot"]') as HTMLAnchorElement|null;if(authLink){event.preventDefault();const hash=authLink.getAttribute('href');window.openNalarAuth(hash.endsWith('register')?'register':hash.endsWith('forgot')?'forgot':'login');return;}const legalLink=target.closest('a[href="#demo-privacy"],a[href="#demo-terms"]') as HTMLAnchorElement|null;if(legalLink){event.preventDefault();const privacy=legalLink.hash==='#demo-privacy';document.getElementById('demoLegalTitle').textContent=privacy?'Kebijakan Privasi':'Ketentuan Penggunaan';document.getElementById('demoLegalCopy').textContent='Informasi akun dan progres belajar disimpan pada perangkat ini. Prototipe ini tidak mengirimkan data ke layanan akun.';(document.getElementById('demoLegalDialog') as HTMLDialogElement).showModal();}},true);
+function openAppRoute(hash){if(!window.nalarCloud.isSignedIn()){window.openNalarAuth('login',false);return;}const saved=readOnboarding();if(saved&&saved.completed)window.showNalarApp('','',false);else window.showNalarOnboarding('',false);}
+window.addEventListener('popstate',function(){const hash=location.hash;if(appViewFromHash(hash)||hash==='#demo-app'){openAppRoute(hash);}else if(hash==='#/onboarding'&&window.nalarCloud.isSignedIn())window.showNalarOnboarding('',false);else if(hash==='#/register'||hash==='#demo-auth-register')window.openNalarAuth('register',false);else if(hash==='#/forgot')window.openNalarAuth('forgot',false);else if(hash==='#/login'||hash==='#demo-auth-login')window.openNalarAuth('login',false);else window.showNalarLanding(false);});
+const initial=location.hash;if(initial==='#/register'||initial==='#demo-auth-register')window.openNalarAuth('register',false);else if(initial==='#/forgot')window.openNalarAuth('forgot',false);else if(initial==='#/login'||initial==='#demo-auth-login')window.openNalarAuth('login',false);else if(initial==='#/onboarding'&&window.nalarCloud.isSignedIn())window.showNalarOnboarding('',false);else if(appViewFromHash(initial)||initial==='#demo-app'){openAppRoute(initial);}else window.showNalarLanding(false);
+})();
+export {};
