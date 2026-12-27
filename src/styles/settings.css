@@ -260,3 +260,213 @@ button.settings-row {
     transition: none;
   }
 }
+
+#view-pengaturan.active {
+  position: fixed;
+  z-index: 900;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  background: rgba(13, 34, 66, .48);
+  color: #14294b;
+}
+
+.settings-mockup-panel {
+  width: min(100%, 560px);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(12px, env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background: #f7f9fd;
+  color: #14294b;
+}
+
+.settings-mockup-header {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #d8e2f0;
+}
+
+.settings-mockup-header h1 {
+  margin: 0;
+  color: #102b50;
+  font-size: 20px;
+  letter-spacing: -.025em;
+  font-weight: 800;
+}
+
+.settings-mockup-header button {
+  min-height: 40px;
+  padding: 0 4px 0 12px;
+  border: 0;
+  background: none;
+  color: #155ac5;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.settings-mockup-panel .set-title {
+  margin: 26px 0 10px;
+  color: #60718c;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.settings-mockup-panel .set-group {
+  overflow: hidden;
+  border: 1px solid #d8e2f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.settings-mockup-panel .set-row {
+  display: flex;
+  width: 100%;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: #17365f;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-mockup-panel .set-row + .set-row {
+  border-top: 1px solid #e5ebf4;
+}
+
+.settings-mockup-panel .set-row b {
+  color: #155ac5;
+  font-size: 21px;
+}
+
+.settings-mockup-panel .set-row:active {
+  background: #f0f5fc;
+}
+
+.settings-mockup-panel .set-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  flex: 0 0 48px;
+  border-radius: 99px;
+  background: #c3cfe2;
+  transition: background-color 150ms ease;
+}
+
+.settings-mockup-panel .set-switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+  transition: transform 150ms ease;
+}
+
+.settings-mockup-panel .set-row[aria-checked="true"] .set-switch {
+  background: #1769e8;
+}
+
+.settings-mockup-panel .set-row[aria-checked="true"] .set-switch::after {
+  transform: translateX(20px);
+}
+
+.settings-mockup-panel .set-out {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 28px;
+  border: 1px solid #edcfd3;
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  background: #fff8f8;
+  box-shadow: 0 3px 8px rgba(180, 35, 50, .08);
+  color: #b42332;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform 150ms ease, border-width 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.settings-mockup-panel .set-out:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(180, 35, 50, .12);
+}
+
+.settings-mockup-panel .set-out:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  box-shadow: 0 1px 3px rgba(180, 35, 50, .08);
+}
+
+.settings-mockup-panel button:focus-visible {
+  outline: 3px solid #ffc233;
+  outline-offset: 3px;
+}
+
+html.dark #view-pengaturan.active {
+  background: #0009;
+}
+
+html.dark .settings-mockup-panel {
+  background: #0f1b30;
+  color: #eef3fc;
+}
+
+html.dark .settings-mockup-header {
+  border-color: #2c4066;
+}
+
+html.dark .settings-mockup-header h1,
+html.dark .settings-mockup-panel .set-title {
+  color: #eef3fc;
+}
+
+html.dark .settings-mockup-panel .set-group,
+html.dark .settings-mockup-panel .set-row,
+html.dark .settings-mockup-panel .set-out {
+  border-color: #2c4066;
+  background: #172742;
+  color: #eef3fc;
+}
+
+html.dark .settings-mockup-panel .set-row + .set-row {
+  border-color: #2c4066;
+}
+
+html.dark .settings-mockup-panel .set-row:active {
+  background: #223558;
+}
+
+html.dark .settings-mockup-panel .set-out {
+  color: #ff7780;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-mockup-panel .set-switch,
+  .settings-mockup-panel .set-switch::after,
+  .settings-mockup-panel .set-out {
+    transition: none;
+  }
+}

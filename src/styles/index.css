@@ -1,4 +1,5 @@
 @import './landing.css';
+@import './legal.css';
 @import './animation.css';
 @import './dashboard.css';
 @import './base.css';
@@ -6,7 +7,6 @@
 @import './auth-login.css';
 @import './lesson-player.css';
 @import './design-layer.css';
-@import './body-inline.css';
 @import './visibility-fix.css';
 @import './legacy-screen-mockups.css';
 @import './app-foundation.css';

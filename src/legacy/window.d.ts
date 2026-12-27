@@ -59,7 +59,6 @@ declare global {
     openLabMode: (modeIndex: number) => void;
     nalarReactLabMode?: (modeIndex: number) => void;
     openAboutLabModal: () => void;
-    switchLigaTab: (tabKey: 'leaderboard' | 'ligasaya' | 'hadiah', btnEl: HTMLButtonElement) => void;
     showToast: (message: string) => void;
     goBackFromPlus: () => void;
     goBackFromProfile: () => void;
@@ -75,8 +74,9 @@ declare global {
     openAboutModal: () => void;
     openSettingsAbout: () => void;
     openAccountSettings: () => void;
+    openLegalDocumentModal?: (document: 'privacy' | 'terms') => void;
+    openModal: (title: string, htmlBody: string) => void;
     openLanguage: () => void;
-    openDoc: (doc: 'privacy' | 'terms') => void;
     confirmLogoutAccount: () => void;
     setLearningMode: (mode: 'guided' | 'independent') => void;
     toggleAppSetting: (setting: 'notifications' | 'audio') => void;
@@ -84,6 +84,11 @@ declare global {
     saveSettings: () => void;
     nalarPlusActive: () => boolean;
     renderLigaRank?: () => void;
+    nalarBadges?: {
+      getRankBadgeMarkup: (trackId: string, tier: number, size?: number, className?: string) => string;
+      getAchievementBadgeMarkup: (iconId: string, size?: number, className?: string) => string;
+      getStreakFlameMarkup?: (isActive: boolean) => string;
+    };
     nalarEnergy: {
       get: () => number;
       spend: () => number;

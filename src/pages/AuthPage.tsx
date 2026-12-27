@@ -184,7 +184,7 @@ export default function AuthPage() {
             {register && (
               <label className="nalar-auth-agreement">
                 <input name="terms" type="checkbox" />
-                <span>Aku setuju dengan <a href="#demo-terms">Syarat Layanan</a> dan <a href="#demo-privacy">Kebijakan Privasi</a>.</span>
+                <span>Aku setuju dengan <a href="#/legal/terms">Syarat Layanan</a> dan <a href="#/legal/privacy">Kebijakan Privasi</a>.</span>
               </label>
             )}
             {login && (

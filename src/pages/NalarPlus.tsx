@@ -1,22 +1,42 @@
 import { useEffect, useState } from 'react';
 
 const plans = [
-  { name: '1 Bulan', monthly: 'Rp 29.000 / bulan', total: 'Rp 29.000', saving: '' },
-  { name: '3 Bulan', monthly: 'Rp 26.333 / bulan', total: 'Rp 79.000', saving: 'Hemat 9%' },
-  { name: '12 Bulan', monthly: 'Rp 20.750 / bulan', total: 'Rp 249.000', saving: 'Hemat 28%' },
+  { name: '1 bulan', duration: '1 Bulan', monthly: 'Rp29.000', total: 'Rp29.000', saving: '' },
+  { name: '3 bulan', duration: '3 Bulan', monthly: 'Rp26.333', total: 'Rp79.000', saving: 'Hemat 9%' },
+  { name: '12 bulan', duration: '12 Bulan', monthly: 'Rp20.750', total: 'Rp249.000', saving: 'Hemat 28%' },
+];
+
+const modes = [
+  { title: 'Uji Bukti', copy: 'Cocokkan bukti dengan klaim', image: '/assets/nalar-plus-mode-uji-bukti.svg' },
+  { title: 'Susun Argumen', copy: 'Rangkai alasan jadi kesimpulan', image: '/assets/nalar-plus-mode-susun-argumen.svg' },
+  { title: 'Simulasi Kasus', copy: 'Ambil keputusan, lihat akibatnya', image: '/assets/nalar-plus-mode-simulasi-kasus.svg' },
+];
+
+const features = [
+  ['Energi Otak', '10', '∞'],
+  ['3 mode Lab dasar', '✓', '✓'],
+  ['3 mode Lab lanjutan', '–', '✓'],
+  ['Koleksi kasus lanjutan', '–', '✓'],
+  ['Penjelasan dan pembanding', '–', '✓'],
+  ['Tanpa iklan', '–', '✓'],
+  ['Analisis Nala mendalam', '–', '✓'],
+  ['Statistik dan riwayat rinci', '–', '✓'],
+  ['Bingkai dan banner profil', '–', '✓'],
 ];
 
 export default function NalarPlus() {
-  const [selectedPlan, setSelectedPlan] = useState(plans[0]);
+  const [selectedPlan, setSelectedPlan] = useState(plans[2]);
   const [plusActive, setPlusActive] = useState(false);
 
   useEffect(() => {
-    setPlusActive(typeof window.nalarPlusActive === 'function' ? window.nalarPlusActive() : false);
+    if (typeof window.nalarPlusActive === 'function') {
+      setPlusActive(window.nalarPlusActive());
+    }
   }, []);
 
-  function choosePlan(plan: typeof plans[number], element: HTMLElement) {
+  function choosePlan(plan: typeof plans[number], element: HTMLButtonElement) {
     setSelectedPlan(plan);
-    window.selectPlan(plan.name, plan.total, element);
+    window.selectPlan(plan.duration, plan.total, element);
   }
 
   function activate() {
@@ -27,106 +47,81 @@ export default function NalarPlus() {
   return (
     <section className="view-section" id="view-plus">
       <div className="plus-page">
-        <header className="plus-header">
-          <button aria-label="Kembali" onClick={() => window.goBackFromPlus()} type="button">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
-          </button>
-          <h1>NALAR Plus</h1>
-        </header>
+        <section className="plus-sky">
+          <div className="plus-top">
+            <button aria-label="Kembali" onClick={() => window.goBackFromPlus()} type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+            </button>
+            <b>NALAR Plus</b>
+            <i aria-hidden="true" />
+          </div>
+          <div className="plus-stage">
+            <div aria-hidden="true" className="plus-orbit">
+              <i />
+              <i />
+              <i />
+              <i />
+            </div>
+            <img alt="Nala" src="/assets/nalar-plus-owl.svg" />
+          </div>
+          <h1>Belajar tanpa menunggu energi pulih</h1>
+          <p>Energi Otak jadi tidak terbatas.</p>
+        </section>
 
-        <div className="plus-hero">
-          <div className="plus-hero__scene" aria-hidden="true">
-            <svg viewBox="0 0 360 250">
-              <g fill="#FFC233">
-                <path d="M30 31l2.7 6.3 6.3 2.7-6.3 2.7-2.7 6.3-2.7-6.3-6.3-2.7 6.3-2.7z" />
-                <path d="M330 23l2.1 4.9 4.9 2.1-4.9 2.1-2.1 4.9-2.1-4.9-4.9-2.1 4.9-2.1z" />
-                <path d="M62 100l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" />
-                <path d="M308 108l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" />
-              </g>
-              <path d="M30 190q150 70 300 0l-45 38q-105 40-210 0z" fill="#0A3A86" />
-              <ellipse cx="180" cy="190" rx="150" ry="36" fill="#3D86F0" />
-              <use href="#b-lab_cek_fakta" x="30" y="82" width="120" height="137" />
-              <use href="#b-rumah" x="212" y="84" width="118" height="134" />
-              <use href="#b-sekolah" x="103" y="70" width="154" height="175" />
-            </svg>
-            <svg className="plus-hero__coin" viewBox="-40 -34 80 72">
-              <path d="M-34 0v9a34 27 0 0 0 68 0V0z" fill="#CC7600" />
-              <ellipse rx="34" ry="27" fill="#FF9600" />
-              <path d="M0 0C-4-10-18-10-18 0S-4 10 0 0 4-10 18-10 18 10 0 0z" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5.5" />
-            </svg>
-          </div>
-          <div className="plus-hero__title">
-            <h2>{plusActive ? 'NALAR Plus aktif' : 'Belajar tanpa menunggu energi pulih'}</h2>
-            <p>Plus menghapus batas Energi Otak, jadi kamu bisa terus berlatih.</p>
-            <div className="plus-chip">Energi Otak kamu sekarang <b>{plusActive ? '∞' : '10/10'}</b></div>
-          </div>
+        <div aria-label="Energi Otak tanpa batas" className="plus-energy">
+          <div className="plus-track" />
+          <b aria-hidden="true">∞</b>
         </div>
+        <p className="plus-energy-caption">Sekarang energi kamu <b id="myE">{plusActive ? '∞' : '10/10'}</b></p>
 
-        <section className="plus-section">
-          <h2>Coba dulu mode Plus</h2>
-          <p>Satu soal per mode. Tidak memakai energi.</p>
-          <div className="plus-modes">
-            {[
-              ['Uji Bukti', 'Cocokkan bukti dengan klaim', 'lab_cek_fakta', 0],
-              ['Susun Argumen', 'Rangkai alasan jadi kesimpulan', 'sekolah', 1],
-              ['Simulasi Kasus', 'Ambil keputusan, lihat akibatnya', 'rumah', 2],
-            ].map(([title, copy, building, index]) => (
-              <button className="plus-mode" key={String(title)} onClick={() => window.tryMode(Number(index))} type="button">
-                <svg aria-hidden="true" viewBox="-90 -165 180 205"><use href={`#b-${building}`} x="-90" y="-165" width="180" height="205" /></svg>
-                <span><b>{String(title)}</b><small>{String(copy)}</small></span>
-                <em>Coba</em>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="plus-section">
-          <h2>Gratis atau Plus</h2>
-          <div className="plus-compare">
-            <div className="plus-compare__row plus-compare__head"><span /><span>Gratis</span><span>Plus</span></div>
-            {[
-              ['Energi Otak', '10', '∞'],
-              ['3 mode Lab dasar', '✓', '✓'],
-              ['3 mode Lab lanjutan', '–', '✓'],
-              ['Koleksi kasus lanjutan', '–', '✓'],
-              ['Penjelasan dan pembanding', '–', '✓'],
-              ['Tanpa iklan', '–', '✓'],
-              ['Analisis Nala mendalam', '–', '✓'],
-              ['Statistik dan riwayat rinci', '–', '✓'],
-              ['Bingkai dan banner profil', '–', '✓'],
-            ].map((row) => (
-              <div className="plus-compare__row" key={row[0]}><span>{row[0]}</span><span>{row[1]}</span><span>{row[2]}</span></div>
-            ))}
-          </div>
-        </section>
-
-        <section className="plus-section">
-          <h2>Pilih paket</h2>
-          <p>Harga contoh, belum final.</p>
-          <div className="plus-plans" role="radiogroup" aria-label="Paket langganan">
-            {plans.map((plan, index) => (
-              <button
-                aria-checked={selectedPlan.name === plan.name}
-                className={`plus-plan${selectedPlan.name === plan.name ? ' is-selected' : ''}`}
-                key={plan.name}
-                onClick={(event) => choosePlan(plan, event.currentTarget)}
-                role="radio"
-                type="button"
-              >
-                {index === 2 && <span className="plus-plan__ribbon">Paling hemat</span>}
-                <b>{plan.name}{plan.saving && <em>{plan.saving}</em>}</b>
-                <small>{plan.monthly}</small>
-                <span className="plus-plan__price">{plan.total}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <div className="plus-bar">
-          <p>{plusActive ? `NALAR Plus (${selectedPlan.name}) Aktif` : `Ditagih ${selectedPlan.total} untuk ${selectedPlan.name.toLowerCase()}`}</p>
-          <button onClick={activate} type="button">{plusActive ? `NALAR Plus (${selectedPlan.name}) Aktif` : 'Mulai NALAR Plus'}</button>
-          <button className="plus-bar__link" onClick={() => window.openPlusInfoModal()} type="button">Lihat isi lengkap NALAR Plus</button>
+        <h2>Pilih paket</h2>
+        <div aria-label="Paket langganan" className="plus-plans" role="group">
+          {plans.map((plan) => (
+            <button
+              aria-pressed={selectedPlan.name === plan.name}
+              className="plus-plan"
+              key={plan.name}
+              onClick={(event) => choosePlan(plan, event.currentTarget)}
+              type="button"
+            >
+              <em>{plan.saving}</em>
+              <b>{plan.name}</b>
+              <span>{plan.monthly}<small>/bulan</small></span>
+            </button>
+          ))}
         </div>
+        <button className="plus-activate" id="go" onClick={activate} type="button">
+          <span id="btnActivatePlusLabel">
+            {plusActive ? `NALAR Plus (${selectedPlan.duration}) Aktif` : `Aktifkan Plus, ${selectedPlan.total}`}
+          </span>
+        </button>
+
+        <h2>Gratis atau Plus</h2>
+        <table className="plus-comparison">
+          <thead>
+            <tr><th /><th>Gratis</th><th>Plus</th></tr>
+          </thead>
+          <tbody>
+            {features.map(([title, free, plus], index) => (
+              <tr key={title} style={{ animationDelay: `${index * 60}ms` }}>
+                <th scope="row">{title}</th>
+                <td>{index === 0 ? <strong>{free}</strong> : <i className={free === '✓' ? 'is-yes' : 'is-no'}>{free}</i>}</td>
+                <td>{index === 0 ? <strong>{plus}</strong> : <i className="is-yes">{plus}</i>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>Coba dulu, tanpa pakai energi</h2>
+        <ul className="plus-modes">
+          {modes.map((mode, index) => (
+            <li key={mode.title}>
+              <img alt="" src={mode.image} />
+              <div><b>{mode.title}</b><small>{mode.copy}</small></div>
+              <button className="plus-try" onClick={() => window.tryMode(index)} type="button">Coba</button>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

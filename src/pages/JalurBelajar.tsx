@@ -352,10 +352,80 @@ export default function JalurBelajar() {
               role="group"
               viewBox={`0 0 ${MAP_WIDTH} ${mapHeight}`}
             >
+              <defs>
+                <linearGradient id="jalur-meadow-gradient" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stopColor="#D3E5BD" />
+                  <stop offset=".5" stopColor="#C5DDAF" />
+                  <stop offset="1" stopColor="#D9E8C5" />
+                </linearGradient>
+                <pattern
+                  height="68"
+                  id="jalur-field-texture"
+                  patternUnits="userSpaceOnUse"
+                  width="72"
+                >
+                  <path
+                    d="M12 25q3-5 2-10m1 8q4-3 5-7m34 43q2-6 2-9m1 7q4-4 5-8"
+                    fill="none"
+                    stroke="#6F985F"
+                    strokeLinecap="round"
+                    strokeOpacity=".2"
+                    strokeWidth="1.5"
+                  />
+                  <circle cx="34" cy="18" fill="#FFFFFF" fillOpacity=".42" r="1.2" />
+                  <circle cx="57" cy="34" fill="#739966" fillOpacity=".24" r=".9" />
+                </pattern>
+                <radialGradient cx="50%" cy="50%" id="jalur-mist-gradient" r="50%">
+                  <stop offset="0" stopColor="#FFFFFF" stopOpacity=".64" />
+                  <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <rect
+                fill="url(#jalur-meadow-gradient)"
+                height={mapHeight}
+                width={MAP_WIDTH}
+              />
+              <rect
+                fill="url(#jalur-field-texture)"
+                height={mapHeight}
+                opacity=".7"
+                width={MAP_WIDTH}
+              />
               <g aria-hidden="true" fill="none" strokeLinecap="round">
-                <path d={route} stroke="#B7CFF7" strokeWidth="36" transform="translate(0 8)" />
-                <path d={route} stroke="#FFFFFF" strokeWidth="36" />
-                <path d={route} stroke="#1769E8" strokeDasharray="2 14" strokeWidth="4" opacity=".5" />
+                <path
+                  d={route}
+                  opacity=".44"
+                  stroke="#FFFFFF"
+                  strokeWidth="48"
+                  transform="translate(0 7)"
+                />
+                <path d={route} stroke="#C9B89D" strokeWidth="42" />
+                <path d={route} stroke="#F2EBDD" strokeWidth="36" />
+                <path
+                  d={route}
+                  opacity=".64"
+                  stroke="#FFFFFF"
+                  strokeWidth="26"
+                  transform="translate(0 -2)"
+                />
+                {[0.2, 0.5, 0.8].map((position) => (
+                  <ellipse
+                    cx={MAP_WIDTH / 2}
+                    cy={mapHeight * position}
+                    fill="url(#jalur-mist-gradient)"
+                    key={`mist-${position}`}
+                    rx={MAP_WIDTH * 0.49}
+                    ry="72"
+                  />
+                ))}
+                <path
+                  className="jalur-city__route-dashes"
+                  d={route}
+                  stroke="#1769E8"
+                  strokeDasharray="2 14"
+                  strokeWidth="4"
+                  opacity=".5"
+                />
               </g>
               <g className="jalur-city__props" aria-hidden="true">
                 {points.map((point, index) => {

@@ -88,7 +88,10 @@
 
     function applySavedProfileAvatar() {
       const profile = readLegacyNalarProfile();
-      const avatar = profile && allowedProfileAvatars.has(profile.avatar) ? profile.avatar : '';
+      const hasSavedAvatar = Boolean(profile && Object.prototype.hasOwnProperty.call(profile, 'avatar'));
+      const avatar = profile && allowedProfileAvatars.has(profile.avatar)
+        ? profile.avatar
+        : profile && !hasSavedAvatar ? '01_wizard_hat.png' : '';
       applyProfileAvatar(avatar);
       const photoData = profile && typeof profile.photoData === 'string' && /^data:image\/jpeg;base64,/.test(profile.photoData)
         ? profile.photoData
@@ -425,7 +428,7 @@
       ['Runtun Belajar', 'Learning streak'], ['Hari dengan aktivitas belajar', 'Days with learning activity'],
       ['Tidak ada streak', 'No streak'], ['Belum ada streak', 'No active streak'],
       ['Selesaikan 1 level hari ini supaya apinya tetap menyala.', 'Complete 1 level today to keep your streak going.'],
-      ['Tambahkan bio singkat tentang dirimu.', 'Add a short bio about yourself.'],
+      ['Belum ada bio.', 'No bio yet.'],
       ['Ceritakan sedikit tentang dirimu', 'Tell us a little about yourself'],
       ['Bio tersimpan.', 'Bio saved.'],
       ['Bio belum tersimpan. Coba lagi.', 'Could not save your bio. Try again.'],
@@ -780,27 +783,6 @@
       setAppLanguage(selectedSettingsLanguage);
     }
 
-    function openDoc(key) {
-      const isPrivacy = key === 'privacy';
-      if (!isPrivacy && key !== 'terms') return false;
-      const title = isPrivacy ? 'Kebijakan Privasi' : 'Syarat & Ketentuan';
-      const bullets = isPrivacy
-        ? [
-            'Data akun dan progres belajar dipakai untuk menjalankan NALAR.',
-            'Data pribadi tidak dijual.',
-            'Kamu bisa meminta akun dan datamu dihapus.'
-          ]
-        : [
-            'Materi simulasi diberi label dan bukan berita nyata.',
-            'Nala membantu analisis, penilaian tetap di tanganmu.',
-            'Gunakan akun dengan jujur di Liga.'
-          ];
-      showSettingsSheet(title,
-        '<p class="mut">Draf untuk mockup, belum teks resmi.</p><ul>' +
-          bullets.map(function (item) { return '<li>' + item + '</li>'; }).join('') + '</ul>');
-      return false;
-    }
-
     function openSettingsAbout() {
       showSettingsSheet('Tentang NALAR',
         '<p><b>Think Before You Believe.</b></p><p>Platform latihan literasi informasi dan berpikir kritis.</p><p class="mut">Versi 5.0.0</p>');
@@ -916,7 +898,7 @@
         const displayName = profile && profile.display_name ? profile.display_name : appSettings.displayName;
         if (profileBioNode) profileBioNode.textContent = profile && typeof profile.bio === 'string' && profile.bio
           ? profile.bio
-          : 'Tambahkan bio singkat tentang dirimu.';
+          : 'Belum ada bio.';
         if (displayName) {
           appSettings.displayName = displayName;
           if (nameField) nameField.value = displayName;
@@ -928,7 +910,7 @@
         if (description) description.textContent = 'Kelola akun demo dan data lokal di browser ini.';
         if (syncStatus) syncStatus.textContent = 'Akun demo aktif. Preferensi tersimpan di browser ini.';
       } else {
-        if (profileBioNode) profileBioNode.textContent = 'Tambahkan bio singkat tentang dirimu.';
+        if (profileBioNode) profileBioNode.textContent = 'Belum ada bio.';
         if (status) status.textContent = window.nalarCloud && window.nalarCloud.isConfigured()
           ? 'Mode lokal · belum masuk'
           : 'Mode lokal · cloud belum dikonfigurasi';
@@ -1796,7 +1778,7 @@
       const xpNext = document.getElementById('profileXpNext');
       if (rankName) rankName.textContent = getLigaRankName(progress.index);
       if (window.nalarBadges) {
-        const badgeMarkup = window.nalarBadges.getRankBadgeMarkup(ligaRankTracks[progress.track].id, progress.tier + 1, 68);
+        const badgeMarkup = window.nalarBadges.getRankBadgeMarkup(ligaRankTracks[progress.track].id, progress.tier + 1, 48);
         window.dispatchEvent(new CustomEvent('nalar:profile-rank-updated', { detail: { badgeMarkup: badgeMarkup } }));
       }
       if (xpFill) xpFill.style.width = Math.min(100, progress.have / progress.need * 100) + '%';
@@ -1835,8 +1817,8 @@
       }).map(function (achievement) {
         const index = profileAchievements.indexOf(achievement);
         return '<button type="button" class="profile-achievement-item" aria-label="Lihat pencapaian ' + achievement.name + '" onclick="showAchievementDetail(' + index + ')">' +
-          window.nalarBadges.getAchievementBadgeMarkup(achievement.icon, 48, 'profile-achievement-badge') +
-          '<span class="text-[10px] font-bold text-main leading-tight mt-1.5">' + achievement.name + '</span>' +
+          window.nalarBadges.getAchievementBadgeMarkup(achievement.icon, 52, 'profile-achievement-badge') +
+          '<span class="profile-achievement-copy"><strong>' + achievement.name + '</strong><small>' + achievement.description + '</small></span>' +
         '</button>';
       }).join('');
     }
@@ -1845,10 +1827,49 @@
       const achievement = profileAchievements[index];
       if (!achievement) return;
       openModal(achievement.name,
-        '<div class="flex flex-col items-center text-center mb-4">' +
-          window.nalarBadges.getAchievementBadgeMarkup(achievement.icon, 92, achievement.unlocked ? '' : 'profile-achievement-badge is-locked') +
-          '<p class="text-sub mt-3">' + achievement.description + '</p>' +
-        '</div><button type="button" onclick="openAllAchievements()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Lihat Semua Pencapaian</button>');
+        '<div id="dialogContent" class="profile-dialog__content">' +
+          '<div class="profile-achievement-detail">' +
+            '<div class="profile-achievement-detail__actions">' +
+              '<span aria-hidden="true"></span>' +
+              '<button type="button" class="profile-achievement-detail__share" data-achievement-share>Bagikan</button>' +
+            '</div>' +
+            '<div class="profile-achievement-detail__badge">' +
+              window.nalarBadges.getAchievementBadgeMarkup(achievement.icon, 112, achievement.unlocked ? '' : 'profile-achievement-badge is-locked') +
+            '</div>' +
+            '<p class="profile-achievement-detail__state' + (achievement.unlocked ? ' is-unlocked' : '') + '">' +
+              (achievement.unlocked ? 'Sudah didapat' : 'Belum didapat') +
+            '</p>' +
+            '<p class="profile-achievement-detail__description">' + achievement.description + '</p>' +
+            '<button type="button" class="profile-achievement-detail__continue" data-achievement-continue>Lanjut</button>' +
+          '</div>' +
+        '</div>');
+      const shareButton = document.querySelector('#dialogContent [data-achievement-share]');
+      const continueButton = document.querySelector('#dialogContent [data-achievement-continue]');
+      if (shareButton) {
+        shareButton.addEventListener('click', async function () {
+          const shareData = {
+            title: 'Pencapaian NALAR: ' + achievement.name,
+            text: achievement.name + ' — ' + achievement.description
+          };
+          if (navigator.share) {
+            try {
+              await navigator.share(shareData);
+              return;
+            } catch (error) {
+              if (error && error.name === 'AbortError') return;
+              console.error('Pencapaian tidak dapat dibagikan.', error);
+            }
+          }
+          try {
+            await navigator.clipboard.writeText(shareData.text);
+            showToast('Teks pencapaian berhasil disalin.');
+          } catch (error) {
+            console.error('Teks pencapaian tidak dapat disalin.', error);
+            showToast('Tidak dapat membagikan pencapaian dari browser ini.');
+          }
+        });
+      }
+      if (continueButton) continueButton.addEventListener('click', closeModal);
     }
 
     function openAllAchievements() {
@@ -2070,19 +2091,6 @@
         '</div>' +
         '<button type="button" onclick="closeModal(); addXP(15)" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Selesai Membaca (+15 XP)</button>'
       );
-    }
-
-    function switchLigaTab(tabKey, btnEl) {
-      document.querySelectorAll('#view-liga .liga-tab').forEach(function (tab) {
-        const isSelected = tab === btnEl;
-        tab.classList.toggle('active', isSelected);
-        tab.setAttribute('aria-selected', String(isSelected));
-      });
-
-      ['leaderboard', 'ligasaya', 'hadiah'].forEach(function (key) {
-        const panel = document.getElementById('liga-panel-' + key);
-        if (panel) panel.classList.toggle('hidden', key !== tabKey);
-      });
     }
 
     function copyHandle() {
@@ -2354,7 +2362,6 @@
       openHelpModal: openHelpModal,
       openChapterPicker: openChapterPicker,
       openLanguage: openLanguage,
-      openDoc: openDoc,
       openSettingsAbout: openSettingsAbout,
       openLabMode: openLabMode,
       openModal: openModal,
@@ -2379,7 +2386,6 @@
       showAchievementDetail: showAchievementDetail,
       showToast: showToast,
       submitAccountForm: submitAccountForm,
-      switchLigaTab: switchLigaTab,
       tryMode: tryMode,
       answerPlusMode: answerPlusMode,
       toggleAppSetting: toggleAppSetting,

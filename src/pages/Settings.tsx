@@ -1,91 +1,153 @@
-type SettingsIconName = 'back' | 'globe' | 'bell' | 'volume' | 'book' | 'shield' | 'file' | 'info' | 'logout' | 'chevron';
+import { useEffect, useState } from 'react';
+import { getLegalDocumentModalContent } from './LegalPage';
 
-function SettingsIcon({ name, size = 22 }: { name: SettingsIconName; size?: number }) {
-  const paths: Record<SettingsIconName, string> = {
-    back: 'M15 6l-6 6 6 6',
-    globe: 'M12 3a9 9 0 1 0 .1 0M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18',
-    bell: 'M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',
-    volume: 'M4 10v4h4l5 4V6l-5 4zM17 9c2 2 2 4 0 6',
-    book: 'M4 5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z',
-    shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
-    file: 'M6 3h8l4 4v14H6zM14 3v4h4',
-    info: 'M12 21a9 9 0 1 0 .1 0M12 11v5M12 8v.01',
-    logout: 'M9 21H5V3h4M16 17l5-5-5-5M21 12H9',
-    chevron: 'M9 6l6 6-6 6',
-  };
+type SettingsPanel = 'home' | 'notifications' | 'privacy';
+type PreferenceKey = 'reminder' | 'streakReminder' | 'publicProfile';
+type SettingsPreferences = Record<PreferenceKey, boolean>;
 
+const preferenceStorageKey = 'nalar.profile-preferences.v1';
+const defaultPreferences: SettingsPreferences = {
+  reminder: true,
+  streakReminder: true,
+  publicProfile: true,
+};
+
+function reportPreferenceError(message: string, error: unknown) {
+  console.error(message, error);
+  if (typeof window.showToast === 'function') window.showToast('Pengaturan belum dapat disimpan di browser ini.');
+}
+
+function loadPreferences(): SettingsPreferences {
+  try {
+    const raw = localStorage.getItem(preferenceStorageKey);
+    if (!raw) return { ...defaultPreferences };
+
+    const saved: unknown = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+      throw new Error('Preferensi profil harus berupa objek.');
+    }
+    const values = saved as Record<string, unknown>;
+    return {
+      reminder: typeof values.reminder === 'boolean' ? values.reminder : defaultPreferences.reminder,
+      streakReminder: typeof values.streakReminder === 'boolean' ? values.streakReminder : defaultPreferences.streakReminder,
+      publicProfile: typeof values.publicProfile === 'boolean' ? values.publicProfile : defaultPreferences.publicProfile,
+    };
+  } catch (error) {
+    console.error('Preferensi profil tidak dapat dibaca.', error);
+    return { ...defaultPreferences };
+  }
+}
+
+function openLegalDocument(document: 'privacy' | 'terms') {
+  const content = getLegalDocumentModalContent(document);
+  window.openModal(content.title, content.body);
+}
+
+function SettingsSwitch({
+  checked,
+  label,
+  onChange,
+}: {
+  checked: boolean;
+  label: string;
+  onChange: () => void;
+}) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size}>
-      <path d={paths[name]} />
-    </svg>
+    <button
+      aria-checked={checked}
+      className="set-row set-row--switch"
+      onClick={onChange}
+      role="switch"
+      type="button"
+    >
+      <span>{label}</span>
+      <span aria-hidden="true" className="set-switch"><i /></span>
+    </button>
   );
 }
 
 export default function Settings() {
+  const [panel, setPanel] = useState<SettingsPanel>('home');
+  const [preferences, setPreferences] = useState<SettingsPreferences>(loadPreferences);
+
+  useEffect(() => {
+    window.openLegalDocumentModal = openLegalDocument;
+    return () => { delete window.openLegalDocumentModal; };
+  }, []);
+
+  useEffect(() => {
+    window.applyAppLanguage?.();
+  }, [panel, preferences]);
+
+  function updatePreference(key: PreferenceKey) {
+    const next = { ...preferences, [key]: !preferences[key] };
+    setPreferences(next);
+    try {
+      localStorage.setItem(preferenceStorageKey, JSON.stringify(next));
+    } catch (error) {
+      reportPreferenceError('Preferensi profil gagal disimpan.', error);
+    }
+  }
+
+  function closeSettings() {
+    setPanel('home');
+    window.navigateTo('profil');
+  }
+
   return (
     <section className="view-section" id="view-pengaturan">
-      <div className="settings-page">
-        <header className="settings-header">
-          <button aria-label="Kembali ke Profil" onClick={() => window.navigateTo('profil')} type="button">
-            <SettingsIcon name="back" size={24} />
-          </button>
-          <h1>Pengaturan</h1>
+      <div aria-modal="true" className="settings-mockup-panel" role="dialog">
+        <header className="settings-mockup-header">
+          <h1>{panel === 'home' ? 'Pengaturan' : panel === 'notifications' ? 'Notifikasi' : 'Privasi'}</h1>
+          <button aria-label="Selesai" onClick={closeSettings} type="button">Selesai</button>
         </header>
 
-        <h2>Preferensi</h2>
-        <section className="settings-list">
-          <button className="settings-row" onClick={() => window.openLanguage()} type="button">
-            <span className="settings-row__icon"><SettingsIcon name="globe" /></span>
-            <span className="settings-row__copy"><strong>Bahasa</strong><small>Label antarmuka tersedia dalam Bahasa Inggris; materi belajar tetap Bahasa Indonesia.</small></span>
-            <span className="settings-row__value"><b id="settingLanguageLabel">Bahasa Indonesia</b><SettingsIcon name="chevron" /></span>
-          </button>
-          <select aria-label="Bahasa aplikasi" className="settings-hidden" id="settingLanguage" onChange={() => window.saveSettings?.()}><option value="id">Bahasa Indonesia</option><option value="en">English</option></select>
-          <div className="settings-row">
-            <span className="settings-row__icon"><SettingsIcon name="bell" /></span>
-            <span className="settings-row__copy"><strong>Notifikasi</strong><small>Tampilkan pemberitahuan progres.</small></span>
-            <button aria-label="Notifikasi aktivitas belajar" aria-pressed="true" className="settings-switch" id="settingNotifications" onClick={() => window.toggleAppSetting('notifications')} type="button" />
-          </div>
-          <div className="settings-row">
-            <span className="settings-row__icon"><SettingsIcon name="volume" /></span>
-            <span className="settings-row__copy"><strong>Audio &amp; Suara</strong><small>Bunyi saat jawaban benar atau salah.</small></span>
-            <button aria-label="Efek suara" aria-pressed="false" className="settings-switch" id="settingAudio" onClick={() => window.toggleAppSetting('audio')} type="button" />
-          </div>
-        </section>
-
-        <h2>Pembelajaran</h2>
-        <section className="settings-list">
-          <div className="settings-row settings-row--learning">
-            <span className="settings-row__icon"><SettingsIcon name="book" /></span>
-            <span className="settings-row__copy"><strong>Mode Belajar</strong><small id="learnDesc">Petunjuk ditampilkan sebelum menjawab.</small></span>
-            <div className="settings-segment" role="group" aria-label="Mode belajar">
-              <button aria-pressed="true" data-learning-mode="guided" onClick={() => window.setLearningMode('guided')} type="button">Terpandu</button>
-              <button aria-pressed="false" data-learning-mode="independent" onClick={() => window.setLearningMode('independent')} type="button">Mandiri</button>
+        {panel === 'home' ? (
+          <>
+            <h2 className="set-title">Akun</h2>
+            <div className="set-group">
+              <button className="set-row" onClick={() => setPanel('notifications')} type="button">
+                <span>Notifikasi</span><b aria-hidden="true">›</b>
+              </button>
+              <button className="set-row" onClick={() => setPanel('privacy')} type="button">
+                <span>Privasi</span><b aria-hidden="true">›</b>
+              </button>
             </div>
-            <select aria-label="Mode belajar" className="settings-hidden" id="settingLearningMode" onChange={() => window.saveSettings?.()}><option value="guided">Terpandu</option><option value="independent">Mandiri</option></select>
-          </div>
-        </section>
 
-        <h2>Akun dan info</h2>
-        <section className="settings-list">
-          <button className="settings-row" onClick={() => window.openAccountSettings()} type="button">
-            <span className="settings-row__icon"><SettingsIcon name="shield" /></span><span className="settings-row__copy"><strong>Keamanan Akun</strong><small id="accountSecurityDescription">Akun dan perlindungan data</small></span><span className="settings-row__chevron"><SettingsIcon name="chevron" /></span>
-          </button>
-          <button className="settings-row" onClick={() => window.openDoc('privacy')} type="button">
-            <span className="settings-row__icon"><SettingsIcon name="file" /></span><span className="settings-row__copy"><strong>Kebijakan Privasi</strong><small>Data apa yang dipakai NALAR</small></span><span className="settings-row__chevron"><SettingsIcon name="chevron" /></span>
-          </button>
-          <button className="settings-row" onClick={() => window.openDoc('terms')} type="button">
-            <span className="settings-row__icon"><SettingsIcon name="file" /></span><span className="settings-row__copy"><strong>Syarat &amp; Ketentuan</strong><small>Aturan pemakaian NALAR</small></span><span className="settings-row__chevron"><SettingsIcon name="chevron" /></span>
-          </button>
-          <button className="settings-row" onClick={() => window.openSettingsAbout()} type="button">
-            <span className="settings-row__icon"><SettingsIcon name="info" /></span><span className="settings-row__copy"><strong>Tentang NALAR</strong><small>Versi dan informasi aplikasi</small></span><span className="settings-row__chevron"><SettingsIcon name="chevron" /></span>
-          </button>
-        </section>
-
-        <section className="settings-list settings-list--logout">
-          <button className="settings-row" data-account-logout onClick={() => window.confirmLogoutAccount()} type="button">
-            <span className="settings-row__icon"><SettingsIcon name="logout" /></span><span className="settings-row__copy"><strong>Keluar dari Akun</strong><small>Keluar dari akun ini</small></span>
-          </button>
-        </section>
+            <h2 className="set-title">Bantuan</h2>
+            <div className="set-group">
+              <button className="set-row" onClick={() => window.openHelpModal()} type="button">
+                <span>Pusat Bantuan</span><b aria-hidden="true">›</b>
+              </button>
+              <button className="set-row" onClick={() => window.openSettingsAbout()} type="button">
+                <span>Tentang NALAR</span><b aria-hidden="true">›</b>
+              </button>
+              <button className="set-row" onClick={() => openLegalDocument('terms')} type="button">
+                <span>Syarat dan Ketentuan</span><b aria-hidden="true">›</b>
+              </button>
+              <button className="set-row" onClick={() => openLegalDocument('privacy')} type="button">
+                <span>Kebijakan Privasi</span><b aria-hidden="true">›</b>
+              </button>
+            </div>
+            <button className="set-out" data-account-logout onClick={() => window.confirmLogoutAccount()} type="button">
+              Keluar
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="set-group">
+              {panel === 'notifications' ? (
+                <>
+                  <SettingsSwitch checked={preferences.reminder} label="Pengingat belajar" onChange={() => updatePreference('reminder')} />
+                  <SettingsSwitch checked={preferences.streakReminder} label="Pengingat streak" onChange={() => updatePreference('streakReminder')} />
+                </>
+              ) : (
+                <SettingsSwitch checked={preferences.publicProfile} label="Tampilkan profil di Liga" onChange={() => updatePreference('publicProfile')} />
+              )}
+            </div>
+            <button className="set-out" onClick={() => setPanel('home')} type="button">Kembali</button>
+          </>
+        )}
       </div>
     </section>
   );
