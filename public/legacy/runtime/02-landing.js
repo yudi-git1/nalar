@@ -120,7 +120,7 @@
       backToTop.setAttribute('aria-label', label);
       backToTop.setAttribute('title', label);
     }
-    document.title = selectedLanguage === 'en' ? 'NALAR — Learn to Think Critically' : 'NALAR — Belajar Berpikir Kritis';
+    document.title = selectedLanguage === 'en' ? 'NALAR — Learn to Think Critically' : 'NALAR — Think Before You Believe';
     const description = document.querySelector('meta[name="description"]');
     if (description) {
       description.content = selectedLanguage === 'en'

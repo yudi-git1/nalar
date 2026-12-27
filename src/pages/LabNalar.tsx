@@ -183,6 +183,14 @@ function parseMaterialPages(value: unknown, modeTitle: string): MaterialPage[] {
 }
 
 const LAB_MODES = NALAR_DB.lab.map(parseLabMode);
+const LAB_MODE_ARTWORK: Record<string, string> = {
+  'Misi Detektif': 'misi-detektif.svg',
+  'Bedah Informasi': 'bedah-informasi.svg',
+  'Periksa Sumber': 'periksa-sumber.svg',
+  'Uji Bukti': 'uji-bukti.svg',
+  'Susun Argumen': 'susun-argumen.svg',
+  'Simulasi Kasus': 'simulasi-kasus.svg',
+};
 const MATERIALS: Record<string, MaterialPage[]> = Object.fromEntries(
   Object.entries(NALAR_DB.materiLab).map(([title, pages]) => [
     title,
@@ -827,9 +835,7 @@ export default function LabNalar() {
               type="button"
             >
               <span className="lab-tile__top">
-                <svg aria-hidden="true" viewBox="-90 -165 180 205">
-                  <use href={`#b-${mode.building}`} x="-90" y="-165" width="180" height="205" />
-                </svg>
+                <img alt="" loading="lazy" src={`${import.meta.env.BASE_URL}assets/lab/${LAB_MODE_ARTWORK[mode.title]}`} />
                 <em className={mode.plus ? 'is-plus' : 'is-free'}>
                   {mode.plus && !plusActive ? 'TERKUNCI · PLUS' : mode.plus ? 'PLUS' : 'GRATIS'}
                 </em>

@@ -1,0 +1,30 @@
+@supports selector(::-webkit-scrollbar) {
+  *::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #a9c8f5;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: #1d73ec;
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: #a9c8f5 transparent;
+    scrollbar-width: thin;
+  }
+}

@@ -59,20 +59,25 @@
 .lab-tile__top {
   position: relative;
   display: block;
-  height: 112px;
+  width: 100%;
+  aspect-ratio: 3 / 2;
   margin-bottom: 8px;
   overflow: hidden;
   border-radius: 16px;
   background: #DCE9FC;
 }
 
-.lab-tile__top svg {
+.lab-tile__top img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 112px;
+  height: 100%;
+  object-fit: cover;
 }
 
 .lab-tile__top em {
   position: absolute;
+  z-index: 1;
   top: 8px;
   right: 8px;
   padding: 2px 8px;
@@ -381,12 +386,7 @@
   }
 
   .lab-tile__top {
-    height: 190px;
     margin-bottom: 12px;
-  }
-
-  .lab-tile__top svg {
-    height: 190px;
   }
 
   .lab-tile > b {

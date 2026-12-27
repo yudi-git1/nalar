@@ -748,7 +748,7 @@
   #authView .sidebar { position: sticky; top: 0; z-index: 10; display: block; width: 100%; height: auto; min-height: 0; padding: 10px 14px 8px; overflow: visible; box-shadow: 0 5px 18px rgba(20, 51, 94, .14); }
   #authView .sidebar .brand { display: inline-flex; width: auto; height: auto; margin: 0 0 8px 2px; padding: 0; overflow: visible; }
   #authView .sidebar .brand-image { width: 145px; max-width: 100%; clip-path: none; }
-  #authView .side-links { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; scrollbar-color: rgba(198, 222, 249, .6) transparent; }
+  #authView .side-links { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 6px; }
   #authView .side-links a, #authView .side-links a:not(.selected) { display: inline-flex; min-height: 39px; flex: 0 0 auto; justify-content: flex-start; gap: 7px; padding: 0 11px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 9px; color: #deebfa; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
   #authView .side-links a.selected { color: #fff; background: #247be3; }
   #authView .side-links a svg { width: 17px; height: 17px; }
@@ -1183,7 +1183,7 @@
 #authView .lesson-search:focus-within { border-color: #7baee9; box-shadow: 0 0 0 3px rgba(37,121,231,.09); }
 #authView .lesson-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: #193965; background: transparent; font-size: 0.75rem; }
 #authView .lesson-search input::placeholder { color: #90a4be; }
-#authView .lesson-category-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 1px; scrollbar-width: thin; }
+#authView .lesson-category-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 1px; }
 #authView .lesson-category-chips button { min-height: 31px; flex: 0 0 auto; padding: 0 12px; border: 1px solid #e1eaf4; border-radius: 18px; color: #557293; background: #fff; font-size: 0.625rem; font-weight: 600; cursor: pointer; }
 #authView .lesson-category-chips button:hover, #authView .lesson-category-chips button.is-selected { border-color: #1975e5; color: #fff; background: #1975e5; }
 #authView .lesson-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 11px; }
@@ -2170,13 +2170,7 @@
   flex: 1 1 auto;
   overflow-y: auto;
   padding: 2px 5px 4px 1px;
-  scrollbar-color: rgba(111, 143, 180, .55) transparent;
-  scrollbar-width: thin;
 }
-#authView .onboarding-step-3 .interest-grid::-webkit-scrollbar { width: 4px; }
-#authView .onboarding-step-3 .interest-grid::-webkit-scrollbar-track { background: transparent; }
-#authView .onboarding-step-3 .interest-grid::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(111, 143, 180, .55); }
-#authView .onboarding-step-3 .interest-grid::-webkit-scrollbar-thumb:hover { background: rgba(81, 118, 161, .72); }
 #authView .onboarding-step-3 .onboarding-panel .onboarding-actions { flex: 0 0 auto; }
 
 @keyframes onboarding-content-enter {
@@ -12664,8 +12658,86 @@
 
   #authView .onboarding-page .onboarding-actions,
   #authView .onboarding-panel .onboarding-actions {
+    width: 100%;
+    display: flex;
     flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
     margin-top: auto;
     padding-top: 16px;
+  }
+
+  #authView .onboarding-page .onboarding-primary,
+  #authView .onboarding-step-4 .finish-primary {
+    order: 1;
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  #authView .onboarding-page .onboarding-back,
+  #authView .onboarding-page .onboarding-skip {
+    order: 2;
+    min-height: 36px;
+    padding: 8px 4px;
+  }
+
+  #authView .onboarding-panel {
+    padding: 20px 16px 16px;
+  }
+
+  #authView .onboarding-panel-compact .choice-grid,
+  #authView .onboarding-page .choice-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 64px;
+    gap: 10px;
+  }
+
+  #authView .onboarding-page .choice-card,
+  #authView .onboarding-page .goal-grid .choice-card,
+  #authView .onboarding-page .interest-grid .choice-card {
+    height: 64px;
+    min-height: 64px;
+    max-height: 64px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 16px;
+  }
+
+  #authView .onboarding-page .choice-card.is-selected {
+    border-color: #1769e8;
+    background: #edf5ff;
+    color: #1769e8;
+    box-shadow: inset 0 0 0 2px rgba(23, 105, 232, .14);
+  }
+
+  #authView .onboarding-page .choice-card.is-selected .choice-copy b,
+  #authView .onboarding-page .choice-card.is-selected .choice-copy small {
+    color: #1769e8;
+  }
+
+  #authView .onboarding-page .choice-icon,
+  #authView .onboarding-page .interest-grid .choice-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  #authView .onboarding-page .choice-copy,
+  #authView .onboarding-page .interest-grid .choice-copy {
+    display: flex;
+    align-items: center;
+    padding-top: 0;
+  }
+
+  #authView .onboarding-page .choice-copy b,
+  #authView .onboarding-page .interest-grid .choice-copy b {
+    font-size: 0.6875rem;
+    line-height: 1.25;
   }
 }

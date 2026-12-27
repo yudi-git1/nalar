@@ -277,14 +277,14 @@ a.button.button-primary:active {
 }
 @media (max-width: 620px) {
   html { scroll-padding-top: 78px; }
-  .container { width: calc(100% - 36px); }
+  .landing-page .container { width: calc(100% - 40px); }
   .nav-shell { min-height: 68px; }
   .brand { width: 118px; }
   .button { min-height: 48px; padding-inline: 17px; }
   .button-large { min-height: 54px; }
   .hero { padding-top: 34px; }
   .hero-kicker { margin-bottom: 17px; font-size: 14px; }
-  .hero h1 { max-width: 560px; font-size: clamp(42px,11vw,58px); letter-spacing: -.07em; }
+  .landing-page .hero h1 { max-width: 560px; font-size: clamp(2rem,9vw,2.5rem); letter-spacing: -.07em; }
   .hero-description { font-size: 16px; line-height: 1.75; }
   .hero-actions { align-items: flex-start; flex-direction: column; gap: 17px; margin-top: 25px; }
   .hero-points { gap: 10px 14px; margin-top: 25px; font-size: 13px; }
@@ -298,15 +298,15 @@ a.button.button-primary:active {
   .owl-mouse-hint { bottom: 1%; max-width: 94%; padding: 8px 12px; font-size: 12px; white-space: normal; text-align: center; }
   .hero-bottom { gap: 10px; padding-top: 17px; font-size: 12px; }
   .hero-bottom i { width: 4px; height: 4px; }
-  .section-space { padding: 70px 0; }
+  .section-space { padding: 56px 0; }
   .intro-layout { grid-template-columns: 1fr; gap: 22px; }
-  .intro-copy h2 { font-size: clamp(34px,9vw,45px); }
+  .landing-page .intro-copy h2 { font-size: clamp(2rem,9vw,2.5rem); }
   .intro-copy p { font-size: 16px; }
   .intro-art { min-height: 300px; }
   .intro-art img { max-height: 310px; }
   .intro-art-sticker { right: -4px; bottom: 3%; padding: 10px 12px; }
   .section-heading { margin-bottom: 30px; }
-  .section-heading h2,.method-heading h2 { font-size: clamp(35px,9vw,46px); }
+  .landing-page .section-heading h2,.landing-page .method-heading h2 { font-size: clamp(2rem,9vw,2.5rem); }
   .section-heading > p,.method-heading > p { font-size: 15px; }
   .feature-grid { grid-template-columns: 1fr; gap: 14px; }
   .feature-card { grid-template-columns: 1fr; gap: 18px; padding: 17px; }
@@ -324,11 +324,11 @@ a.button.button-primary:active {
   .about-image { order: 2; margin-top: -2px; }
   .about-image img,.about-image svg { max-height: 270px; margin-inline: auto; }
   .about-copy { order: 1; padding: 18px 0 6px; }
-  .about-copy h2 { font-size: 38px; }.about-copy p { font-size: 16px; }
+  .landing-page .about-copy h2 { font-size: clamp(2rem,9vw,2.5rem); }.about-copy p { font-size: 16px; }
   .about-copy .button { width: 100%; }
-  .closing-section { padding: 70px 0; }
+  .closing-section { padding: 56px 0; }
   .closing-layout { grid-template-columns: 1fr; gap: 23px; padding-top: 30px; }
-  .closing-layout h2 { font-size: clamp(42px,11vw,55px); }
+  .landing-page .closing-layout h2 { font-size: clamp(2rem,9vw,2.5rem); }
   .closing-action > p { font-size: 16px; }
   .footer-main { grid-template-columns: 1fr 1fr; gap: 27px 18px; padding-top: 42px; padding-bottom: 35px; }
   .footer-brand-block { grid-column: 1 / -1; }.footer-column { gap: 10px; }.footer-column a { font-size: 14px; }

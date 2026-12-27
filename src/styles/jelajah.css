@@ -383,8 +383,6 @@
   max-height: 360px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #9CC0F7 #EDF4FF;
 }
 
 .jelajah-reader__credit {

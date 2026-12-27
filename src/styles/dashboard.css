@@ -54,10 +54,6 @@
       overflow-y: auto;
       overflow-x: hidden;
       padding-bottom: 96px;
-      scrollbar-width: none;
-    }
-    .scroll-area::-webkit-scrollbar {
-      display: none;
     }
 
     .no-scrollbar {

@@ -204,11 +204,6 @@ body.app-mode #appView:not([hidden]) {
   flex: 1 1 auto;
   overflow: auto;
   padding: 12px 16px calc(92px + env(safe-area-inset-bottom, 0px));
-  scrollbar-width: none;
-}
-
-#appView #mainScrollArea::-webkit-scrollbar {
-  display: none;
 }
 
 .nalar-button3d {
