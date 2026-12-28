@@ -567,6 +567,45 @@
   }
 }
 
+@media (max-width: 767px) {
+  #appView:has(#view-jalur.active) {
+    background: #D3E5BD;
+  }
+
+  #appView:has(#view-jalur.active) #topStatusBar.nalar-app-header {
+    position: absolute;
+    inset: 0 0 auto;
+    background: transparent;
+  }
+
+  #appView:has(#view-jalur.active) #mainScrollArea {
+    padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px));
+    background: #D3E5BD;
+    overflow-x: hidden;
+  }
+
+  #view-jalur.active {
+    background: #D3E5BD;
+  }
+
+  #view-jalur .jalur-page {
+    width: min(100%, 560px);
+    padding: calc(92px + env(safe-area-inset-top, 0px)) 0 0;
+  }
+
+  .jalur-chapter-wrap {
+    top: calc(80px + env(safe-area-inset-top, 0px));
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+
+  .jalur-city {
+    width: 100%;
+    max-width: none;
+    margin: -200px 0 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jalur-chapter-card__progress i,
   .jalur-node__face,

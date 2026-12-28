@@ -362,6 +362,14 @@ body.app-mode #appView:not([hidden]) {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@media (max-width: 767px) {
+  #appView.flat-view:has(#view-lab.active) #topStatusBar.nalar-app-header,
+  #appView.flat-view:has(#view-jelajah.active) #topStatusBar.nalar-app-header,
+  #appView.flat-view:has(#view-liga.active) #topStatusBar.nalar-app-header {
+    display: none !important;
+  }
+}
+
 @media (min-width: 1000px) {
   body.app-mode #appView:not([hidden]) {
     display: grid;

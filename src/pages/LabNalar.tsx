@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import BottomSheet from '../components/BottomSheet';
+import VictoryMockup from '../components/VictoryMockup';
 import NALAR_DB from '../data/nalarDb';
 
 type LabItem = { label: string; target: number; feedback: string };
@@ -27,12 +28,6 @@ type LabMode = {
   accent: string;
 };
 
-type ReviewEntry = {
-  question: string;
-  answer: string;
-  correct?: boolean;
-};
-
 type Feedback = { kind: 'good' | 'try'; text: string };
 type ResponseHandler = (correct: boolean, text: string) => void;
 
@@ -43,15 +38,6 @@ const PALETTES: Record<string, { soft: string; accent: string }> = {
   'Uji Bukti': { soft: '#FFF0D6', accent: '#E59B1C' },
   'Susun Argumen': { soft: '#D4F3E4', accent: '#14A06F' },
   'Simulasi Kasus': { soft: '#FCE5D2', accent: '#F97316' },
-};
-
-const RESULT_LABELS: Record<string, string> = {
-  'Misi Detektif': 'Laporan investigasi',
-  'Bedah Informasi': 'Peta anotasi',
-  'Periksa Sumber': 'Penilaian sumber',
-  'Uji Bukti': 'Peta klaim dan bukti',
-  'Susun Argumen': 'Peta argumen',
-  'Simulasi Kasus': 'Riwayat keputusan',
 };
 
 function requireArray(value: unknown, context: string): unknown[] {
@@ -217,12 +203,10 @@ function IntroStep({ step, onContinue }: { step: Extract<LabStep, { type: 'r' }>
 function ChoiceStep({
   step,
   onResponse,
-  onReview,
   onContinue,
 }: {
   step: Extract<LabStep, { type: 'o' }>;
   onResponse: ResponseHandler;
-  onReview: (entry: ReviewEntry) => void;
   onContinue: () => void;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -234,7 +218,6 @@ function ChoiceStep({
     setSelected(index);
     setStatus(choice.correct ? 'correct' : 'wrong');
     onResponse(choice.correct, choice.feedback);
-    onReview({ question: step.title, answer: choice.label, correct: choice.correct });
   }
 
   return (
@@ -271,12 +254,10 @@ function ChoiceStep({
 function SelectEvidenceStep({
   step,
   onResponse,
-  onReview,
   onContinue,
 }: {
   step: Extract<LabStep, { type: 'm' }>;
   onResponse: ResponseHandler;
-  onReview: (entry: ReviewEntry) => void;
   onContinue: () => void;
 }) {
   const [selected, setSelected] = useState<number[]>([]);
@@ -297,7 +278,6 @@ function SelectEvidenceStep({
       return;
     }
     const correct = selected.every((index) => step.items[index].correct);
-    const answer = selected.map((index) => step.items[index].label).join('; ');
     setStatus(correct ? 'correct' : 'wrong');
     setNotice(
       correct
@@ -308,7 +288,6 @@ function SelectEvidenceStep({
       correct,
       selected.map((index) => step.items[index].detail).join(' '),
     );
-    onReview({ question: step.title, answer, correct });
   }
 
   return (
@@ -346,12 +325,10 @@ function SelectEvidenceStep({
 function ClassificationStep({
   step,
   onResponse,
-  onReview,
   onContinue,
 }: {
   step: Extract<LabStep, { type: 'g' | 'h' | 'd' }>;
   onResponse: ResponseHandler;
-  onReview: (entry: ReviewEntry) => void;
   onContinue: () => void;
 }) {
   const [assignments, setAssignments] = useState<Record<number, number>>({});
@@ -367,13 +344,6 @@ function ClassificationStep({
         ? 'Tepat. Tiap temuan sudah ditempatkan pada kategori yang sesuai.'
         : 'Periksa kembali kalimat dan kategori yang kamu pilih.',
     );
-    step.items.forEach((item, index) => {
-      onReview({
-        question: item.label,
-        answer: step.categories[assignments[index]],
-        correct: assignments[index] === item.target,
-      });
-    });
   }
 
   return (
@@ -432,12 +402,10 @@ function ClassificationStep({
 function ArgumentStep({
   step,
   onResponse,
-  onReview,
   onContinue,
 }: {
   step: Extract<LabStep, { type: 's' }>;
   onResponse: ResponseHandler;
-  onReview: (entry: ReviewEntry) => void;
   onContinue: () => void;
 }) {
   const [assignments, setAssignments] = useState<Record<number, number>>({});
@@ -466,14 +434,6 @@ function ArgumentStep({
         ? 'Argumen tersusun dari alasan, bukti, hubungan, lalu kesimpulan.'
         : 'Susun kembali alasan dan bukti sebelum menempatkan kesimpulan.',
     );
-    step.slots.forEach((slot, slotIndex) => {
-      const selectedItem = step.items[assignments[slotIndex]];
-      onReview({
-        question: slot,
-        answer: selectedItem?.label ?? 'Belum dipilih',
-        correct: selectedItem?.target === slotIndex,
-      });
-    });
   }
 
   return (
@@ -537,11 +497,9 @@ function ArgumentStep({
 
 function ConversationStep({
   step,
-  onReview,
   onContinue,
 }: {
   step: Extract<LabStep, { type: 'b' }>;
-  onReview: (entry: ReviewEntry) => void;
   onContinue: () => void;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -561,7 +519,6 @@ function ConversationStep({
             key={choice.label}
             onClick={() => {
               setSelected(index);
-              onReview({ question: step.title, answer: choice.label });
             }}
             type="button"
           >
@@ -581,7 +538,6 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [score, setScore] = useState({ right: 0, total: 0 });
   const [energy, setEnergy] = useState(() => window.nalarEnergy.get());
-  const [review, setReview] = useState<ReviewEntry[]>([]);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [finished, setFinished] = useState(false);
   const firstResponseRef = useRef(false);
@@ -633,10 +589,6 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
     setStepIndex((current) => current + 1);
   }
 
-  function addReview(entry: ReviewEntry) {
-    setReview((current) => [...current, entry]);
-  }
-
   const completeStep = (currentStep: LabStep) => {
     if (!currentStep) return null;
     switch (currentStep.type) {
@@ -648,7 +600,6 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
             key={stepIndex}
             onContinue={nextStep}
             onResponse={respond}
-            onReview={addReview}
             step={currentStep}
           />
         );
@@ -658,7 +609,6 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
             key={stepIndex}
             onContinue={nextStep}
             onResponse={respond}
-            onReview={addReview}
             step={currentStep}
           />
         );
@@ -670,7 +620,6 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
             key={stepIndex}
             onContinue={nextStep}
             onResponse={respond}
-            onReview={addReview}
             step={currentStep}
           />
         );
@@ -680,12 +629,11 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
             key={stepIndex}
             onContinue={nextStep}
             onResponse={respond}
-            onReview={addReview}
             step={currentStep}
           />
         );
       case 'b':
-        return <ConversationStep key={stepIndex} onContinue={nextStep} onReview={addReview} step={currentStep} />;
+        return <ConversationStep key={stepIndex} onContinue={nextStep} step={currentStep} />;
       default:
         return null;
     }
@@ -716,7 +664,6 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
             <b>{energyLabel}</b>
           </span>
         </header>
-        <span className="lab-play__tag">Contoh simulasi, bukan berita nyata</span>
         {!finished && step ? (
           <>
             <h1 className="lab-play__mode-title">{mode.title}</h1>
@@ -728,42 +675,19 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
             )}
           </>
         ) : (
-          <section aria-labelledby="lab-result-title" className="lab-play__result lab-result">
-            <img alt="" className="lab-result__mascot" height="120" src={window.nalarAsset('/assets/blue-owl-mascot.svg')} width="120" />
-            <span className="lab-result__eyebrow">HASIL LAB</span>
-            <div aria-label={`${score.right} dari ${score.total} benar pada percobaan pertama`} className="lab-play__stars">
-              {[0, 1, 2].map((star) => (
-                <span className={score.total > 0 && star < Math.ceil((score.right / score.total) * 3) ? 'is-on' : ''} key={star}>★</span>
-              ))}
-            </div>
-            <h1 id="lab-result-title">{mode.title}</h1>
-            <p className="lab-result__subtitle">{RESULT_LABELS[mode.title]}</p>
-            <div className="lab-result__metrics">
-              <div className="lab-result__metric is-blue"><small>Benar pertama</small><b>{score.total ? `${score.right}/${score.total}` : '—'}</b></div>
-              <div className="lab-result__metric is-green"><small>Langkah</small><b>{mode.steps.length}</b></div>
-              <div className="lab-result__metric is-orange"><small>Energi tersisa</small><b>{getPlusState() ? '∞' : energy}</b></div>
-            </div>
-            <p>{score.total ? 'Hasil ini mencatat pilihan pertamamu; kamu boleh mengulang mode kapan saja.' : 'Pilihanmu tersimpan sebagai simulasi keputusan.'}</p>
-            {review.length > 0 && (
-              <details className="lab-result__review">
-                <summary>Lihat catatan jawaban</summary>
-                <ul>
-                  {review.map((entry, index) => (
-                    <li key={`${entry.question}-${index}`}>
-                      <b>{entry.question}</b>
-                      <span>{entry.answer}</span>
-                      {entry.correct !== undefined && (
-                        <small className={entry.correct ? 'is-good' : 'is-wrong'}>
-                          {entry.correct ? 'Tepat' : 'Perlu diperiksa'}
-                        </small>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-            <button className="lab-action lab-action--primary" onClick={onClose} type="button">Selesai</button>
-          </section>
+          <VictoryMockup
+            metrics={[
+              { label: 'Benar pertama', value: score.total ? score.right : '—', format: (count) => `${count}/${score.total}`, tone: 'blue' },
+              { label: 'Langkah', value: mode.steps.length, tone: 'green' },
+              { label: 'Energi tersisa', value: getPlusState() ? '∞' : energy, tone: 'orange' },
+            ]}
+            subtitle={`Keren! Kamu berhasil menyelesaikan ${mode.title}.`}
+            title="Latihan selesai!"
+          >
+            <button className="lab-action lab-action--primary win-result__continue" onClick={onClose} type="button">
+              Selesai
+            </button>
+          </VictoryMockup>
         )}
       </div>
     </div>,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import VictoryMockup from '../components/VictoryMockup';
 import { BAB1_GAMEPLAY, type GameplayQuestion } from '../data/nalarDb';
 import '../styles/gameplay.css';
 
@@ -15,7 +16,6 @@ type Feedback = {
 };
 
 const EMPTY_ENERGY: EnergyStatus = { energy: 10, max: 10, isPlus: false };
-const WIN_MASCOT = '/assets/mascot-win.svg';
 const OWL_MASCOT = '/assets/blue-owl-mascot.svg';
 
 function readEnergyStatus(): EnergyStatus {
@@ -351,27 +351,6 @@ export default function Gameplay() {
     }
   }, [busy, grouped, question, registerWrong, resolved, selectedGroupItem, succeedQuestion]);
 
-  const startNextLevel = useCallback(() => {
-    if (!launch || launch.levelNumber >= 15) {
-      closeGameplay();
-      return;
-    }
-    const nextNumber = launch.levelNumber + 1;
-    const nextEntry = window.getLearningPathSnapshot()
-      .chapters.find((chapter) => chapter.id === 1)?.entries[nextNumber - 1];
-    if (!nextEntry?.quizKey) {
-      setErrorMessage('Level berikutnya belum tersedia di jalur belajar.');
-      return;
-    }
-    begin({
-      chapterId: 1,
-      levelNumber: nextNumber,
-      quizKey: nextEntry.quizKey,
-      title: nextEntry.title,
-      boss: nextEntry.exam,
-    });
-  }, [begin, closeGameplay, launch]);
-
   if (!launch || !level) return null;
 
   const choiceOptions = question && (question.type === 'choice' || question.type === 'guess' || question.type === 'multi')
@@ -427,16 +406,16 @@ export default function Gameplay() {
       <div className="gameplay">
         <main className="gameplay__main">
           {header}
-          <div className="gameplay__title-row">
+          {phase !== 'result' && <div className="gameplay__title-row">
             <div>
-              <h1>{phase === 'result' ? (isBoss ? 'Kasus terpecahkan!' : 'Level selesai!') : level.title}</h1>
+              <h1>{level.title}</h1>
             </div>
             {isBoss && (
               <button className="gameplay__story-button" onClick={() => setStoryOpen(true)} type="button">
                 Lihat cerita
               </button>
             )}
-          </div>
+          </div>}
 
           {errorMessage && <p className="gameplay__error" role="alert">{errorMessage}</p>}
 
@@ -592,15 +571,18 @@ export default function Gameplay() {
           )}
 
           {phase === 'result' && (
-            <section className="gameplay__result">
-              <img alt="Maskot NALAR merayakan kemenangan" src={WIN_MASCOT} />
-              <p>{isBoss && bossUnlockedNext ? 'Bab 2 terbuka. Keren, kamu sudah menuntaskan tantangan pertama!' : 'Bagus! Progres belajarmu sudah tersimpan.'}</p>
-              <div className="gameplay__stats">
-                <span>XP<strong>+{resultXP}</strong></span>
-                <span>Akurasi<strong>{Math.round(firstCorrect / questionCount * 100)}%</strong></span>
-                <span>Energi<strong>{energy.isPlus ? '∞' : `${energy.energy}/${energy.max}`}</strong></span>
-              </div>
-            </section>
+            <VictoryMockup
+              className="gameplay__result"
+              metrics={[
+                { label: 'XP', value: resultXP, format: (count) => `+${count}`, tone: 'blue' },
+                { label: 'Akurasi', value: Math.round(firstCorrect / questionCount * 100), format: (count) => `${count}%`, tone: 'green' },
+                { label: 'Energi', value: energy.isPlus ? '∞' : energy.energy, format: energy.isPlus ? undefined : (count) => `${count}/${energy.max}`, tone: 'orange' },
+              ]}
+              subtitle={isBoss && bossUnlockedNext
+                ? 'Bab 2 terbuka! Kamu berhasil menyelesaikan tantangan pertamamu.'
+                : 'Keren! Satu langkah lagi untuk mengasah cara berpikirmu.'}
+              title={isBoss ? 'Kasus terpecahkan!' : 'Level selesai!'}
+            />
           )}
         </main>
 
@@ -633,8 +615,8 @@ export default function Gameplay() {
               </button>
             )}
             {phase === 'result' && (
-              <button className="gameplay__primary" onClick={isBoss ? closeGameplay : startNextLevel} type="button">
-                {isBoss ? 'Kembali ke jalur' : 'Level berikutnya'}
+              <button className="gameplay__primary" onClick={closeGameplay} type="button">
+                Kembali ke jalur
               </button>
             )}
           </div>

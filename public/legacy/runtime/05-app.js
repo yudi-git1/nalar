@@ -12,10 +12,17 @@
     let selectedProfileAvatar = '';
     const profileAvatarBaseStorageKey = 'nalar-profile';
     const allowedProfileAvatars = new Set([
-      '01_wizard_hat.png', '02_headphones_hoodie.png', '03_ninja_mask.png',
-      '04_animal_hood.png', '05_sunglasses.png', '06_baseball_cap.png',
-      '07_scarf_book.png', '08_headphones_companion.png', '09_hooded_mask.png'
+      '01_wizard_hat.svg', '02_headphones_hoodie.svg', '03_ninja_mask.svg',
+      '04_animal_hood.svg', '05_sunglasses.svg', '06_baseball_cap.svg',
+      '07_scarf_book.svg', '08_headphones_companion.svg', '09_hooded_mask.svg'
     ]);
+
+    function normalizeProfileAvatar(avatar) {
+      if (typeof avatar !== 'string') return '';
+      const fileName = avatar.split(/[\\/]/).pop().split(/[?#]/)[0];
+      const svgAvatar = fileName.replace(/\.png$/i, '.svg');
+      return allowedProfileAvatars.has(svgAvatar) ? svgAvatar : '';
+    }
 
     function getProfileAvatarStorageKey() {
       const cloud = window.nalarCloud;
@@ -89,9 +96,16 @@
     function applySavedProfileAvatar() {
       const profile = readLegacyNalarProfile();
       const hasSavedAvatar = Boolean(profile && Object.prototype.hasOwnProperty.call(profile, 'avatar'));
-      const avatar = profile && allowedProfileAvatars.has(profile.avatar)
-        ? profile.avatar
-        : profile && !hasSavedAvatar ? '01_wizard_hat.png' : '';
+      const savedAvatar = profile ? normalizeProfileAvatar(profile.avatar) : '';
+      const avatar = savedAvatar || (hasSavedAvatar && profile.avatar === '' ? '' : '01_wizard_hat.svg');
+      if (profile && avatar && profile.avatar !== avatar) {
+        profile.avatar = avatar;
+        try {
+          localStorage.setItem(getProfileAvatarStorageKey(), JSON.stringify(profile));
+        } catch (error) {
+          console.error('Unable to migrate the saved NALAR profile avatar.', error);
+        }
+      }
       applyProfileAvatar(avatar);
       const photoData = profile && typeof profile.photoData === 'string' && /^data:image\/jpeg;base64,/.test(profile.photoData)
         ? profile.photoData
@@ -135,7 +149,7 @@
       }
 
       const profile = readLegacyNalarProfile();
-      const savedAvatar = profile && allowedProfileAvatars.has(profile.avatar) ? profile.avatar : '';
+      const savedAvatar = profile ? normalizeProfileAvatar(profile.avatar) : '';
       selectedProfileAvatar = savedAvatar;
       updateProfileAvatarPicker();
       if (modalCloseTimer) clearTimeout(modalCloseTimer);

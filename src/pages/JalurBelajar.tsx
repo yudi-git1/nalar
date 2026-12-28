@@ -12,6 +12,9 @@ const EMPTY_SNAPSHOT: NalarLearningPathSnapshot = {
 
 const MAP_WIDTH = 360;
 const NODE_GAP = 140;
+const FIRST_NODE_Y = 300;
+const ROUTE_EXIT_LENGTH = 96;
+const MAP_BOTTOM_PADDING = 8;
 const BUILDINGS: BuildingName[] = [
   'rumah',
   'kios_berita',
@@ -42,6 +45,9 @@ export default function JalurBelajar() {
       ? window.getLearningPathSnapshot()
       : EMPTY_SNAPSHOT,
   );
+  const [isMobileMap, setIsMobileMap] = useState(() =>
+    window.matchMedia('(max-width: 767px)').matches,
+  );
   const [mapScreenOpen, setMapScreenOpen] = useState(false);
   const [selectedNodeIndex, setSelectedNodeIndex] = useState<number | null>(null);
   const nodeRefs = useRef<Array<SVGGElement | null>>([]);
@@ -49,6 +55,14 @@ export default function JalurBelajar() {
   const mapCloseButtonRef = useRef<HTMLButtonElement>(null);
   const wasMapOpenRef = useRef(false);
   const mapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const updateMapLayout = () => setIsMobileMap(mediaQuery.matches);
+    updateMapLayout();
+    mediaQuery.addEventListener('change', updateMapLayout);
+    return () => mediaQuery.removeEventListener('change', updateMapLayout);
+  }, []);
 
   useEffect(() => {
     const refresh = () => {
@@ -76,16 +90,25 @@ export default function JalurBelajar() {
     () =>
       (activeChapter?.entries ?? []).map((_, index) => ({
         x: index % 2 === 0 ? 110 : 250,
-        y: index * NODE_GAP + 120,
+        y: index * NODE_GAP + (isMobileMap ? FIRST_NODE_Y : 120),
       })),
-    [activeChapter],
+    [activeChapter, isMobileMap],
   );
-  const mapHeight = points.length ? points[points.length - 1].y + 70 : 0;
+  const lastPoint = points[points.length - 1];
+  const mapHeight = lastPoint
+    ? lastPoint.y + (isMobileMap ? ROUTE_EXIT_LENGTH + MAP_BOTTOM_PADDING : 70)
+    : 0;
   const route = points.reduce((path, point, index) => {
     if (index === 0) return `M${point.x} ${point.y}`;
     const previous = points[index - 1];
     return `${path} C${previous.x} ${point.y - NODE_GAP / 2} ${point.x} ${point.y - NODE_GAP / 2} ${point.x} ${point.y}`;
   }, '');
+  const routeWithExit = isMobileMap && lastPoint
+    ? `${route} C${lastPoint.x} ${lastPoint.y + ROUTE_EXIT_LENGTH / 3} ${MAP_WIDTH / 2} ${lastPoint.y + (ROUTE_EXIT_LENGTH * 2) / 3} ${MAP_WIDTH / 2} ${lastPoint.y + ROUTE_EXIT_LENGTH}`
+    : route;
+  const mobileRouteEntry = isMobileMap && points.length
+    ? `M${MAP_WIDTH / 2} -320 C${MAP_WIDTH / 2} -120 ${points[0].x} ${FIRST_NODE_Y - 80} ${points[0].x} ${points[0].y}`
+    : '';
   const completedCount = activeChapter?.entries.filter((entry) => entry.state === 'complete').length ?? 0;
   const progressPercent = activeChapter
     ? Math.round((completedCount / activeChapter.entries.length) * 100)
@@ -306,6 +329,7 @@ export default function JalurBelajar() {
               setSelectedNodeIndex(null);
             }}
             ref={mapRef}
+            style={{ aspectRatio: `${MAP_WIDTH} / ${mapHeight}` }}
           >
             <svg
               aria-label={`Jalur kota Bab ${activeChapter.id}, ${activeChapter.entries.length} level`}
@@ -353,17 +377,35 @@ export default function JalurBelajar() {
                 width={MAP_WIDTH}
               />
               <g aria-hidden="true" fill="none" strokeLinecap="round">
+                <g className="jalur-city__entry">
+                  <path
+                    d={mobileRouteEntry}
+                    opacity=".44"
+                    stroke="#FFFFFF"
+                    strokeWidth="48"
+                    transform="translate(0 7)"
+                  />
+                  <path d={mobileRouteEntry} stroke="#C9B89D" strokeWidth="42" />
+                  <path d={mobileRouteEntry} stroke="#F2EBDD" strokeWidth="36" />
+                  <path
+                    d={mobileRouteEntry}
+                    opacity=".64"
+                    stroke="#FFFFFF"
+                    strokeWidth="26"
+                    transform="translate(0 -2)"
+                  />
+                </g>
                 <path
-                  d={route}
+                  d={routeWithExit}
                   opacity=".44"
                   stroke="#FFFFFF"
                   strokeWidth="48"
                   transform="translate(0 7)"
                 />
-                <path d={route} stroke="#C9B89D" strokeWidth="42" />
-                <path d={route} stroke="#F2EBDD" strokeWidth="36" />
+                <path d={routeWithExit} stroke="#C9B89D" strokeWidth="42" />
+                <path d={routeWithExit} stroke="#F2EBDD" strokeWidth="36" />
                 <path
-                  d={route}
+                  d={routeWithExit}
                   opacity=".64"
                   stroke="#FFFFFF"
                   strokeWidth="26"
