@@ -14,6 +14,7 @@ import Profile from './Profile';
 import Settings from './Settings';
 import NalarPlus from './NalarPlus';
 import Streak from './Streak';
+import Gameplay from './Gameplay';
 
 export default function LearningApp() {
   return (
@@ -41,6 +42,7 @@ export default function LearningApp() {
           html={profileDialog}
         />
       </div>
+      <Gameplay />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import LandingPage from './pages/LandingPage';
 import AuthContainer from './components/AuthContainer';
 import LearningApp from './pages/LearningApp';
 import GlobalOverlays from './components/GlobalOverlays';
+import EnergyPopup from './components/EnergyPopup';
 import './styles/index.css';
 
 const runtimeScripts = [
@@ -48,6 +49,7 @@ export default function App() {
       <AuthContainer />
       <LearningApp />
       <GlobalOverlays />
+      <EnergyPopup />
       {runtimeError && <div role="alert" className="nalar-runtime-error">Sebagian fitur gagal dimuat: {runtimeError}</div>}
     </>
   );

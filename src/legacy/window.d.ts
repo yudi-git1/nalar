@@ -25,6 +25,18 @@ declare global {
     chapters: NalarLearningPathChapter[];
     progressStorage: 'demo-local';
   }
+  interface NalarGameplayLaunch {
+    chapterId: number;
+    levelNumber: number;
+    quizKey: string;
+    title: string;
+    boss: boolean;
+  }
+  interface NalarGameplayCompletion {
+    xpAwarded: number;
+    boss: boolean;
+    nextChapterUnlocked: boolean;
+  }
 
   interface NalarMascotRig {
     playExclusive: (name: string, options?: { delay?: number; speed?: number; direction?: number; onDone?: () => void }) => boolean;
@@ -56,6 +68,11 @@ declare global {
     selectLearningChapter: (chapterId: number) => void;
     getLearningPathSnapshot: () => NalarLearningPathSnapshot;
     openQuiz: (quizKey: string) => void;
+    completeGameplayLevel: (
+      chapterId: number,
+      quizKey: string,
+      xp: number,
+    ) => NalarGameplayCompletion;
     openLabMode: (modeIndex: number) => void;
     nalarReactLabMode?: (modeIndex: number) => void;
     openAboutLabModal: () => void;
@@ -92,6 +109,13 @@ declare global {
     nalarEnergy: {
       get: () => number;
       spend: () => number;
+      getStatus: () => {
+        energy: number;
+        max: number;
+        isPlus: boolean;
+        nextRefillInMs: number;
+      };
+      review: () => number;
     };
     nalarSetAppRoute: (viewName: string, addHistory?: boolean) => void;
     nalarInitializeMascot: (scene: HTMLElement, owl: SVGSVGElement, idPrefix?: string) => () => void;

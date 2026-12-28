@@ -111,6 +111,12 @@
     }
     .view-section.active {
       display: block;
+      animation: app-view-enter 0.3s cubic-bezier(.2, .75, .25, 1);
+    }
+
+    @keyframes app-view-enter {
+      from { opacity: 0; transform: translateY(12px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes fadeSlide {

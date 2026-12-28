@@ -24,9 +24,10 @@ const BUILDINGS: BuildingName[] = [
 
 type MapPoint = { x: number; y: number };
 
-function getNodeIconPath(entry: NalarLearningPathEntry, index: number) {
+function getNodeIconPath(entry: NalarLearningPathEntry, index: number, boss = false) {
   if (entry.state === 'complete') return 'm-11 0 8 8 15-17';
   if (entry.state === 'current') return 'm-6-10 15 10-15 10z';
+  if (boss) return 'M0-16 4.7-5.3 16-4.1 7.5 3.8 9.8 15 0 9.4-9.8 15-7.5 3.8-16-4.1-4.7-5.3z';
   if (entry.exam && !entry.simulated) {
     return 'M-12 10h24M-9 10V-2h18v12M-6-2v-8h12v8M-4-10v-4h8v4M-5 3h10';
   }
@@ -41,7 +42,6 @@ export default function JalurBelajar() {
       ? window.getLearningPathSnapshot()
       : EMPTY_SNAPSHOT,
   );
-  const [chapterMenuOpen, setChapterMenuOpen] = useState(false);
   const [mapScreenOpen, setMapScreenOpen] = useState(false);
   const [selectedNodeIndex, setSelectedNodeIndex] = useState<number | null>(null);
   const nodeRefs = useRef<Array<SVGGElement | null>>([]);
@@ -60,19 +60,12 @@ export default function JalurBelajar() {
       setSelectedNodeIndex(null);
       setMapScreenOpen(true);
     };
-    const openChapterMenu = () => setChapterMenuOpen(true);
-    const closeChapterMenu = () => setChapterMenuOpen(false);
-
     window.addEventListener('nalar:learning-path-updated', refresh);
     window.addEventListener('nalar:open-learning-map', openMap);
-    window.addEventListener('nalar:open-chapter-picker', openChapterMenu);
-    window.addEventListener('nalar:close-chapter-picker', closeChapterMenu);
     refresh();
     return () => {
       window.removeEventListener('nalar:learning-path-updated', refresh);
       window.removeEventListener('nalar:open-learning-map', openMap);
-      window.removeEventListener('nalar:open-chapter-picker', openChapterMenu);
-      window.removeEventListener('nalar:close-chapter-picker', closeChapterMenu);
     };
   }, []);
 
@@ -146,21 +139,7 @@ export default function JalurBelajar() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedNodeIndex]);
 
-  useEffect(() => {
-    if (!chapterMenuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setChapterMenuOpen(false);
-        document.getElementById('learningPathChapterButton')?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [chapterMenuOpen]);
-
   function chooseChapter(chapterId: number) {
-    setChapterMenuOpen(false);
     setMapScreenOpen(false);
     setSelectedNodeIndex(null);
     window.selectLearningChapter(chapterId);
@@ -197,6 +176,18 @@ export default function JalurBelajar() {
     const entry = activeChapter.entries[selectedNodeIndex];
     if (!entry || entry.state === 'locked' || entry.simulated || !entry.quizKey) return;
     setSelectedNodeIndex(null);
+    if (activeChapter.id === 1) {
+      window.dispatchEvent(new CustomEvent<NalarGameplayLaunch>('nalar:open-gameplay', {
+        detail: {
+          chapterId: activeChapter.id,
+          levelNumber: selectedNodeIndex + 1,
+          quizKey: entry.quizKey,
+          title: entry.title,
+          boss: entry.exam,
+        },
+      }));
+      return;
+    }
     window.openQuiz(entry.quizKey);
   }
 
@@ -272,14 +263,7 @@ export default function JalurBelajar() {
       <div className="jalur-page">
         <div className="jalur-chapter-wrap">
           <div className="jalur-chapter-card">
-            <button
-              aria-controls="jalurChapterMenu"
-              aria-expanded={chapterMenuOpen}
-              className="jalur-chapter-card__title"
-              id="learningPathChapterButton"
-              onClick={() => window.openChapterPicker()}
-              type="button"
-            >
+            <div className="jalur-chapter-card__title">
               <span className="jalur-chapter-card__text">
                 <small id="learningPathChapterNumber">
                   Bab {activeChapter?.id ?? snapshot.activeChapterId}
@@ -288,7 +272,7 @@ export default function JalurBelajar() {
                 <b id="learningPathChapterTitle">{activeChapter?.title ?? 'Memuat jalur belajar'}</b>
                 <span id="learningPathChapterFocus">{activeChapter?.focus ?? 'Memuat materi...'}</span>
               </span>
-            </button>
+            </div>
             <Button3D
               aria-controls="map"
               aria-haspopup="dialog"
@@ -308,29 +292,6 @@ export default function JalurBelajar() {
               <i style={{ width: `${progressPercent}%` }} />
             </span>
           </div>
-          {chapterMenuOpen && (
-            <div className="jalur-chapter-menu" id="jalurChapterMenu">
-              <p>Pilih bab untuk melihat jalurnya</p>
-              {snapshot.chapters.map((chapter) => (
-                <button
-                  aria-current={chapter.id === snapshot.activeChapterId ? 'true' : undefined}
-                  className={chapter.id === snapshot.activeChapterId ? 'is-active' : ''}
-                  key={chapter.id}
-                  onClick={() => chooseChapter(chapter.id)}
-                  type="button"
-                >
-                  <span>{chapter.passed ? '✓' : chapter.id}</span>
-                  <span>
-                    <b>Bab {chapter.id} · {chapter.title}</b>
-                    <small>
-                      {chapter.passed ? 'Lulus' : chapter.unlocked ? 'Terbuka' : 'Terkunci'}
-                      {' · '}{chapter.availableLevelCount} level tercatat
-                    </small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {activeChapter && points.length > 0 ? (
@@ -418,14 +379,6 @@ export default function JalurBelajar() {
                     ry="72"
                   />
                 ))}
-                <path
-                  className="jalur-city__route-dashes"
-                  d={route}
-                  stroke="#1769E8"
-                  strokeDasharray="2 14"
-                  strokeWidth="4"
-                  opacity=".5"
-                />
               </g>
               <g className="jalur-city__props" aria-hidden="true">
                 {points.map((point, index) => {
@@ -454,7 +407,8 @@ export default function JalurBelajar() {
                     : status === 'current'
                       ? { face: '#1769E8', side: '#0E4CAE', icon: '#FFFFFF' }
                       : { face: '#FFFFFF', side: '#B4C0D6', icon: '#AFBBD1' };
-                const label = entry.exam ? 'Ujian Bab' : entry.simulated ? 'Simulasi' : `Level ${index + 1}`;
+                const isBoss = activeChapter.id === 1 && entry.exam;
+                const label = isBoss ? 'Boss Bab' : entry.exam ? 'Ujian Bab' : entry.simulated ? 'Simulasi' : `Level ${index + 1}`;
                 const title = entry.simulated ? 'Konten simulasi belum tersedia' : entry.title;
                 const selected = index === selectedNodeIndex;
                 return (
@@ -531,7 +485,7 @@ export default function JalurBelajar() {
                         y={point.y - 21}
                       >
                         <path
-                          d={getNodeIconPath(entry, index)}
+                          d={getNodeIconPath(entry, index, isBoss)}
                           fill={status === 'locked' && !entry.exam && index % 3 === 0 ? colors.icon : 'none'}
                           stroke={status === 'locked' && !entry.exam && index % 3 === 0 ? 'none' : colors.icon}
                           strokeLinecap="round"
@@ -553,7 +507,9 @@ export default function JalurBelajar() {
               >
                 <b>{selectedNode.simulated ? 'Konten simulasi belum tersedia' : selectedNode.title}</b>
                 <small>
-                  Bab {activeChapter.id} · {selectedNode.exam ? 'Ujian Bab' : `Level ${(selectedNodeIndex ?? 0) + 1} dari 15`}
+                  Bab {activeChapter.id}                   · {selectedNode.exam
+                    ? activeChapter.id === 1 ? 'Boss Bab' : 'Ujian Bab'
+                    : `Level ${(selectedNodeIndex ?? 0) + 1} dari 15`}
                 </small>
                 {selectedNode.simulated && (
                   <p>Slot simulasi; materi pelajaran belum tersedia.</p>

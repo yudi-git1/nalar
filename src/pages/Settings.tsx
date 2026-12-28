@@ -102,6 +102,7 @@ export default function Settings() {
           <button aria-label="Selesai" onClick={closeSettings} type="button">Selesai</button>
         </header>
 
+        <div className="settings-content" key={panel}>
         {panel === 'home' ? (
           <>
             <h2 className="set-title">Akun</h2>
@@ -148,6 +149,7 @@ export default function Settings() {
             <button className="set-out" onClick={() => setPanel('home')} type="button">Kembali</button>
           </>
         )}
+        </div>
       </div>
     </section>
   );

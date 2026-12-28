@@ -37,4 +37,555 @@ export const NALAR_DB_CREDIT = {
   notice: 'Contoh kasus buatan sendiri. Bukan terbitan atau dukungan resmi UNESCO.'
 } as const;
 
+export type GameplayChatLine = {
+  speaker: string;
+  text: string;
+};
+
+type GameplayQuestionBase = {
+  id: string;
+  prompt: string;
+  explanation: string;
+  activity?: 'trust-check' | 'read-mark';
+  memory?: boolean;
+  example?: boolean;
+  chat?: GameplayChatLine[];
+};
+
+export type GameplayQuestion =
+  | (GameplayQuestionBase & {
+      type: 'choice' | 'guess';
+      options: string[];
+      answer: number;
+    })
+  | (GameplayQuestionBase & {
+      type: 'multi';
+      options: string[];
+      answers: number[];
+    })
+  | (GameplayQuestionBase & {
+      type: 'connect';
+      pairs: Array<{ left: string; right: string }>;
+    })
+  | (GameplayQuestionBase & {
+      type: 'order';
+      items: string[];
+      sequence: number[];
+    })
+  | (GameplayQuestionBase & {
+      type: 'group';
+      groups: string[];
+      items: Array<{ text: string; group: number }>;
+    });
+
+export type GameplayLevelData = {
+  number: number;
+  title: string;
+  reading: string;
+  source: string;
+  questions: GameplayQuestion[];
+  story?: GameplayChatLine[];
+};
+
+const BAB1_SOURCE = NALAR_DB.bab[0].sumber;
+const choice = (
+  id: string,
+  prompt: string,
+  options: string[],
+  answer: number,
+  explanation: string,
+  memory = false,
+  chat?: GameplayChatLine[],
+  activity?: 'trust-check' | 'read-mark',
+): GameplayQuestion => ({ id, type: 'choice', prompt, options, answer, explanation, memory, example: Boolean(chat), chat, activity });
+const guess = (
+  id: string,
+  prompt: string,
+  options: string[],
+  answer: number,
+  explanation: string,
+): GameplayQuestion => ({ id, type: 'guess', prompt, options, answer, explanation, example: true });
+const multi = (
+  id: string,
+  prompt: string,
+  options: string[],
+  answers: number[],
+  explanation: string,
+  memory = false,
+  activity?: 'trust-check' | 'read-mark',
+): GameplayQuestion => ({ id, type: 'multi', prompt, options, answers, explanation, memory, activity });
+const connect = (
+  id: string,
+  prompt: string,
+  pairs: Array<{ left: string; right: string }>,
+  explanation: string,
+  memory = false,
+): GameplayQuestion => ({ id, type: 'connect', prompt, pairs, explanation, memory });
+const order = (
+  id: string,
+  prompt: string,
+  items: string[],
+  sequence: number[],
+  explanation: string,
+): GameplayQuestion => ({ id, type: 'order', prompt, items, sequence, explanation });
+const group = (
+  id: string,
+  prompt: string,
+  groups: string[],
+  items: Array<{ text: string; group: number }>,
+  explanation: string,
+  memory = false,
+): GameplayQuestion => ({ id, type: 'group', prompt, groups, items, explanation, memory });
+const chatLine = (speaker: string, text: string): GameplayChatLine => ({ speaker, text });
+
+const bossStory: GameplayChatLine[] = [
+  chatLine('Nala', 'Contoh buatan: Senin pagi, grup warga membahas air keran yang tampak keruh.'),
+  chatLine('Dina', 'Pesan yang kuterima bilang air seluruh kampung berbahaya. Katanya ada warga sakit.'),
+  chatLine('Rafi', 'Aku juga lihat foto air cokelat, tapi tidak ada tanggal atau nama tempat.'),
+  chatLine('Bu Sari', 'Pengelola air mengumumkan ada perbaikan pipa hari itu. Hasil uji sampel belum terbit.'),
+  chatLine('Dina', 'Jadi, kita belum tahu apakah airnya berbahaya. Sebaiknya tahan pesan itu dan cek pembaruan resmi.')
+];
+
+export const BAB1_GAMEPLAY: GameplayLevelData[] = [
+  {
+    number: 1,
+    title: 'Kenalan dengan klaim',
+    reading: 'Klaim adalah pernyataan yang diajukan sebagai benar. Kita bisa memeriksa apakah klaim didukung bukti, tetapi bentuk kalimatnya saja belum membuktikan kebenaran. Pertanyaan meminta jawaban; perintah atau ajakan meminta tindakan. Pisahkan ketiganya sebelum menilai sebuah pesan.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l1-q1', '“Semua orang bilang begitu, jadi pasti benar.” Setuju?', ['Belum tentu', 'Setuju'], 0, 'Banyak orang mengulang pesan bukan bukti bahwa isinya benar.'),
+      choice('b1l1-q2', 'Mana yang menyatakan klaim?', ['Kapan bus tiba?', 'Bus kota tiba pukul 07.00.', 'Tolong antre di belakang.'], 1, 'Kalimat kedua menyatakan sesuatu yang bisa diperiksa.'),
+      connect('b1l1-q3', 'Sambungkan kalimat dengan bentuknya.', [
+        { left: 'Toko buka pukul 09.00.', right: 'Klaim' },
+        { left: 'Apakah toko sudah buka?', right: 'Pertanyaan' },
+        { left: 'Silakan masuk.', right: 'Perintah' }
+      ], 'Klaim menyatakan sesuatu; pertanyaan dan perintah punya fungsi berbeda.'),
+      choice('b1l1-q4', 'Apa yang bisa dilakukan terhadap klaim “perpustakaan tutup hari ini”?', ['Memeriksa pengumuman perpustakaan', 'Menilainya dari banyaknya emoji', 'Menganggapnya benar karena terdengar wajar'], 0, 'Jadwal dapat dicocokkan dengan pengumuman atau ditanyakan ke perpustakaan.', true),
+      multi('b1l1-q5', 'Tandai semua kalimat yang berupa klaim.', ['Lapangan sekolah panjangnya 40 meter.', 'Siapa yang menjaga gerbang?', 'Kantin tutup setelah bel pulang.', 'Ayo belajar bersama.'], [0, 2], 'Kalimat pertama dan ketiga menyatakan hal yang dapat diperiksa.', false, 'read-mark'),
+      choice('b1l1-q6', 'Kalimat “Wah, ramai sekali!” paling tepat disebut apa?', ['Pernyataan pengamatan atau penilaian, perlu konteks', 'Bukti pasti bahwa acara berhasil', 'Perintah kepada pembaca'], 0, 'Kata “ramai” perlu ukuran atau konteks sebelum dipakai sebagai bukti.'),
+      order('b1l1-q7', 'Susun langkah awal saat menerima klaim baru.', ['Tentukan pernyataan yang diklaim', 'Cari hal yang dapat diperiksa', 'Pilih bukti atau sumber yang sesuai'], [0, 1, 2], 'Pahami dulu isi klaimnya, lalu tentukan cara pengecekannya.'),
+      group('b1l1-q8', 'Kelompokkan bentuk kalimat.', ['Klaim', 'Bukan klaim'], [
+        { text: 'Taman dibuka pukul 06.00.', group: 0 },
+        { text: 'Kapan taman dibuka?', group: 1 },
+        { text: 'Tolong jaga kebersihan.', group: 1 },
+        { text: 'Jembatan itu sedang diperbaiki.', group: 0 }
+      ], 'Klaim menyatakan keadaan yang bisa benar atau salah.'),
+      choice('b1l1-q9', 'Ingat lagi: apakah pertanyaan “Siapa yang mengirim pesan?” merupakan klaim?', ['Bukan, itu meminta informasi', 'Ya, karena membahas pesan'], 0, 'Pertanyaan tidak menyatakan jawaban tertentu sebagai benar.', true),
+      choice('b1l1-q10', 'Seseorang menulis “Pintu aula terkunci.” Apa langkah yang masuk akal?', ['Cek langsung atau tanyakan petugas aula', 'Sebarkan tanpa memeriksa', 'Simpulkan dari jumlah suka'], 0, 'Pintu dan keterangannya bisa diperiksa langsung.')
+    ]
+  },
+  {
+    number: 2,
+    title: 'Fakta atau opini?',
+    reading: 'Klaim faktual dapat diperiksa dengan pengamatan, dokumen, atau data yang sesuai. Opini menyampaikan selera dan penilaian seperti “bagus” atau “membosankan”; orang dapat berbeda pendapat tentangnya. Kalimat faktual tetap perlu dicek—bukan berarti otomatis benar. Perhatikan apakah ada ukuran yang jelas dan dapat dicocokkan.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l2-q1', '“Novel itu paling seru.” Fakta atau opini?', ['Opini', 'Fakta'], 0, '“Paling seru” adalah penilaian pembaca.'),
+      choice('b1l2-q2', 'Pernyataan mana yang lebih mudah diverifikasi?', ['Gedung itu memiliki 4 lantai.', 'Gedung itu terlihat paling nyaman.', 'Gedung itu suasananya sempurna.'], 0, 'Jumlah lantai bisa diamati atau dicocokkan dengan data bangunan.'),
+      group('b1l2-q3', 'Kelompokkan fakta yang bisa dicek dan opini.', ['Bisa dicek', 'Opini'], [
+        { text: 'Pameran dibuka hari Selasa.', group: 0 },
+        { text: 'Pameran itu membosankan.', group: 1 },
+        { text: 'Ada 12 karya di ruang utama.', group: 0 },
+        { text: 'Warna ruangannya paling indah.', group: 1 }
+      ], 'Jadwal dan jumlah dapat dicek; membosankan dan paling indah adalah penilaian.'),
+      choice('b1l2-q4', '“Ruang kelas terlalu panas.” Informasi apa yang membantu mengujinya?', ['Catatan suhu dengan waktu dan lokasi', 'Jumlah komentar yang setuju', 'Warna tirai kelas'], 0, 'Suhu terukur memberi ukuran; “terlalu” tetap penilaian yang perlu kriteria.'),
+      multi('b1l2-q5', 'Tandai semua pernyataan yang memuat opini.', ['Menurutku jalur itu paling aman.', 'Kegiatan dimulai pukul 10.00.', 'Makanan kantin ini terasa enak.', 'Daftar hadir berisi 28 nama.'], [0, 2], '“Paling aman” dan “terasa enak” adalah penilaian, bukan ukuran yang disebutkan.'),
+      connect('b1l2-q6', 'Sambungkan pernyataan dengan cara menilainya.', [
+        { left: 'Jumlah peserta', right: 'Hitung daftar hadir' },
+        { left: 'Rasa makanan', right: 'Selera tiap orang' },
+        { left: 'Waktu mulai', right: 'Cocokkan jadwal' }
+      ], 'Pilih metode yang cocok dengan jenis pernyataan.'),
+      choice('b1l2-q7', 'Apakah angka di dalam kalimat otomatis membuatnya fakta benar?', ['Tidak, sumber dan cara mengukurnya tetap perlu dicek', 'Ya, angka selalu akurat'], 0, 'Angka bisa salah, tidak lengkap, atau tidak punya sumber.', true),
+      order('b1l2-q8', 'Urutkan cara memeriksa klaim jumlah pengunjung.', ['Temukan angka dan periode yang dimaksud', 'Cari catatan atau sumber penghitungannya', 'Bandingkan dengan klaim yang ditulis'], [0, 1, 2], 'Periksa apa yang dihitung dan sumber datanya sebelum membandingkan.'),
+      choice('b1l2-q9', 'Mana contoh opini yang ditandai jelas?', ['Menurut saya, taman itu paling menarik.', 'Taman dibuka pukul 06.00.', 'Papan taman memiliki 3 warna.'], 0, 'Frasa “menurut saya” menyatakan sudut pandang pribadi.'),
+      choice('b1l2-q10', 'Ingat lagi: satu kalimat bisa memuat fakta dan opini sekaligus?', ['Bisa; pisahkan tiap bagiannya', 'Tidak, semua kalimat hanya punya satu jenis'], 0, 'Contoh: “Toko buka pukul 8” (fakta) dan “terlalu pagi” (opini).', true)
+    ]
+  },
+  {
+    number: 3,
+    title: 'Bagaimana cara mengeceknya?',
+    reading: 'Mulailah dengan mengubah klaim menjadi pertanyaan yang bisa dijawab. Cari sumber yang dekat dengan peristiwa atau berwenang pada topiknya, lalu periksa apa bukti yang benar-benar ditunjukkan. Satu sumber dapat keliru atau punya keterbatasan; catat tanggal, metode, dan asal datanya sebelum menyimpulkan.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l3-q1', 'Klaim: “Latihan dimulai pukul 15.00.” Sumber awal yang paling sesuai?', ['Pengumuman panitia latihan', 'Komentar akun yang tidak dikenal'], 0, 'Panitia atau pengumuman resmi paling dekat dengan jadwal kegiatan.'),
+      choice('b1l3-q2', 'Pesan menyebut jalan ditutup besok. Apa yang sebaiknya dicari?', ['Pemberitahuan dari pengelola jalan atau pemerintah setempat', 'Pesan lain yang hanya mengulang klaim', 'Jumlah orang yang membagikan'], 0, 'Pihak yang mengelola jalan dapat memberi informasi penutupan.'),
+      order('b1l3-q3', 'Susun proses pengecekan klaim jadwal.', ['Tulis klaim persis seperti yang diterima', 'Temukan kanal sumber jadwal', 'Cocokkan tanggal dan rincian'], [0, 1, 2], 'Rincian yang cocok menghindari salah membaca jadwal.'),
+      connect('b1l3-q4', 'Pasangkan klaim dengan sumber yang cocok.', [
+        { left: 'Isi peraturan', right: 'Naskah peraturan resmi' },
+        { left: 'Waktu kereta', right: 'Jadwal operator' },
+        { left: 'Hasil pertandingan', right: 'Catatan penyelenggara' }
+      ], 'Sumber yang tepat bergantung pada hal yang diperiksa.'),
+      multi('b1l3-q5', 'Pilih langkah yang membantu memeriksa foto tanpa tanggal.', ['Cari unggahan lebih awal', 'Bandingkan ciri lokasi', 'Anggap benar karena fotonya tajam', 'Telusuri keterangan dari pengunggah'], [0, 1, 3], 'Asal, waktu, dan lokasi foto perlu ditelusuri; kualitas gambar bukan bukti keaslian.'),
+      choice('b1l3-q6', 'Sebuah tangkapan layar menampilkan pengumuman. Langkah yang berguna?', ['Cari pengumuman yang sama di kanal aslinya', 'Percaya karena memakai logo', 'Sebarkan sebelum tautannya hilang'], 0, 'Logo dan tangkapan layar mudah disalin; cari sumber aslinya.', true),
+      group('b1l3-q7', 'Pilih sumber langsung atau kabar berantai.', ['Lebih langsung', 'Berantai / belum jelas'], [
+        { text: 'Jadwal pada situs operator', group: 0 },
+        { text: 'Teman mendengar dari teman', group: 1 },
+        { text: 'Pengumuman sekolah bertanggal', group: 0 },
+        { text: 'Tangkapan layar tanpa tautan', group: 1 }
+      ], 'Sumber yang dapat dibuka dan diperiksa lebih dekat ke informasi asal.'),
+      choice('b1l3-q8', 'Ingat lagi: mengapa tanggal penting saat memeriksa kabar?', ['Informasi bisa berubah dan kabar lama bisa dibagikan ulang', 'Tanggal membuat semua kabar benar'], 0, 'Tanggal memberi konteks kapan informasi berlaku.', true),
+      choice('b1l3-q9', 'Dua unggahan memakai kata-kata yang sama. Apakah itu dua konfirmasi independen?', ['Belum tentu; keduanya mungkin menyalin sumber yang sama', 'Pasti, karena akun berbeda'], 0, 'Periksa apakah sumbernya benar-benar berbeda.'),
+      choice('b1l3-q10', 'Sumber resmi belum ditemukan. Kesimpulan paling jujur?', ['Belum dapat dikonfirmasi', 'Klaim pasti benar', 'Klaim pasti bohong'], 0, 'Ketiadaan sumber yang ditemukan belum membuktikan klaim benar atau salah.')
+    ]
+  },
+  {
+    number: 4,
+    title: 'Bisa dicek bukan berarti benar',
+    reading: 'Suatu pernyataan dapat diuji tetapi hasil pemeriksaannya belum diketahui. Bukti yang relevan dapat mendukung atau membantah klaim; bukti yang kurang tidak memberi jawaban pasti. “Belum cukup bukti” adalah kesimpulan yang berguna ketika data belum tersedia, saling bertentangan, atau tidak menjawab pertanyaan.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l4-q1', '“Jumlah peserta acara mencapai 500.” Apakah ini pasti benar karena ada angka?', ['Tidak, angka dan sumbernya perlu diperiksa', 'Ya, angka selalu bukti'], 0, 'Angka hanya klaim sampai cara hitung dan sumbernya diperiksa.'),
+      choice('b1l4-q2', 'Data yang ada belum memastikan klaim taman dibuka kembali. Kesimpulan?', ['Belum cukup bukti', 'Pasti dibuka', 'Pasti tidak dibuka'], 0, 'Kesimpulan harus sesuai dengan bukti yang tersedia.'),
+      connect('b1l4-q3', 'Sambungkan hasil pemeriksaan dengan arti.', [
+        { left: 'Bukti mendukung', right: 'Ada dukungan untuk klaim' },
+        { left: 'Bukti membantah', right: 'Ada bukti yang tidak cocok' },
+        { left: 'Belum cukup bukti', right: 'Belum bisa dipastikan' }
+      ], 'Hasil pemeriksaan berbeda dari dugaan awal; gunakan istilah yang sesuai.'),
+      multi('b1l4-q4', 'Pilih keadaan yang layak disebut “belum cukup bukti”.', ['Data penting belum tersedia', 'Sumber saling bertentangan dan belum ditelusuri', 'Satu dokumen langsung sudah cocok lengkap', 'Angka tidak menyebut periode'], [0, 1, 3], 'Kekosongan data, pertentangan, atau angka tanpa periode membatasi kesimpulan.'),
+      choice('b1l4-q5', 'Klaim “semua tanaman tumbuh lebih cepat” didukung foto satu pot. Apa batas bukti itu?', ['Satu pot belum mewakili semua tanaman', 'Foto selalu salah', 'Tidak ada yang bisa diperiksa'], 0, 'Contoh tunggal tidak cukup untuk menyimpulkan tentang semua tanaman.', true),
+      order('b1l4-q6', 'Urutkan cara menyimpulkan dari data terbatas.', ['Catat apa yang ditunjukkan bukti', 'Catat apa yang belum diketahui', 'Gunakan kesimpulan sementara yang terbatas'], [0, 1, 2], 'Pernyataan batas membuat kesimpulan tidak melampaui bukti.'),
+      group('b1l4-q7', 'Kelompokkan pernyataan hasil pengecekan.', ['Kesimpulan terbatas', 'Klaim berlebihan'], [
+        { text: 'Dua catatan mendukung kejadian di lokasi itu.', group: 0 },
+        { text: 'Satu saksi membuktikan semua kejadian serupa.', group: 1 },
+        { text: 'Waktu kejadian belum dapat dipastikan.', group: 0 },
+        { text: 'Tidak ada data berarti kejadian mustahil.', group: 1 }
+      ], 'Kesimpulan yang baik menyebut batas data, bukan mengubah kekosongan menjadi kepastian.'),
+      choice('b1l4-q8', 'Ingat lagi: apakah “belum terbukti” sama artinya dengan “pasti salah”?', ['Tidak, itu berarti bukti yang ada belum cukup', 'Ya, maknanya selalu sama'], 0, 'Status bukti yang belum cukup tidak otomatis membantah klaim.', true),
+      choice('b1l4-q9', 'Hasil awal berbeda dari laporan lain. Langkah tepat?', ['Periksa metode dan periode keduanya', 'Pilih yang paling sering dibagikan', 'Sembunyikan hasil yang berbeda'], 0, 'Perbedaan dapat muncul dari cara ukur atau waktu yang berlainan.'),
+      choice('b1l4-q10', 'Kalimat mana yang paling hati-hati?', ['Data yang tersedia belum cukup untuk memastikan penyebabnya.', 'Data ini membuktikan semua hal.', 'Penyebabnya sudah jelas tanpa perlu dicek.'], 0, 'Kalimat pertama menyatakan batas bukti secara langsung.')
+    ]
+  },
+  {
+    number: 5,
+    title: 'Opini yang menyamar',
+    reading: 'Ungkapan seperti “semua orang tahu”, “jelas terbukti”, atau “yang terbaik” dapat membuat penilaian terdengar seperti fakta. Kata-kata yang meyakinkan bukan pengganti data. Tanyakan siapa yang mengukur, apa ukuran yang dipakai, dan apakah sumbernya dapat diperiksa secara mandiri.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l5-q1', '“Semua orang setuju acara itu gagal.” Apa yang perlu ditanyakan?', ['Siapa yang ditanya dan bagaimana “gagal” diukur?', 'Berapa banyak tanda serunya?'], 0, 'Klaim tentang semua orang dan kata “gagal” perlu data serta ukuran.'),
+      choice('b1l5-q2', 'Pernyataan mana memakai penilaian tanpa ukuran?', ['Jelas, desain ini paling bagus.', 'Desain ini dipublikasikan Selasa.', 'Berkas desain berukuran 4 MB.'], 0, '“Paling bagus” perlu kriteria dan pendapat siapa yang dinilai.'),
+      multi('b1l5-q3', 'Tandai frasa yang terdengar pasti tetapi belum menunjukkan bukti.', ['Semua orang tahu', 'Data di laporan halaman 3', 'Terbukti paling hebat', 'Tak diragukan lagi'], [0, 2, 3], 'Frasa itu menambah kesan yakin, bukan rincian bukti yang dapat dicek.'),
+      connect('b1l5-q4', 'Sambungkan kata penilaian dengan pertanyaan pemeriksaan.', [
+        { left: 'Paling aman', right: 'Ukuran risiko apa?' },
+        { left: 'Semua suka', right: 'Siapa yang disurvei?' },
+        { left: 'Terbukti ampuh', right: 'Bukti dan metodenya apa?' }
+      ], 'Minta ukuran dan metode yang mendasari kata-kata kuat.'),
+      choice('b1l5-q5', 'Iklan menyebut “produk nomor satu”. Bukti apa yang perlu dicari?', ['Dasar pemeringkatan dan pihak yang membuatnya', 'Warna kemasan', 'Jumlah tanda seru'], 0, 'Klaim peringkat perlu sumber, kriteria, dan waktu penilaian.', true),
+      group('b1l5-q6', 'Pisahkan pengamatan dari penilaian.', ['Pengamatan terukur', 'Penilaian'], [
+        { text: 'Ada 18 kursi di ruangan.', group: 0 },
+        { text: 'Ruangan ini membosankan.', group: 1 },
+        { text: 'Lampu menyala pukul 19.00.', group: 0 },
+        { text: 'Cahayanya terlalu silau.', group: 1 }
+      ], 'Jumlah dan waktu dapat diamati; membosankan dan terlalu silau adalah penilaian.'),
+      choice('b1l5-q7', 'Bagaimana mengubah “tempat ini paling nyaman” menjadi klaim yang bisa diuji?', ['Tentukan ukuran, misalnya suhu atau tingkat kebisingan', 'Tambahkan kata “pasti”', 'Tanyakan berapa kali dibagikan'], 0, 'Ukuran yang jelas memungkinkan pemeriksaan yang lebih terarah.'),
+      order('b1l5-q8', 'Susun pertanyaan untuk menilai klaim “paling populer”.', ['Tentukan arti “populer”', 'Cari data dan periode yang dipakai', 'Bandingkan kelompok yang sama'], [0, 1, 2], 'Kriteria dan periode perlu jelas sebelum angka dibandingkan.'),
+      choice('b1l5-q9', 'Ingat lagi: apakah kata “terbukti” sendiri menunjukkan bukti?', ['Tidak, tanyakan siapa membuktikan dan dengan data apa', 'Ya, kata itu sudah cukup'], 0, 'Kata tersebut perlu didukung sumber atau metode nyata.', true),
+      choice('b1l5-q10', 'Balasan paling tepat pada opini yang disajikan sebagai fakta?', ['“Ukuran atau sumber apa yang mendukung penilaian itu?”', '“Kamu pasti bohong.”', '“Semua pendapatmu salah.”'], 0, 'Pertanyaan netral membantu mencari dasar klaim tanpa menyerang orang.')
+    ]
+  },
+  {
+    number: 6,
+    title: 'Kalimat campuran dan alasan',
+    reading: 'Satu kalimat dapat berisi fakta, tafsiran, dan opini sekaligus. Pisahkan tiap bagiannya, lalu cari alasan yang menghubungkan bukti dengan kesimpulan. Alasan yang baik relevan dan dapat diperiksa; suara paling keras atau kalimat paling emosional tidak otomatis membuat hubungan itu kuat.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l6-q1', '“Kelas mulai pukul 07.00, terlalu pagi.” Bagian opininya?', ['“terlalu pagi”', '“Kelas mulai pukul 07.00”'], 0, 'Waktu mulai dapat dicek, sedangkan “terlalu pagi” adalah penilaian.'),
+      choice('b1l6-q2', 'Alasan mana mendukung usulan menambah lampu taman?', ['Jalur dipakai malam dan beberapa titik kurang terang', 'Lampu baru terlihat keren', 'Semua orang suka warna lampunya'], 0, 'Alasan pertama berkaitan langsung dengan kebutuhan penerangan.'),
+      connect('b1l6-q3', 'Sambungkan bagian argumen dengan perannya.', [
+        { left: 'Taman dipakai setelah gelap', right: 'Informasi pendukung' },
+        { left: 'Tambahkan penerangan di jalur utama', right: 'Usulan' },
+        { left: 'Jalur perlu aman dilalui', right: 'Alasan / tujuan' }
+      ], 'Argumen menghubungkan informasi dan alasan dengan usulan.'),
+      multi('b1l6-q4', 'Kalimat: “Antrean panjang, maka makanannya pasti enak.” Pilih semua yang tepat.', ['Antrean panjang adalah pengamatan', '“Pasti enak” adalah kesimpulan yang belum terbukti', 'Antrean membuktikan rasa makanan', 'Perlu bukti lain tentang rasa'], [0, 1, 3], 'Panjang antrean tidak mengukur rasa makanan secara langsung.'),
+      choice('b1l6-q5', 'Bukti terbaik untuk alasan “ruang perlu ventilasi” adalah...', ['Catatan kondisi suhu dan aliran udara di ruang itu', 'Komentar bahwa jendelanya cantik', 'Jumlah unggahan tentang ruangan'], 0, 'Kondisi ruang relevan terhadap kebutuhan ventilasi.', true),
+      order('b1l6-q6', 'Rangkai argumen pendek yang bisa diperiksa.', ['Sebutkan informasi yang diketahui', 'Jelaskan kaitannya dengan usulan', 'Buat kesimpulan secukupnya'], [0, 1, 2], 'Kesimpulan mengikuti bukti lewat alasan yang relevan.'),
+      group('b1l6-q7', 'Kelompokkan fakta dan penilaian dalam kalimat.', ['Bisa diperiksa', 'Penilaian'], [
+        { text: 'Bus tiba pukul 08.15.', group: 0 },
+        { text: 'Bus itu sangat lambat.', group: 1 },
+        { text: 'Perjalanan memakan 35 menit.', group: 0 },
+        { text: 'Perjalanan itu melelahkan.', group: 1 }
+      ], 'Waktu dapat dihitung; lambat dan melelahkan memerlukan konteks atau penilaian.'),
+      choice('b1l6-q8', 'Ingat lagi: apakah bukti yang benar selalu relevan dengan kesimpulan?', ['Tidak; bukti juga harus berkaitan dengan klaim', 'Ya, semua data mendukung semua klaim'], 0, 'Data yang benar tetapi tidak berkaitan tidak menguatkan kesimpulan.', true),
+      choice('b1l6-q9', 'Argumen “program pasti berhasil karena pemimpinnya populer” lemah karena...', ['Popularitas bukan bukti keberhasilan program', 'Popularitas tidak pernah dapat diukur', 'Pemimpin tidak boleh dikenal'], 0, 'Keberhasilan perlu ukuran hasil yang sesuai, bukan reputasi saja.'),
+      choice('b1l6-q10', 'Kesimpulan mana paling sepadan dengan bukti satu kelas?', ['Pada kelas yang diamati, 6 siswa memakai bus.', 'Semua siswa di kota memakai bus.', 'Bus pasti moda terbaik.'], 0, 'Kesimpulan dibatasi pada kelompok yang benar-benar diamati.')
+    ]
+  },
+  {
+    number: 7,
+    title: 'Bukti dan cerita',
+    reading: 'Cerita pengalaman pribadi dapat menjadi petunjuk awal, tetapi satu kejadian biasanya belum cukup untuk menjelaskan sebab atau mewakili banyak orang. Kejadian dapat memiliki beberapa penjelasan. Catat apa yang diamati langsung, apa yang hanya didengar, lalu cari bukti tambahan yang relevan.',
+    source: BAB1_SOURCE,
+    questions: [
+      choice('b1l7-q1', 'Percaya atau cek? Seseorang merasa pusing setelah naik wahana. Apa yang dapat disimpulkan?', ['Perlu informasi lain sebelum menyimpulkan penyebab', 'Wahana pasti membuat semua orang pusing'], 0, 'Urutan kejadian belum membuktikan hubungan sebab-akibat.', false, [
+        chatLine('Rani', 'Adikku pusing setelah naik wahana itu.'),
+        chatLine('Bima', 'Berarti wahana itu pasti bikin semua orang pusing?')
+      ], 'trust-check'),
+      choice('b1l7-q2', 'Mana contoh laporan langsung?', ['Saya melihat papan pengumuman dipasang pagi ini.', 'Teman saya dengar dari sepupunya.', 'Ada pesan anonim yang bilang begitu.'], 0, 'Laporan langsung menyebut apa yang dialami oleh pembicara sendiri.'),
+      connect('b1l7-q3', 'Sambungkan jenis informasi dengan batasnya.', [
+        { left: 'Pengalaman satu orang', right: 'Belum mewakili semua orang' },
+        { left: 'Kabar dari perantara', right: 'Asal perlu ditelusuri' },
+        { left: 'Catatan bertanggal', right: 'Dapat dicocokkan waktunya' }
+      ], 'Tiap bentuk informasi memberi petunjuk dengan batas yang berbeda.'),
+      multi('b1l7-q4', 'Apa yang membantu menilai cerita tentang kejadian?', ['Kapan dan di mana terjadi', 'Apakah penutur melihatnya langsung', 'Menganggap satu cerita berlaku untuk semua', 'Mencari sumber lain yang independen'], [0, 1, 3], 'Waktu, kedekatan, dan konfirmasi independen menambah konteks.'),
+      group('b1l7-q5', 'Kelompokkan sumber cerita.', ['Pengamatan langsung', 'Dengar dari orang lain'], [
+        { text: 'Saya membaca surat itu sendiri.', group: 0 },
+        { text: 'Kata teman dari grup lain.', group: 1 },
+        { text: 'Saya melihat keran diperbaiki.', group: 0 },
+        { text: 'Katanya ada yang mengeluh.', group: 1 }
+      ], 'Bedakan pengalaman langsung dari kabar yang berpindah melalui perantara.', true),
+      choice('b1l7-q6', 'Dua orang bercerita hal serupa. Apa pertanyaan lanjutan yang berguna?', ['Apakah mereka mengamati kejadian yang sama atau berbagi sumber?', 'Siapa yang lebih populer?', 'Siapa yang berbicara lebih keras?'], 0, 'Cerita serupa bisa berasal dari satu sumber yang sama.'),
+      order('b1l7-q7', 'Susun pemeriksaan cerita pengalaman.', ['Catat kejadian dan waktu yang disebut', 'Cari penjelasan lain yang mungkin', 'Cocokkan dengan sumber atau data tambahan'], [0, 1, 2], 'Pemeriksaan tidak berhenti pada urutan “sesudah itu”.'),
+      choice('b1l7-q8', 'Ingat lagi: apakah “setelah” membuktikan “karena”?', ['Tidak; urutan waktu saja belum menunjukkan sebab', 'Ya, jika dua kejadian berdekatan'], 0, 'Korelasi waktu belum membuktikan penyebab.', true),
+      choice('b1l7-q9', 'Pesan menyebut seorang siswa terlambat setelah naik bus. Kesimpulan yang adil?', ['Kita belum tahu penyebab keterlambatannya', 'Bus selalu terlambat', 'Siswa itu pasti berbohong'], 0, 'Tanpa jadwal dan keterangan lain, penyebab belum diketahui.'),
+      choice('b1l7-q10', 'Apa cara memakai cerita pribadi secara bertanggung jawab?', ['Sebut sebagai pengalaman itu dan jangan menggeneralisasi', 'Ubah menjadi bukti pasti bagi semua', 'Hapus rincian waktu dan tempat'], 0, 'Label yang tepat menjaga batas cerita tetap jelas.')
+    ]
+  },
+  {
+    number: 8,
+    title: 'Memilih sumber',
+    reading: 'Sumber dapat dinilai dari kedekatannya dengan informasi, keahlian yang relevan, transparansi, tanggal, dan kepentingannya. Sumber resmi pun tetap perlu dibaca sesuai topiknya; logo atau banyak pengikut tidak menjamin semua unggahannya akurat. Periksa apa yang dijelaskan dan apakah pembaca dapat menelusurinya.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l8-q1', 'Untuk jadwal sekolah, sumber awal yang paling tepat?', ['Kanal pengumuman sekolah', 'Akun anonim yang baru membahasnya'], 0, 'Sekolah adalah pihak yang menetapkan jadwalnya.'),
+      choice('b1l8-q2', 'Apa yang sebaiknya dicek pada sebuah sumber?', ['Identitas, tanggal, metode, dan asal datanya', 'Jumlah emoji saja', 'Warna logo saja'], 0, 'Rincian itu membantu menilai relevansi dan keterlacakan sumber.'),
+      group('b1l8-q3', 'Kelompokkan ciri sumber yang bisa diperiksa.', ['Membantu penilaian', 'Belum cukup sebagai jaminan'], [
+        { text: 'Menjelaskan cara mengumpulkan data', group: 0 },
+        { text: 'Memiliki banyak pengikut', group: 1 },
+        { text: 'Mencantumkan tanggal dan dokumen asal', group: 0 },
+        { text: 'Memakai lambang yang tampak resmi', group: 1 }
+      ], 'Transparansi dan dokumen membantu; popularitas dan tampilan saja tidak menjamin.'),
+      connect('b1l8-q4', 'Pasangkan klaim dengan pemeriksa yang sesuai.', [
+        { left: 'Aturan layanan publik', right: 'Dokumen dari instansi terkait' },
+        { left: 'Kandungan produk', right: 'Label dan keterangan produsen' },
+        { left: 'Hasil survei', right: 'Laporan metode dan sampel' }
+      ], 'Sumber perlu sesuai dengan topik klaim.'),
+      multi('b1l8-q5', 'Tandai tanda transparansi pada sumber.', ['Nama penulis dan tanggal', 'Tautan menuju dokumen asal', 'Metode pengumpulan data', 'Pernyataan “percaya saja”'], [0, 1, 2], 'Rincian yang dapat dilacak memungkinkan pemeriksaan lebih lanjut.'),
+      choice('b1l8-q6', 'Akun ahli membahas topik di luar bidangnya. Apa sikap terbaik?', ['Cari keahlian yang sesuai dan sumber tambahan', 'Anggap semua pernyataannya benar', 'Abaikan semua informasi dari akun itu'], 0, 'Keahlian perlu relevan dengan klaim yang dibahas.', true),
+      order('b1l8-q7', 'Urutkan pemeriksaan sederhana terhadap sumber.', ['Cari siapa pengelolanya', 'Lihat tanggal dan dokumen yang dirujuk', 'Bandingkan dengan sumber independen'], [0, 1, 2], 'Identitas, rujukan, lalu pembanding memberi gambaran yang lebih kuat.'),
+      choice('b1l8-q8', 'Ingat lagi: centang verifikasi membuktikan setiap isi unggahan benar?', ['Tidak; identitas dan kebenaran isi adalah hal berbeda', 'Ya, semua unggahan pasti benar'], 0, 'Tanda identitas bukan pemeriksaan atas setiap klaim.', true),
+      choice('b1l8-q9', 'Situs menampilkan angka tetapi tidak menjelaskan sumber. Langkah tepat?', ['Cari laporan asal atau metode angka itu', 'Anggap benar karena desainnya rapi', 'Salin tanpa konteks'], 0, 'Rujukan asal diperlukan untuk menilai dan mengulang pemeriksaan.'),
+      choice('b1l8-q10', 'Sumber yang paling layak dibandingkan dengan kabar perubahan jadwal?', ['Pengumuman terbaru dari penyelenggara jadwal', 'Tangkapan layar lama tanpa tanggal', 'Komentar orang yang tidak menyebut sumber'], 0, 'Informasi terbaru dari pengelola sesuai dengan klaim jadwal.')
+    ]
+  },
+  {
+    number: 9,
+    title: 'Bukti yang relevan',
+    reading: 'Bukti yang kuat bukan hanya bukti yang nyata; bukti itu juga harus berkaitan dengan klaim yang sedang dinilai. Sebuah foto dapat menunjukkan keadaan pada satu waktu, tetapi belum tentu menjelaskan penyebab atau mewakili wilayah yang lebih luas. Cocokkan jenis bukti dengan pertanyaan yang hendak dijawab.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l9-q1', 'Foto antrean panjang membuktikan makanan di sana paling enak?', ['Tidak, foto antrean tidak mengukur rasa', 'Ya, antrean selalu membuktikan rasa'], 0, 'Foto memberi petunjuk tentang antrean, bukan penilaian rasa.'),
+      choice('b1l9-q2', 'Klaim: “Lampu jalan mati tadi malam.” Bukti relevan?', ['Catatan pemeriksaan lampu di lokasi dan waktu itu', 'Foto lampu dari jalan lain', 'Ulasan tentang warna lampu'], 0, 'Bukti sebaiknya terkait lokasi dan waktu klaim.'),
+      connect('b1l9-q3', 'Pasangkan klaim dengan bukti yang relevan.', [
+        { left: 'Jadwal acara berubah', right: 'Pengumuman penyelenggara bertanggal' },
+        { left: 'Jembatan ditutup', right: 'Pemberitahuan pengelola jembatan' },
+        { left: 'Suhu ruang meningkat', right: 'Catatan termometer bertanggal' }
+      ], 'Bukti yang relevan menjawab klaim yang sama.'),
+      multi('b1l9-q4', 'Apa yang membuat sebuah bukti lebih mudah dinilai?', ['Asal dan tanggalnya diketahui', 'Metodenya dijelaskan', 'Topiknya berbeda dari klaim', 'Bisa dicocokkan dengan sumber lain'], [0, 1, 3], 'Asal, tanggal, metode, dan pembanding membantu menilai kekuatan bukti.'),
+      group('b1l9-q5', 'Kelompokkan bukti menurut klaim antrean.', ['Relevan', 'Tidak langsung relevan'], [
+        { text: 'Catatan waktu tunggu pada loket itu', group: 0 },
+        { text: 'Foto gedung di kota lain', group: 1 },
+        { text: 'Jumlah petugas yang bertugas saat itu', group: 0 },
+        { text: 'Komentar soal musik di ruangan', group: 1 }
+      ], 'Waktu tunggu dan jumlah petugas berkaitan lebih langsung dengan antrean.'),
+      choice('b1l9-q6', 'Sebuah dokumen mendukung klaim, tetapi dibuat sebelum kebijakan berubah. Apa yang perlu dicek?', ['Apakah dokumen itu masih berlaku pada tanggal klaim', 'Apakah sampulnya menarik', 'Apakah banyak orang menyukainya'], 0, 'Bukti lama mungkin tidak menggambarkan kondisi saat ini.', true),
+      order('b1l9-q7', 'Rangkai penilaian bukti untuk klaim kerusakan fasilitas.', ['Cocokkan bukti dengan lokasi dan waktu', 'Periksa siapa yang membuat catatan', 'Bandingkan dengan pemeriksaan lain'], [0, 1, 2], 'Konteks, asal, dan pembanding membantu menilai bukti.'),
+      choice('b1l9-q8', 'Ingat lagi: apakah bukti yang benar tentang topik lain menguatkan klaim ini?', ['Tidak, bukti harus relevan', 'Ya, semua bukti saling menguatkan'], 0, 'Kebenaran bukti tidak otomatis membuatnya relevan.', true),
+      choice('b1l9-q9', 'Sebuah video menunjukkan satu kendaraan melaju cepat. Apa yang belum diketahui?', ['Kecepatan terukur dan kondisi kejadian', 'Warna kendaraan saja', 'Jumlah penonton video'], 0, 'Tanpa ukuran atau konteks, video saja tidak mengungkap kecepatan pasti.'),
+      choice('b1l9-q10', 'Bukti apa paling tepat untuk memeriksa klaim “perpustakaan punya 300 buku baru”?', ['Catatan inventaris dengan tanggal dan kategori buku', 'Foto satu rak tanpa rincian', 'Pendapat bahwa koleksinya terlihat banyak'], 0, 'Inventaris dapat menunjukkan jumlah dan tanggal pencatatan.')
+    ]
+  },
+  {
+    number: 10,
+    title: 'Angka perlu konteks',
+    reading: 'Persentase dan angka ringkas perlu konteks: jumlah awal, jumlah orang yang dihitung, periode, serta cara pengukuran. “Naik 50%” dapat berarti jumlah kecil bila nilai awalnya kecil. Grafik pun dapat mengubah kesan jika sumbu atau rentang waktunya tidak jelas. Cari tabel atau laporan asal sebelum menafsirkan angka.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l10-q1', '“Peserta naik 50%.” Pertanyaan pertama yang berguna?', ['Naik dari berapa menjadi berapa, dan pada periode apa?', 'Warna grafiknya apa?'], 0, 'Nilai awal dan rentang waktu memberi arti pada persentase.'),
+      choice('b1l10-q2', 'Survei menyebut 80% setuju. Informasi apa yang penting?', ['Jumlah dan cara peserta dipilih', 'Jumlah warna pada poster', 'Nama pembuat ilustrasi saja'], 0, 'Sampel dan metode menentukan cara membaca hasil survei.'),
+      multi('b1l10-q3', 'Tandai konteks yang membantu memahami angka.', ['Periode pengukuran', 'Jumlah peserta atau unit', 'Cara mengumpulkan data', 'Jumlah orang yang meneruskan poster'], [0, 1, 2], 'Periode, ukuran sampel, dan metode memberi konteks; sebaran poster tidak.'),
+      connect('b1l10-q4', 'Sambungkan angka dengan konteks yang perlu dicari.', [
+        { left: 'Naik 30%', right: 'Nilai awal dan nilai akhir' },
+        { left: '7 dari 10 setuju', right: 'Siapa yang ditanya' },
+        { left: 'Rekor tahunan', right: 'Rentang tahun pembanding' }
+      ], 'Setiap angka memerlukan pembanding yang sesuai.'),
+      choice('b1l10-q5', 'Survei dilakukan pada satu kelas. Kesimpulan paling hati-hati?', ['Hasil itu menggambarkan responden kelas tersebut', 'Semua murid di negeri ini setuju', 'Tidak ada seorang pun yang berbeda'], 0, 'Sampel satu kelas tidak otomatis mewakili populasi yang lebih luas.', true),
+      group('b1l10-q6', 'Kelompokkan informasi yang memberi konteks angka.', ['Konteks data', 'Tidak menjelaskan angka'], [
+        { text: 'Data dicatat selama 3 bulan.', group: 0 },
+        { text: 'Jumlah responden 240 orang.', group: 0 },
+        { text: 'Grafik memakai warna hijau.', group: 1 },
+        { text: 'Pertanyaan survei dicantumkan.', group: 0 }
+      ], 'Waktu, sampel, dan pertanyaan membantu; warna tidak menjelaskan metode.'),
+      order('b1l10-q7', 'Susun pemeriksaan klaim persentase.', ['Temukan jumlah atau nilai dasar', 'Periksa periode dan sampel', 'Bandingkan dengan laporan asal'], [0, 1, 2], 'Angka perlu dibaca bersama dasar, waktu, dan sumbernya.'),
+      choice('b1l10-q8', 'Ingat lagi: apakah kenaikan 50% selalu lebih besar daripada kenaikan 10 orang?', ['Tidak; perlu tahu jumlah awal dan satuannya', 'Ya, persentase selalu lebih besar'], 0, 'Persentase dan jumlah absolut menjawab pertanyaan yang berbeda.', true),
+      choice('b1l10-q9', 'Grafik tidak menunjukkan skala sumbu. Apa yang sebaiknya dilakukan?', ['Cari grafik atau tabel asal dengan sumbu lengkap', 'Tebak dari bentuk batang', 'Sebarkan kesimpulannya'], 0, 'Skala yang lengkap diperlukan untuk membaca perbandingan.'),
+      choice('b1l10-q10', 'Klaim “jumlah keluhan berlipat” tidak menyebut angka awal. Respons tepat?', ['Minta jumlah pada tiap periode dan sumber pencatatan', 'Anggap kenaikannya sangat besar', 'Simpulkan penyebabnya dari judul'], 0, 'Jumlah awal dan data per periode membantu memeriksa klaim.')
+    ]
+  },
+  {
+    number: 11,
+    title: 'Memilih klaim penting',
+    reading: 'Saat banyak klaim beredar, pilih yang dapat diperiksa dan berpotensi berdampak pada keputusan orang. Pertimbangkan jangkauan, risiko, dan apakah ada bukti yang bisa dicari. Klaim yang mengejutkan tidak otomatis paling penting; jelaskan mengapa pemeriksaan diperlukan tanpa ikut menyebarkannya lebih luas.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l11-q1', 'Mana yang lebih perlu segera diperiksa sebelum warga bertindak?', ['“Jembatan ditutup hari ini”', '“Warna bangunan paling cantik”'], 0, 'Kabar penutupan dapat memengaruhi perjalanan dan bisa dicek.'),
+      choice('b1l11-q2', 'Kriteria mana membantu menentukan prioritas pemeriksaan?', ['Dampak, jangkauan, dan kemungkinan mengecek', 'Jumlah tanda seru saja', 'Apakah klaim mendukung pendapat kita'], 0, 'Prioritaskan klaim yang berdampak dan dapat diperiksa.'),
+      group('b1l11-q3', 'Kelompokkan klaim menurut dampak langsungnya.', ['Dampak keputusan', 'Penilaian pribadi'], [
+        { text: 'Pusat layanan tutup hari ini.', group: 0 },
+        { text: 'Kue ini paling enak.', group: 1 },
+        { text: 'Air di gedung tidak layak dipakai.', group: 0 },
+        { text: 'Lagu itu terlalu panjang.', group: 1 }
+      ], 'Klaim tentang layanan atau keselamatan dapat memengaruhi tindakan, sedangkan selera pribadi berbeda.'),
+      connect('b1l11-q4', 'Pasangkan klaim dengan alasan prioritasnya.', [
+        { left: 'Jadwal evakuasi berubah', right: 'Dapat mengubah tindakan warga' },
+        { left: 'Warna poster paling bagus', right: 'Selera, dampak terbatas' },
+        { left: 'Obat tertentu aman untuk semua', right: 'Dapat memengaruhi keputusan kesehatan' }
+      ], 'Prioritas mempertimbangkan dampak, bukan sensasi.'),
+      multi('b1l11-q5', 'Pilih alasan yang masuk akal untuk memeriksa klaim lebih dulu.', ['Dapat mengubah keputusan banyak orang', 'Ada sumber resmi yang bisa dicek', 'Klaim mendukung keyakinan kita', 'Dapat menimbulkan risiko bila salah'], [0, 1, 3], 'Dampak dan kemungkinan pengecekan lebih relevan daripada kesesuaian dengan pendapat sendiri.'),
+      choice('b1l11-q6', 'Klaim viral berdampak besar tetapi belum ada sumber. Apa tindakan bijak?', ['Tahan sebaran dan cari pihak yang relevan untuk ditanya', 'Sebarkan agar lebih banyak orang menilai', 'Buat angka perkiraan'], 0, 'Mengurangi sebaran sambil mencari sumber mencegah kebingungan bertambah.', true),
+      order('b1l11-q7', 'Urutkan penentuan prioritas klaim.', ['Nilai dampak jika klaim salah', 'Tentukan apakah bisa diperiksa', 'Pilih langkah cek yang aman dan relevan'], [0, 1, 2], 'Dampak, keterperiksaan, dan metode menjadi dasar prioritas.'),
+      choice('b1l11-q8', 'Ingat lagi: apakah klaim populer pasti paling berdampak?', ['Tidak; popularitas dan dampak adalah hal berbeda', 'Ya, jumlah bagikan mengukur dampak dengan tepat'], 0, 'Jangkauan dapat menjadi konteks, tetapi tidak menggantikan pertimbangan dampak.', true),
+      choice('b1l11-q9', 'Mana tindakan yang tidak memperbesar klaim berbahaya?', ['Bagikan koreksi dengan tautan sumber dan konteks seperlunya', 'Ulangi klaim di judul dengan huruf besar', 'Tambahkan spekulasi'], 0, 'Koreksi ringkas dengan sumber dapat memberi konteks tanpa mengulang sensasi.'),
+      choice('b1l11-q10', 'Klaim berdampak rendah tetapi mudah diperiksa. Apa pilihan yang masuk akal?', ['Catat dan cek sesuai waktu yang tersedia', 'Nyatakan pasti salah', 'Ubah jadi kabar darurat'], 0, 'Prioritas mengatur urutan kerja, bukan menentukan hasil sebelum pengecekan.')
+    ]
+  },
+  {
+    number: 12,
+    title: 'Mencari bukti independen',
+    reading: 'Beberapa halaman yang menyalin satu unggahan tetap dapat berasal dari satu sumber saja. Cari dokumen asli, data primer, atau laporan independen yang menjelaskan cara memperoleh informasinya. Bandingkan rincian dan tanggalnya; jangan menghitung salinan sebagai konfirmasi terpisah.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l12-q1', 'Tiga akun menyalin teks pesan yang sama. Berapa sumber asal yang sudah diketahui?', ['Belum tentu tiga; bisa satu sumber yang disalin', 'Pasti tiga sumber independen'], 0, 'Akun berbeda tidak membuktikan asal informasinya berbeda.'),
+      choice('b1l12-q2', 'Cara mencari sumber asli dari kutipan berita?', ['Buka tautan dan cari laporan atau dokumen yang dirujuk', 'Hitung komentar di berita', 'Percaya dari judul'], 0, 'Tautan atau dokumen yang dirujuk dapat menunjukkan sumber awal.'),
+      connect('b1l12-q3', 'Pasangkan jenis halaman dengan perannya.', [
+        { left: 'Laporan penelitian', right: 'Sumber berisi metode dan hasil' },
+        { left: 'Unggahan yang mengutip laporan', right: 'Perantara yang perlu dicocokkan' },
+        { left: 'Salinan tanpa tautan', right: 'Asal belum terverifikasi' }
+      ], 'Telusuri asal, bukan hanya pengulangan isi.'),
+      multi('b1l12-q4', 'Pilih tanda sumber yang mungkin independen.', ['Menyebut data dan metode sendiri', 'Mengutip dokumen asal yang dapat dibuka', 'Mengulang kalimat identik tanpa rujukan', 'Menjelaskan bagaimana memeriksa hasil'], [0, 1, 3], 'Metode, rujukan, dan langkah cek membuat sumber lebih mudah dinilai.'),
+      order('b1l12-q5', 'Susun penelusuran klaim yang dikutip.', ['Catat kutipan dan siapa yang menyebarkan', 'Buka rujukan menuju dokumen paling awal', 'Cocokkan apakah dokumen mendukung kutipan'], [0, 1, 2], 'Tautan perlu dibuka dan dibandingkan dengan klaim yang dibuat.'),
+      choice('b1l12-q6', 'Tautan pada unggahan mengarah ke artikel yang tidak menyebut klaim itu. Kesimpulan?', ['Tautan tersebut belum mendukung klaim', 'Klaim otomatis benar', 'Artikel itu pasti palsu'], 0, 'Isi rujukan perlu benar-benar cocok dengan klaim.', true),
+      group('b1l12-q7', 'Kelompokkan apakah informasi menunjukkan asal yang bisa ditelusuri.', ['Asal dapat ditelusuri', 'Asal belum jelas'], [
+        { text: 'Tautan ke laporan dengan penulis dan tanggal', group: 0 },
+        { text: 'Tangkapan layar tanpa tautan', group: 1 },
+        { text: 'Dokumen resmi dengan nomor arsip', group: 0 },
+        { text: 'Pesan “sumber terpercaya” tanpa nama', group: 1 }
+      ], 'Rujukan yang dapat dibuka membantu menelusuri asal.'),
+      choice('b1l12-q8', 'Ingat lagi: apa arti “independen” saat membandingkan sumber?', ['Tidak sekadar menyalin sumber yang sama', 'Memakai warna halaman berbeda'], 0, 'Sumber independen mempunyai dasar informasi yang tidak hanya saling menyalin.', true),
+      choice('b1l12-q9', 'Laporan kedua mengutip angka dari laporan pertama. Apakah ini konfirmasi baru?', ['Belum tentu; cari data asalnya', 'Ya, karena laporan kedua terbit berbeda hari'], 0, 'Pengutipan ulang bukan bukti baru tanpa data atau pemeriksaan mandiri.'),
+      choice('b1l12-q10', 'Dua sumber independen berbeda hasilnya. Langkah berikut?', ['Bandingkan tanggal, cakupan, dan metode keduanya', 'Pilih angka paling besar', 'Abaikan keduanya'], 0, 'Perbedaan bisa dijelaskan oleh cakupan atau cara ukur.')
+    ]
+  },
+  {
+    number: 13,
+    title: 'Menimbang hasil',
+    reading: 'Kesimpulan sebaiknya sekuat bukti, bukan sekuat keyakinan kita. Bukti yang mendukung, membantah, atau belum menjawab klaim perlu dipisahkan. Bila informasi berubah, perbarui kesimpulan dan jelaskan apa yang baru diketahui. Mengakui ketidakpastian bukan kegagalan; itu cara menjaga ketepatan.',
+    source: BAB1_SOURCE,
+    questions: [
+      guess('b1l13-q1', 'Data baru belum lengkap. Kesimpulan yang paling jujur?', ['Belum dapat dipastikan', 'Sudah pasti benar'], 0, 'Kesimpulan sementara sesuai dengan data yang terbatas.'),
+      choice('b1l13-q2', 'Sebuah dokumen menyangkal satu bagian klaim tetapi tidak membahas bagian lainnya. Apa simpulan tepat?', ['Hanya bagian yang dibahas yang dapat dinilai dari dokumen itu', 'Seluruh klaim pasti salah', 'Seluruh klaim pasti benar'], 0, 'Jangan memperluas hasil pemeriksaan melewati cakupan dokumen.'),
+      connect('b1l13-q3', 'Sambungkan keadaan bukti dengan kesimpulan.', [
+        { left: 'Bukti cocok pada rincian utama', right: 'Dapat mendukung klaim terbatas' },
+        { left: 'Bukti bertentangan', right: 'Perlu dijelaskan atau ditelusuri' },
+        { left: 'Data belum tersedia', right: 'Belum cukup untuk memastikan' }
+      ], 'Tiap keadaan membutuhkan bahasa kesimpulan yang berbeda.'),
+      multi('b1l13-q4', 'Pilih kebiasaan yang menjaga kesimpulan tetap akurat.', ['Sebutkan batas bukti', 'Bedakan fakta dan dugaan', 'Hilangkan data yang tidak cocok', 'Perbarui saat ada informasi kuat'], [0, 1, 3], 'Batas, pembedaan, dan pembaruan membantu menjaga kejujuran.'),
+      group('b1l13-q5', 'Kelompokkan simpulan yang sepadan.', ['Terbatas dan jelas', 'Melebihi bukti'], [
+        { text: 'Catatan menunjukkan penutupan pada Selasa.', group: 0 },
+        { text: 'Semua jalan selalu ditutup.', group: 1 },
+        { text: 'Penyebab belum dapat ditentukan.', group: 0 },
+        { text: 'Tidak ada laporan berarti kejadian mustahil.', group: 1 }
+      ], 'Kesimpulan terbatas menyebut apa yang memang diketahui.'),
+      choice('b1l13-q6', 'Pemeriksaan awal salah karena memakai tanggal lama. Apa tindakan tepat?', ['Koreksi dan jelaskan tanggal serta informasi terbaru', 'Hapus tanpa penjelasan', 'Salahkan pembaca'], 0, 'Koreksi terbuka membantu orang memahami perubahan kesimpulan.', true),
+      order('b1l13-q7', 'Urutkan menyusun simpulan.', ['Rangkum bukti yang relevan', 'Sebutkan bagian yang belum diketahui', 'Nyatakan hasil tanpa melampaui data'], [0, 1, 2], 'Rangkuman, batas, lalu kesimpulan menjaga proporsi.'),
+      choice('b1l13-q8', 'Ingat lagi: apa arti “belum terverifikasi”?', ['Pemeriksaan belum menghasilkan dukungan cukup', 'Klaim pasti bohong'], 0, 'Istilah ini menyatakan status pengecekan, bukan niat pembuat pesan.', true),
+      choice('b1l13-q9', 'Sumber baru mengoreksi angka sebelumnya. Apa yang dilakukan?', ['Periksa koreksinya lalu perbarui keterangan yang kita bagikan', 'Pertahankan angka lama agar konsisten'], 0, 'Informasi perlu diperbarui ketika koreksi dapat ditelusuri.'),
+      choice('b1l13-q10', 'Kalimat mana yang menunjukkan tingkat kepastian secara wajar?', ['Dua dokumen mendukung bagian ini; penyebabnya masih belum jelas.', 'Semua hal sudah terbukti.', 'Tidak mungkin ada informasi baru.'], 0, 'Kalimat pertama membedakan hal yang didukung dan belum diketahui.')
+    ]
+  },
+  {
+    number: 14,
+    title: 'Berbagi dengan bertanggung jawab',
+    reading: 'Sebelum meneruskan informasi, jeda untuk memeriksa klaim, sumber, tanggal, dan konteks. Jika informasi salah atau belum jelas, jangan memperluas sebarannya. Jika pernah membagikan kekeliruan, sampaikan koreksi dengan sopan dan jelas, sertakan sumber, serta hindari mempermalukan orang yang meneruskannya.',
+    source: BAB1_SOURCE,
+    questions: [
+      choice('b1l14-q1', 'Percaya atau cek? Pesan membuatmu kaget dan meminta segera diteruskan. Langkah awal?', ['Berhenti sebentar dan periksa sumbernya', 'Teruskan sebelum terlambat'], 0, 'Desakan bisa membuat orang melewatkan pemeriksaan.', false, [
+        chatLine('Tari', 'Pesan ini bilang harus diteruskan sebelum tengah hari!'),
+        chatLine('Nala', 'Jeda sebentar. Cari sumber dan tanggalnya dulu.')
+      ], 'trust-check'),
+      choice('b1l14-q2', 'Kamu menemukan pesan grup tidak punya sumber. Respons terbaik?', ['Tahan dulu dan cari sumber yang dapat diperiksa', 'Tambahkan nama lembaga agar meyakinkan', 'Kirim ke semua grup'], 0, 'Jangan menambah klaim yang belum didukung.'),
+      order('b1l14-q3', 'Urutkan tindakan sebelum membagikan kabar.', ['Kenali klaimnya', 'Periksa sumber dan tanggal', 'Putuskan apakah aman dan berguna dibagikan'], [0, 1, 2], 'Jeda dan cek sebelum menyebarkan membantu mencegah kekeliruan.'),
+      connect('b1l14-q4', 'Pasangkan situasi dengan tindakan yang sesuai.', [
+        { left: 'Klaim sudah dikoreksi', right: 'Bagikan koreksi dengan sumber' },
+        { left: 'Asal pesan belum jelas', right: 'Jangan teruskan dulu' },
+        { left: 'Teman keliru membagikan', right: 'Koreksi dengan sopan' }
+      ], 'Tujuan koreksi adalah memperbaiki informasi, bukan mempermalukan.'),
+      multi('b1l14-q5', 'Pilih unsur koreksi yang membantu pembaca.', ['Sebutkan bagian yang keliru', 'Sertakan rujukan yang dapat dibuka', 'Gunakan hinaan agar diingat', 'Jelaskan bila hasilnya masih belum pasti'], [0, 1, 3], 'Koreksi yang jelas dan bersumber membantu orang memeriksa ulang.'),
+      choice('b1l14-q6', 'Kamu sudah mengirim informasi keliru. Apa langkah berikut?', ['Kirim ralat yang jelas ke tempat yang sama', 'Diam agar tidak terlihat', 'Hapus pesan orang lain'], 0, 'Ralat menjangkau orang yang mungkin menerima pesan awal.', true),
+      group('b1l14-q7', 'Kelompokkan tindakan berbagi.', ['Bertanggung jawab', 'Berisiko memperluas kabar'], [
+        { text: 'Menunggu sumber resmi sebelum meneruskan', group: 0 },
+        { text: 'Menambah kalimat “sebarkan cepat”', group: 1 },
+        { text: 'Menyebut bahwa bukti belum cukup', group: 0 },
+        { text: 'Memotong kutipan hingga maknanya berubah', group: 1 }
+      ], 'Jujur tentang sumber dan ketidakpastian mengurangi salah paham.'),
+      choice('b1l14-q8', 'Ingat lagi: tujuan koreksi yang baik adalah...', ['Memperbaiki informasi sambil menjaga percakapan tetap hormat', 'Membuktikan orang lain tidak pintar'], 0, 'Fokus pada isi dan sumber lebih membantu daripada menyerang orang.', true),
+      choice('b1l14-q9', 'Klaim belum diperiksa tetapi mungkin berdampak pada keselamatan. Pilih tindakan?', ['Cari kanal resmi terkait dan jangan menyebar spekulasi', 'Buat dugaan agar orang waspada', 'Anggap pasti salah'], 0, 'Periksa sumber relevan dan hindari menambah klaim tak terverifikasi.'),
+      choice('b1l14-q10', 'Informasi yang sudah dikoreksi masih beredar. Apa yang paling berguna?', ['Sampaikan koreksi dan tautan ke sumber pembaruan', 'Ulangi judul lama tanpa konteks', 'Hapus sumber koreksi'], 0, 'Koreksi dengan rujukan membantu pembaca menelusuri pembaruan.')
+    ]
+  },
+  {
+    number: 15,
+    title: 'Boss Bab 1 · Kabar air keruh',
+    reading: '',
+    source: BAB1_SOURCE,
+    story: bossStory,
+    questions: [
+      choice('b1boss-q1', 'Apa klaim utama dalam pesan yang diteruskan?', ['Air seluruh kampung berbahaya', 'Ada perbaikan pipa', 'Foto tidak bertanggal'], 0, 'Pernyataan tentang bahaya bagi seluruh kampung adalah klaim utama.', false, bossStory.slice(0, 2)),
+      choice('b1boss-q2', 'Foto air cokelat tanpa tanggal dan lokasi membuktikan apa?', ['Hanya menunjukkan gambar; konteksnya belum diketahui', 'Membuktikan semua air kampung berbahaya'], 0, 'Tanpa asal dan waktu, foto tidak menjawab kondisi seluruh kampung.', false, bossStory.slice(1, 3)),
+      multi('b1boss-q3', 'Informasi mana yang perlu dicocokkan dengan pengumuman pengelola?', ['Waktu perbaikan pipa', 'Lokasi pekerjaan', 'Kabar “katanya ada warga sakit” tanpa sumber', 'Pembaruan hasil uji'], [0, 1, 3], 'Jadwal, lokasi, dan hasil uji dapat diperiksa melalui sumber terkait.'),
+      connect('b1boss-q4', 'Pasangkan informasi dengan statusnya.', [
+        { left: 'Pengumuman perbaikan pipa', right: 'Bisa dicocokkan dengan pengelola' },
+        { left: 'Foto tanpa tanggal', right: 'Konteks belum diketahui' },
+        { left: 'Hasil uji belum terbit', right: 'Belum cukup untuk menyimpulkan bahaya' }
+      ], 'Pisahkan informasi yang diketahui dari yang belum tersedia.', true),
+      choice('b1boss-q5', 'Apakah kabar satu warga sakit membuktikan air kampung menjadi penyebabnya?', ['Tidak, perlu keterangan dan pemeriksaan lain', 'Ya, urutan waktu membuktikan sebab'], 0, 'Satu kabar tanpa rincian tidak memastikan sebab-akibat.', false, bossStory.slice(0, 4)),
+      order('b1boss-q6', 'Susun tindakan Dina sebelum membagikan kabar.', ['Tahan pesan yang belum jelas', 'Buka pengumuman pengelola air', 'Tunggu atau cari hasil uji yang relevan'], [0, 1, 2], 'Jangan meneruskan klaim sebelum sumber dan hasil yang relevan diperiksa.'),
+      group('b1boss-q7', 'Kelompokkan informasi kasus.', ['Diketahui dari cerita', 'Belum terverifikasi'], [
+        { text: 'Ada pesan yang menyebut air berbahaya.', group: 0 },
+        { text: 'Air seluruh kampung terbukti berbahaya.', group: 1 },
+        { text: 'Pengumuman menyebut perbaikan pipa.', group: 0 },
+        { text: 'Foto itu pasti diambil hari Senin.', group: 1 }
+      ], 'Pesan dan pengumuman disebut dalam kasus; cakupan bahaya dan tanggal foto belum terbukti.'),
+      choice('b1boss-q8', 'Ingat lagi: apa kesimpulan yang tepat sebelum hasil uji tersedia?', ['Belum cukup bukti untuk memastikan bahaya', 'Air pasti aman', 'Air pasti berbahaya'], 0, 'Hasil uji yang belum tersedia berarti kesimpulan perlu menunggu.', true),
+      choice('b1boss-q9', 'Balasan paling bertanggung jawab di grup?', ['“Ada pengumuman perbaikan; mari cek pembaruan resmi dan jangan sebar dugaan dulu.”', '“Pasti berbahaya, teruskan!”', '“Yang membagikan pasti sengaja berbohong.”'], 0, 'Balasan itu menyebut informasi yang dapat dicek tanpa menyalahkan orang.', false, bossStory.slice(2)),
+      choice('b1boss-q10', 'Jika kemudian hasil uji terbit, langkah berikut?', ['Baca cakupan, tanggal, dan hasilnya sebelum memperbarui kesimpulan', 'Anggap hasil apa pun berlaku untuk semua lokasi dan waktu', 'Abaikan karena pesan awal sudah viral'], 0, 'Baca konteks hasil sebelum mengubah atau membagikan kesimpulan baru.')
+    ]
+  }
+];
+
+const gameplayIds = new Set<string>();
+const gameplayPrompts = new Set<string>();
+for (const level of BAB1_GAMEPLAY) {
+  if (level.questions.length !== 10) {
+    throw new Error(`Bab 1 level ${level.number} harus memiliki tepat 10 soal.`);
+  }
+  if (level.number < 15) {
+    const recallCount = level.questions.filter((question) => question.memory).length;
+    if (level.reading.trim().length < 120 || recallCount < 1 || recallCount > 2) {
+      throw new Error(`Bab 1 level ${level.number} harus punya bacaan sedang dan 1-2 soal ingat lagi.`);
+    }
+  } else if (!level.story?.length) {
+    throw new Error('Boss Bab 1 harus memiliki cerita kasus.');
+  }
+  for (const question of level.questions) {
+    if (!question.explanation.trim()) {
+      throw new Error(`Soal Bab 1 tanpa penjelasan: ${question.id}.`);
+    }
+    const prompt = question.prompt.trim().toLocaleLowerCase('id-ID');
+    if (gameplayIds.has(question.id) || gameplayPrompts.has(prompt)) {
+      throw new Error(`ID atau teks soal duplikat di Bab 1: ${question.id}.`);
+    }
+    gameplayIds.add(question.id);
+    gameplayPrompts.add(prompt);
+  }
+}
+
 export default NALAR_DB;

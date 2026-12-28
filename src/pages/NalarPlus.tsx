@@ -62,7 +62,7 @@ export default function NalarPlus() {
               <i />
               <i />
             </div>
-            <img alt="Nala" src="/assets/nalar-plus-owl.svg" />
+            <img alt="Nala, maskot bermahkota dan berjubah" src="/assets/mascot-champion.svg" />
           </div>
           <h1>Belajar tanpa menunggu energi pulih</h1>
           <p>Energi Otak jadi tidak terbatas.</p>

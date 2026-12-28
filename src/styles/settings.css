@@ -348,10 +348,19 @@ button.settings-row {
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 150ms ease;
 }
 
 .settings-mockup-panel .set-row + .set-row {
   border-top: 1px solid #e5ebf4;
+}
+
+.settings-mockup-panel .set-row:not(.set-row--switch):hover {
+  background: #f7f9fd;
+}
+
+.settings-mockup-panel .set-row:not(.set-row--switch):active {
+  background: #f0f5fc;
 }
 
 .settings-mockup-panel .set-row b {
@@ -359,8 +368,13 @@ button.settings-row {
   font-size: 21px;
 }
 
-.settings-mockup-panel .set-row:active {
-  background: #f0f5fc;
+.settings-content {
+  animation: settings-content-enter 240ms cubic-bezier(.2, .75, .25, 1);
+}
+
+@keyframes settings-content-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .settings-mockup-panel .set-switch {
@@ -455,7 +469,8 @@ html.dark .settings-mockup-panel .set-row + .set-row {
   border-color: #2c4066;
 }
 
-html.dark .settings-mockup-panel .set-row:active {
+html.dark .settings-mockup-panel .set-row:not(.set-row--switch):hover,
+html.dark .settings-mockup-panel .set-row:not(.set-row--switch):active {
   background: #223558;
 }
 
@@ -466,7 +481,12 @@ html.dark .settings-mockup-panel .set-out {
 @media (prefers-reduced-motion: reduce) {
   .settings-mockup-panel .set-switch,
   .settings-mockup-panel .set-switch::after,
-  .settings-mockup-panel .set-out {
+  .settings-mockup-panel .set-out,
+  .settings-mockup-panel .set-row,
+  .settings-content {
     transition: none;
+    animation: none;
   }
+
+  .settings-mockup-panel .set-row:active { transform: none; }
 }

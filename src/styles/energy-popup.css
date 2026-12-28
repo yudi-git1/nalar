@@ -1,0 +1,273 @@
+.nalar-app-header__energy-icon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 21px;
+  height: 21px;
+}
+
+.nalar-app-header__energy-base,
+.nalar-app-header__energy-fill > svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 21px;
+  height: 21px;
+}
+
+.nalar-app-header__energy-base {
+  filter: grayscale(1);
+  opacity: .3;
+}
+
+.nalar-app-header__energy-fill,
+.energy-popup__brain-fill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  overflow: hidden;
+  transition: height .8s cubic-bezier(.3, 1.3, .5, 1);
+}
+
+.nalar-app-header__energy-fill {
+  height: 100%;
+}
+
+.nalar-app-header__energy-fill > svg {
+  max-width: none;
+}
+
+.energy-popup-backdrop {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(20, 41, 75, .5);
+  animation: energy-backdrop-in .24s ease both;
+}
+
+.energy-popup-backdrop[hidden] {
+  display: none;
+}
+
+.energy-popup {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 26px 26px 0 0;
+  background: #fff;
+  color: #14294b;
+  animation: energy-popup-up .35s ease both;
+}
+
+.energy-popup button {
+  transition:
+    transform .16s cubic-bezier(.2, .8, .2, 1),
+    box-shadow .16s ease,
+    background-color .2s ease,
+    filter .16s ease;
+}
+
+.energy-popup button:not(:disabled):hover {
+  filter: brightness(1.035);
+  transform: translateY(-2px);
+}
+
+.energy-popup button:not(:disabled):active {
+  filter: brightness(.97);
+  transform: translateY(2px) scale(.99);
+}
+
+.energy-popup button:focus-visible {
+  outline: 3px solid #ffc233;
+  outline-offset: 3px;
+}
+
+.energy-popup-backdrop.is-closing {
+  animation: energy-backdrop-out .24s ease both;
+}
+
+.energy-popup-backdrop.is-closing .energy-popup {
+  animation: energy-popup-down .24s ease-in both;
+}
+
+.energy-popup__brain-wrap {
+  display: grid;
+  min-height: 130px;
+  place-items: center;
+}
+
+.energy-popup__brain {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--energy-brain-size);
+  height: var(--energy-brain-size);
+  animation: energy-brain-beat 2s ease-in-out infinite;
+}
+
+.energy-popup__brain--large {
+  --energy-brain-size: 132px;
+}
+
+.energy-popup__brain-base,
+.energy-popup__brain-fill > svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--energy-brain-size);
+  height: var(--energy-brain-size);
+}
+
+.energy-popup__brain-base {
+  filter: grayscale(1);
+  opacity: .3;
+}
+
+.energy-popup__brain-fill {
+  clip-path: polygon(0 6px, 25% 0, 50% 6px, 75% 12px, 100% 6px, 100% 100%, 0 100%);
+  animation: energy-brain-wave 1.6s ease-in-out infinite alternate;
+}
+
+.energy-popup__count {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.energy-popup__count .energy-popup__percent {
+  margin-left: 8px;
+  color: #d9567f;
+  font-size: 16px;
+}
+
+.energy-popup__timer {
+  margin: 2px 0 14px;
+  color: #5f6f82;
+  text-align: center;
+}
+
+.energy-popup__segments {
+  display: flex;
+  gap: 4px;
+  margin: 0 8px 18px;
+}
+
+.energy-popup__segments span {
+  flex: 1;
+  height: 14px;
+  border-radius: 9px;
+  background: #e2e8f3;
+}
+
+.energy-popup__segments span.is-filled {
+  background: #ff7fa5;
+  box-shadow: inset 0 -4px 0 #d9567f;
+  transition: background-color .35s ease, box-shadow .35s ease;
+}
+
+.energy-popup__actions {
+  display: grid;
+  gap: 0;
+}
+
+.energy-popup__review,
+.energy-popup__ad,
+.energy-popup__plus {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #1769e8;
+  box-shadow: 0 5px 0 #0e4cb3;
+  color: #fff;
+  font-weight: 800;
+}
+
+.energy-popup__review {
+  background: #fff;
+  box-shadow: 0 0 0 2px #d5e2f4, 0 5px 0 2px #d5e2f4;
+  color: #1769e8;
+}
+
+.energy-popup__review:active:not(:disabled),
+.energy-popup__ad:active:not(:disabled) {
+  box-shadow: 0 0 0 2px #d5e2f4, 0 2px 0 2px #d5e2f4;
+  transform: translateY(3px);
+}
+
+.energy-popup__plus:active:not(:disabled) {
+  box-shadow: 0 2px 0 #0e4cb3;
+  transform: translateY(3px);
+}
+
+.energy-popup__ad {
+  background: #fff;
+  box-shadow: 0 0 0 2px #d5e2f4, 0 5px 0 2px #d5e2f4;
+  color: #1769e8;
+}
+
+.energy-popup__ad:disabled {
+  opacity: .58;
+  cursor: default;
+}
+
+.energy-popup__ad-message {
+  margin: 8px 0 0;
+  color: #147a4b;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.energy-popup__plus {
+  background: #1769e8;
+  box-shadow: 0 5px 0 #0e4cb3;
+  color: #fff;
+}
+
+@keyframes energy-popup-up {
+  from { transform: translateY(100%); }
+}
+
+@keyframes energy-popup-down {
+  to { transform: translateY(100%); }
+}
+
+@keyframes energy-backdrop-in {
+  from { background-color: rgba(20, 41, 75, 0); }
+}
+
+@keyframes energy-backdrop-out {
+  to { background-color: rgba(20, 41, 75, 0); }
+}
+
+@keyframes energy-brain-beat {
+  50% { transform: scale(1.07); }
+}
+
+@keyframes energy-brain-wave {
+  to { clip-path: polygon(0 6px, 25% 12px, 50% 6px, 75% 0, 100% 6px, 100% 100%, 0 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .energy-popup,
+  .energy-popup-backdrop,
+  .energy-popup__brain,
+  .energy-popup__brain-fill {
+    animation: none;
+  }
+
+  .nalar-app-header__energy-fill,
+  .energy-popup__brain-fill,
+  .energy-popup__segments span.is-filled,
+  .energy-popup button {
+    transition: none;
+  }
+}

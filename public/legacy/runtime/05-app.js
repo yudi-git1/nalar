@@ -1369,8 +1369,16 @@
         { title: 'Fakta atau opini?', quizKey: 'level1' },
         { title: 'Bagaimana cara mengeceknya?', quizKey: 'level2' },
         { title: 'Bisa dicek bukan berarti benar', quizKey: 'level3' },
-        { title: 'Opini yang menyamar sebagai fakta', quizKey: 'level4' },
-        { title: 'Campuran dan alasan', quizKey: 'level5' }
+        { title: 'Opini yang menyamar', quizKey: 'level4' },
+        { title: 'Kalimat campuran dan alasan', quizKey: 'level5' },
+        { title: 'Bukti dan cerita', quizKey: 'gameplay-b1-7' },
+        { title: 'Memilih sumber', quizKey: 'gameplay-b1-8' },
+        { title: 'Bukti yang relevan', quizKey: 'gameplay-b1-9' },
+        { title: 'Angka perlu konteks', quizKey: 'gameplay-b1-10' },
+        { title: 'Memilih klaim penting', quizKey: 'gameplay-b1-11' },
+        { title: 'Mencari bukti independen', quizKey: 'gameplay-b1-12' },
+        { title: 'Menimbang hasil', quizKey: 'gameplay-b1-13' },
+        { title: 'Berbagi dengan bertanggung jawab', quizKey: 'gameplay-b1-14' }
       ] },
       { id: 2, title: 'Memilah Informasi', focus: 'Memisahkan fakta, tafsiran, dan opini', levels: [
         'Tiga lapis: fakta, tafsiran, opini', 'Tafsiran atau fakta?', 'Data sama, tafsiran beda',
@@ -1392,7 +1400,9 @@
       ].map(function (title) { return { title: title, quizKey: null }; }) }
     ];
     learningChapters.forEach(function (chapter) {
-      chapter.examTitle = chapter.id === 10 ? 'Ujian Akhir Jalur' : 'Ujian Bab ' + chapter.id;
+      chapter.examTitle = chapter.id === 1
+        ? 'Boss Bab 1 · Kabar air keruh'
+        : chapter.id === 10 ? 'Ujian Akhir Jalur' : 'Ujian Bab ' + chapter.id;
       chapter.exam = { title: chapter.examTitle, quizKey: chapter.id === 1 ? 'exam1' : null };
     });
 
@@ -1605,6 +1615,7 @@
     }
 
     function saveLearningProgress() {
+      let savedSuccessfully = true;
       try {
         localStorage.setItem(learningProgressStorageKey, JSON.stringify({
           completed: Array.from(completedLearningSteps),
@@ -1612,10 +1623,12 @@
           passedExams: Array.from(passedChapterExams)
         }));
       } catch (error) {
+        savedSuccessfully = false;
         console.error('Gagal menyimpan progres Jalur Belajar.', error);
         showToast('Progres belum tersimpan di perangkat ini.');
       }
       updateStreakDisplay();
+      return savedSuccessfully;
     }
 
     function isChapterUnlocked(chapterId) {
@@ -1728,6 +1741,55 @@
         detail: getLearningPathSnapshot()
       }));
       applyAppLanguage();
+    }
+
+    function completeGameplayLevel(chapterId, quizKey, xp) {
+      const chapter = learningChapters.find(function (item) { return item.id === chapterId; });
+      if (!chapter || chapter.id !== 1 || typeof quizKey !== 'string' || !Number.isFinite(xp) || xp < 0) {
+        throw new Error('Data penyelesaian gameplay tidak valid.');
+      }
+      const isBoss = chapter.exam.quizKey === quizKey;
+      const step = isBoss
+        ? chapter.exam
+        : chapter.levels.find(function (item) { return item.quizKey === quizKey; });
+      if (!step) throw new Error('Level gameplay tidak ditemukan di Jalur Belajar.');
+      if (!isChapterUnlocked(chapterId)) throw new Error('Bab gameplay ini belum terbuka.');
+
+      const progressKey = chapter.id + ':' + quizKey;
+      const alreadyComplete = completedLearningSteps.has(progressKey);
+      const alreadyPassedBoss = passedChapterExams.has(chapter.id);
+      const activityDate = getLocalDateKey(new Date());
+      let xpAwarded = 0;
+      let dirty = false;
+      if (!alreadyComplete) {
+        completedLearningSteps.add(progressKey);
+        xpAwarded = xp;
+        dirty = true;
+      }
+      if (isBoss && !alreadyPassedBoss) {
+        passedChapterExams.add(chapter.id);
+        dirty = true;
+      }
+      const addedActivity = recordLearningActivity();
+      if (addedActivity) dirty = true;
+      if (dirty && !saveLearningProgress()) {
+        if (!alreadyComplete) completedLearningSteps.delete(progressKey);
+        if (isBoss && !alreadyPassedBoss) passedChapterExams.delete(chapter.id);
+        if (addedActivity) learningActivityDates.delete(activityDate);
+        throw new Error('Progres level tidak tersimpan. Periksa ruang penyimpanan lalu coba lagi.');
+      }
+      if (xpAwarded) addXP(xpAwarded);
+      const completedLevels = Array.from(completedLearningSteps).filter(function (key) {
+        return key.indexOf(chapter.id + ':') === 0 && !/:exam/.test(key);
+      }).length;
+      const completedCount = document.getElementById('profileLevelsDone');
+      if (completedCount) completedCount.textContent = String(completedLevels);
+      renderLearningPath();
+      return {
+        xpAwarded: xpAwarded,
+        boss: isBoss,
+        nextChapterUnlocked: isBoss && isChapterUnlocked(chapterId + 1)
+      };
     }
 
     const ligaRankTracks = [
@@ -2348,6 +2410,7 @@
       closeSettingsSheet: closeSettingsSheet,
       closeChapterPicker: closeChapterPicker,
       closeProfileAvatarDialog: closeProfileAvatarDialog,
+      completeGameplayLevel: completeGameplayLevel,
       confirmLogoutAccount: confirmLogoutAccount,
       copyHandle: copyHandle,
       goBackFromPlus: goBackFromPlus,

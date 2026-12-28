@@ -54,8 +54,6 @@
   background: transparent;
   color: inherit;
   text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .jalur-chapter-card__text {
@@ -149,82 +147,6 @@
   white-space: nowrap;
 }
 
-.jalur-chapter-menu {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
-  z-index: 5;
-  width: 100%;
-  max-height: min(60vh, 500px);
-  overflow: auto;
-  padding: 12px;
-  border: 2px solid #E2E8F3;
-  border-bottom-width: 5px;
-  border-radius: 18px;
-  background: #FFFFFF;
-  box-shadow: 0 10px 24px rgba(20, 41, 75, .16);
-}
-
-.jalur-chapter-menu > p {
-  margin: 0 0 10px;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.jalur-chapter-menu > button {
-  display: flex;
-  width: 100%;
-  min-height: 58px;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-  padding: 9px;
-  border: 2px solid #E2E8F3;
-  border-bottom-width: 4px;
-  border-radius: 14px;
-  background: #FFFFFF;
-  color: #14294B;
-  text-align: left;
-  cursor: pointer;
-}
-
-.jalur-chapter-menu > button:last-child {
-  margin-bottom: 0;
-}
-
-.jalur-chapter-menu > button.is-active {
-  border-color: #1769E8;
-  background: #E3EEFF;
-}
-
-.jalur-chapter-menu > button > span:first-child {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 12px;
-  background: #1769E8;
-  color: #FFFFFF;
-  font-weight: 800;
-}
-
-.jalur-chapter-menu b,
-.jalur-chapter-menu small {
-  display: block;
-}
-
-.jalur-chapter-menu b {
-  font-size: 13px;
-}
-
-.jalur-chapter-menu small {
-  margin-top: 2px;
-  color: #5B6B88;
-  font-size: 11px;
-  font-weight: 700;
-}
-
 .jalur-city {
   position: relative;
   width: min(100%, 520px);
@@ -257,14 +179,6 @@
 
 .jalur-city__svg text {
   font: 800 10px/1 'Plus Jakarta Sans', sans-serif;
-}
-
-.jalur-city__route-dashes {
-  animation: jalur-route-flow 2.8s linear infinite;
-}
-
-@keyframes jalur-route-flow {
-  to { stroke-dashoffset: -16; }
 }
 
 .jalur-node {
@@ -657,13 +571,8 @@
   .jalur-chapter-card__progress i,
   .jalur-node__face,
   .jalur-node__pin,
-  .jalur-city__route-dashes,
   .jalur-map-chapter {
     transition: none;
-  }
-
-  .jalur-city__route-dashes {
-    animation: none;
   }
 
   .jalur-node__pin {

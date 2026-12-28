@@ -164,6 +164,21 @@
   outline-offset: 3px;
 }
 
+#appView button:not(:disabled) {
+  transition: scale 140ms cubic-bezier(.2, .75, .25, 1), filter 140ms ease;
+}
+
+#appView button:not(:disabled):active {
+  scale: .98;
+  filter: brightness(.97);
+}
+
+#view-pengaturan .settings-mockup-panel .set-row:active {
+  scale: 1;
+  filter: none;
+  transform: none;
+}
+
 #appModal #profileAvatarDialog .avatar-picker-panel {
   gap: 16px;
 }
@@ -236,8 +251,18 @@
   #view-profil .profile-plus button,
   #view-profil .profile-list button,
   #view-pengaturan .settings-row,
+  #appView button:not(:disabled),
   #topStatusBar .nalar-app-header__promo {
     transition: none;
+  }
+
+  #appView button:not(:disabled):active {
+    scale: none;
+    filter: none;
+  }
+
+  .view-section.active {
+    animation: none;
   }
 }
 

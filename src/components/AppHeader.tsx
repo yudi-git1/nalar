@@ -27,15 +27,24 @@ export default function AppHeader() {
       </button>
       <button
         aria-label="Buka Energi Otak"
+        aria-controls="energyPopup"
+        aria-haspopup="dialog"
         className="top-status-stat nalar-app-header__stat"
         id="topEnergyButton"
-        onClick={() => window.navigateTo('plus')}
+        onClick={() => window.dispatchEvent(new Event('nalar:open-energy'))}
         title="Buka Energi Otak"
         type="button"
       >
-        <svg aria-hidden="true" viewBox="70 10 1160 1160">
-          <use href="#nb-utuh" />
-        </svg>
+        <span aria-hidden="true" className="nalar-app-header__energy-icon">
+          <svg className="nalar-app-header__energy-base" viewBox="70 10 1160 1160">
+            <use href="#nb-utuh" />
+          </svg>
+          <span className="nalar-app-header__energy-fill" id="topEnergyFill">
+            <svg viewBox="70 10 1160 1160">
+              <use href="#nb-utuh" />
+            </svg>
+          </span>
+        </span>
         <span id="topEnergyText">8</span>
       </button>
       <button

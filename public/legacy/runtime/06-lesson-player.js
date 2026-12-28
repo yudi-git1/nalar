@@ -9,9 +9,9 @@ const EK='nalar.energy.v1',EMAX=10,EGAP=18e5;
 let EN={n:EMAX,t:Date.now()};
 try{const s=JSON.parse(localStorage.getItem(EK)||'null');if(s&&isFinite(s.n)&&isFinite(s.t))EN={n:Math.max(0,Math.min(EMAX,s.n|0)),t:+s.t}}catch(e){}
 const eSave=()=>{try{localStorage.setItem(EK,JSON.stringify(EN))}catch(e){}};
-function eShow(){const v=isPlusActive?'∞':EN.n;['topEnergyText','lpEn'].forEach(i=>{const e=$(i);if(e)e.textContent=v});const b=$('lpBrain');if(b){b.classList.toggle('is-empty',!isPlusActive&&EN.n<1);b.setAttribute('aria-label','Energi otak: '+v)}}
-function eTick(){if(EN.n<EMAX){const g=Math.floor((Date.now()-EN.t)/EGAP);if(g>0){EN.n=Math.min(EMAX,EN.n+g);EN.t=EN.n>=EMAX?Date.now():EN.t+g*EGAP;eSave()}}eShow()}
-function eLose(){if(EN.n>=EMAX)EN.t=Date.now();EN.n=Math.max(0,EN.n-1);eSave();eShow()}
+function eShow(){const v=isPlusActive?'∞':EN.n;['topEnergyText','lpEn'].forEach(i=>{const e=$(i);if(e)e.textContent=v});const fill=$('topEnergyFill');if(fill)fill.style.height=(isPlusActive?100:EN.n/EMAX*100)+'%';const b=$('lpBrain');if(b){b.classList.toggle('is-empty',!isPlusActive&&EN.n<1);b.setAttribute('aria-label','Energi otak: '+v)}}
+function eTick(){if(EN.n<EMAX){const g=Math.floor((Date.now()-EN.t)/EGAP);if(g>0){EN.n=Math.min(EMAX,EN.n+g);EN.t=EN.n>=EMAX?Date.now():EN.t+g*EGAP;eSave();window.dispatchEvent(new Event('nalar:energy-change'))}}eShow()}
+function eLose(){if(EN.n>=EMAX)EN.t=Date.now();EN.n=Math.max(0,EN.n-1);eSave();eShow();window.dispatchEvent(new Event('nalar:energy-change'))}
 function syncStats(){const e=$('profileLevelsDone');if(e)e.textContent=[...completedLearningSteps].filter(k=>!/:exam/.test(k)).length}
 /* ===== Animasi otak (dari logo-otak.html): retak -> belah -> pecah ===== */
 function brainOf(svg){
@@ -102,7 +102,7 @@ function start(key){const c=ctx(key),ci=KEYS.indexOf(key);CT=c;KEY=key;ex=c.exam
 function show(){const q=Q[p];sel=q.t=='m'?[]:-1;lock=false;q.n=0;
  $('lpBar').style.width=res/tot*100+'%';$('lpCt').textContent=q.t=='r'?'':`${Math.min(res+1,tot)} dari ${tot}`;
  let b;
- if(q.t=='r')b=`<div class="lp-rc"><img src="${asset('/assets/mascot-reading.png')}" alt="" width="96"><small>Kartu Baca</small><p>${q.e}</p></div>`;
+ if(q.t=='r')b=`<div class="lp-rc"><img src="${asset('/assets/mascot-reading.svg')}" alt="" width="96"><small>Kartu Baca</small><p>${q.e}</p></div>`;
  else{const h=!ex&&appSettings.learningMode==='guided'?hintOf(q):'';
   b=`<h2 class="lp-q">${q.q}</h2>`+(q.x?`<div class="lp-st"><span>Contoh buatan</span>${q.x}</div>`:'')+(h?`<p class="lp-hint"><b>Petunjuk:</b> ${h}</p>`:'');
   if(q.t=='p'){const n=[...q.o.keys()];a1=a2=-1;ms=0;
@@ -142,7 +142,8 @@ function end(){const n=ex?12:tot,id=CT.ch.id,pk=id+':'+KEY;let xp=0,dirty=false;
  renderLearningPath();syncStats();if(xp)addXP(xp);activeLearningStep=null;
  const wk=[...new Set(redo.map(q=>q.k))].sort(),sk=ex?'':SEED[KEYS.indexOf(KEY)].sk;
  $('lpBar').style.width='100%';$('lpCt').textContent='';
- $('lpBody').innerHTML=`<div class="lp-sm"><img src="${asset('/assets/blue-owl-mascot.svg')}" alt="" width="140"><h2>${ex?(pz?'Lulus Ujian Bab '+id+'!':'Belum lulus'):'Level selesai!'}</h2><p class="lp-mu">${ex?'Ujian Bab '+id+' · lulus jika benar minimal 10 dari 12':'Bab '+id+' · Level '+(CT.i+1)+' · '+CT.ch.levels[CT.i].title}</p><div class="lp-tl"><div class="lp-t b"><small>XP</small><b>+${xp}</b></div><div class="lp-t g"><small>Benar pertama</small><b>${first}/${n}</b></div><div class="lp-t o"><small>Perlu diulang</small><b>${redo.length}</b></div></div><p>${ex?(pz?'Bab '+(id+1)+' terbuka.':'Pelajari ulang: '+wk.map(k=>'Level '+(k+1)).join(', ')+'.'):'Dilatih: '+sk+'.'}</p>${!ex&&redo.length?'<ul class="lp-rl">'+redo.map(q=>'<li>'+q.q+'</li>').join('')+'</ul>':''}${ex&&!pz?'<button type="button" class="lp-lk" id="lpBk">Kembali ke Jalur</button>':''}</div>`;
+ const resultMascot=ex&&!pz?'/assets/blue-owl-mascot.svg':'/assets/mascot-win.svg',resultAlt=ex&&!pz?'':'Maskot NALAR merayakan kemenangan';
+ $('lpBody').innerHTML=`<div class="lp-sm"><img src="${asset(resultMascot)}" alt="${resultAlt}" width="180"><h2>${ex?(pz?'Lulus Ujian Bab '+id+'!':'Belum lulus'):'Level selesai!'}</h2><p class="lp-mu">${ex?'Ujian Bab '+id+' · lulus jika benar minimal 10 dari 12':'Bab '+id+' · Level '+(CT.i+1)+' · '+CT.ch.levels[CT.i].title}</p><div class="lp-tl"><div class="lp-t b"><small>XP</small><b>+${xp}</b></div><div class="lp-t g"><small>Benar pertama</small><b>${first}/${n}</b></div><div class="lp-t o"><small>Perlu diulang</small><b>${redo.length}</b></div></div><p>${ex?(pz?'Bab '+(id+1)+' terbuka.':'Pelajari ulang: '+wk.map(k=>'Level '+(k+1)).join(', ')+'.'):'Dilatih: '+sk+'.'}</p>${!ex&&redo.length?'<ul class="lp-rl">'+redo.map(q=>'<li>'+q.q+'</li>').join('')+'</ul>':''}${ex&&!pz?'<button type="button" class="lp-lk" id="lpBk">Kembali ke Jalur</button>':''}</div>`;
  $('lpFt').className='lp-ft';$('lpFb').innerHTML='';const g=$('lpGo');g.className='lp-btn';g.disabled=false;g.textContent=ex&&!pz?'COBA LAGI':'SELESAI';mode='fin'}
 function close(){$('lpPlayer').hidden=true;$('lpSheet').hidden=true;document.documentElement.style.overflow='';activeLearningStep=null;brain.set(0);eShow()}
 $('lpBody').onclick=e=>{if(e.target.id=='lpBk')return close();const o=e.target.closest('.lp-op');if(!o||lock)return;const q=Q[p];
@@ -164,6 +165,8 @@ window.openQuiz=openSheet;
 brain=brainOf($('lpBrainSvg'));eTick();syncStats();setInterval(eTick,3e4);
 window.nalarEnergy={
  get:function(){eTick();return EN.n},
- spend:function(){eTick();if(!isPlusActive&&EN.n>0)eLose();return EN.n}
+ spend:function(){eTick();if(!isPlusActive&&EN.n>0)eLose();return EN.n},
+ review:function(){eTick();if(!isPlusActive&&EN.n<EMAX){EN.n++;eSave();eShow();window.dispatchEvent(new Event('nalar:energy-change'))}return EN.n},
+ getStatus:function(){eTick();return{energy:EN.n,max:EMAX,isPlus:isPlusActive,nextRefillInMs:EN.n>=EMAX?0:Math.max(0,EGAP-(Date.now()-EN.t)%EGAP)}}
 };
 })();

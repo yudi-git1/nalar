@@ -400,4 +400,15 @@ a.button.button-primary:active {
   .hero-actions .text-link { flex-basis: 100%; }
 }
 
+/* ===== NALAR | Cara Belajar — ikon lebih tebal dan timbul, tanpa garis penghubung ===== */
+#landingView .method-track::before { display: none; }
+#landingView .method-art { background: #DCE9FC; border: 3px solid #B9D3F8; box-shadow: 0 7px 0 #B9D3F8; color: #1769E8; }
+#landingView .method-art svg { width: 108px; height: 108px; }
+#landingView .method-art svg,
+#landingView .method-art svg * { stroke-width: 6; }
+#landingView .method-number { box-shadow: 0 4px 0 #0E4CAE; }
+@media (max-width: 820px) {
+  #landingView .method-art svg { width: 92px; height: 92px; }
+}
+
 
