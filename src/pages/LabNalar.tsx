@@ -5,7 +5,7 @@ import VictoryMockup from '../components/VictoryMockup';
 import { LAB_MATERIALS, LAB_MODES as LAB_CONTENT } from '../data/content/lab';
 import type { LabMaterialPage, LabMode as LabContentMode, LabStep } from '../data/types';
 
-type LabMode = LabContentMode & { soft: string; accent: string };
+export type LabMode = LabContentMode & { soft: string; accent: string };
 
 type Feedback = { kind: 'good' | 'try'; text: string };
 type ResponseHandler = (correct: boolean, text: string) => void;
@@ -27,7 +27,7 @@ const LAB_MODE_ARTWORK: Record<string, string> = {
   'Susun Argumen': 'susun-argumen.svg',
   'Simulasi Kasus': 'simulasi-kasus.svg',
 };
-const LAB_MODES: LabMode[] = LAB_CONTENT.map((mode) => ({ ...mode, ...PALETTES[mode.title] }));
+export const LAB_MODES: LabMode[] = LAB_CONTENT.map((mode) => ({ ...mode, ...PALETTES[mode.title] }));
 const MATERIALS: Record<string, LabMaterialPage[]> = LAB_MATERIALS;
 
 function getPlusState() {
@@ -380,7 +380,8 @@ function ConversationStep({
   );
 }
 
-function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
+// ===== NALAR · Jelajah — Berbagi simulasi Lab React =====
+export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [score, setScore] = useState({ right: 0, total: 0 });
   const [energy, setEnergy] = useState(() => window.nalarData.getEnergyStatus().energy);

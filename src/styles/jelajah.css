@@ -1,3 +1,4 @@
+/* ===== NALAR · Jelajah — Daftar, pembaca, dan gerak ===== */
 #view-jelajah.active {
   width: 100%;
   max-width: none;
@@ -78,12 +79,14 @@
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 180ms cubic-bezier(.2,.75,.25,1);
 }
 
 .jelajah-chips button.is-active {
   border-color: #0E4CAE;
   background: #1769E8;
   color: #FFFFFF;
+  animation: jelajah-chip-activate 180ms cubic-bezier(.2,.75,.25,1);
 }
 
 .jelajah-chips button svg {
@@ -102,39 +105,15 @@
   gap: 14px;
 }
 
-.jelajah-article-list > .jelajah-article:not(.is-featured) {
-  width: 100%;
-  height: 116px;
-  min-height: 116px;
-  flex-direction: row;
-  align-items: center;
-  gap: 14px;
-  padding: 12px;
-  overflow: visible;
-}
-
-.jelajah-article-list > .jelajah-article:not(.is-featured) .jelajah-article__picture {
-  width: 92px;
-  height: 92px;
-  border-radius: 14px;
-}
-
-.jelajah-article-list > .jelajah-article:not(.is-featured) .jelajah-article__copy {
-  min-height: 0;
-  padding: 0;
-}
-
-.jelajah-article-list > .jelajah-article:not(.is-featured) .jelajah-article__copy b {
-  font-size: 15px;
-}
-
 .jelajah-article {
+  position: relative;
   display: flex;
   width: 100%;
   min-height: 116px;
   align-items: center;
   gap: 14px;
   padding: 12px;
+  overflow: hidden;
   border: 2px solid #E2E8F3;
   border-bottom-width: 6px;
   border-radius: 20px;
@@ -142,7 +121,8 @@
   color: #14294B;
   text-align: left;
   cursor: pointer;
-  transition: transform 100ms ease, border-bottom-width 100ms ease;
+  animation: jelajah-card-enter 250ms cubic-bezier(.2,.75,.25,1) both;
+  transition: transform 100ms cubic-bezier(.2,.75,.25,1), border-bottom-width 100ms;
 }
 
 .jelajah-article:active {
@@ -151,16 +131,11 @@
 }
 
 .jelajah-article.is-featured {
-  position: relative;
-  width: 100%;
-  min-height: 220px;
+  min-height: 270px;
   flex-direction: column;
   align-items: stretch;
   gap: 0;
   padding: 0;
-  overflow: hidden;
-  border-bottom-width: 6px;
-  box-shadow: none;
 }
 
 .jelajah-article__picture {
@@ -169,13 +144,14 @@
   flex: 0 0 auto;
   border-radius: 14px;
   background: #DCE9FC;
+  object-fit: cover;
 }
 
 .jelajah-article.is-featured .jelajah-article__picture {
   width: 100%;
   height: 170px;
+  flex: 0 0 170px;
   border-radius: 0;
-  background: #DCE9FC;
 }
 
 .jelajah-article__copy {
@@ -200,8 +176,8 @@
 }
 
 .jelajah-article.is-featured .jelajah-article__copy {
-  min-height: 100px;
-  padding: 14px 64px 16px 16px;
+  min-height: 94px;
+  padding: 12px 58px 14px 16px;
 }
 
 .jelajah-article.is-featured .jelajah-article__copy b {
@@ -221,14 +197,17 @@
   stroke-width: 2;
 }
 
+.jelajah-article:not(.is-featured) .jelajah-article__arrow {
+  margin-left: auto;
+}
+
 .jelajah-article.is-featured .jelajah-article__arrow {
   position: absolute;
   right: 16px;
   bottom: 16px;
 }
 
-.jelajah-empty,
-.jelajah-state {
+.jelajah-empty {
   padding: 28px 16px;
   border: 2px solid #E2E8F3;
   border-bottom-width: 5px;
@@ -239,13 +218,11 @@
   font-weight: 700;
 }
 
-.jelajah-empty p,
-.jelajah-state p {
+.jelajah-empty p {
   margin: 0 0 12px;
 }
 
-.jelajah-empty button,
-.jelajah-state button {
+.jelajah-empty button {
   min-height: 46px;
   padding: 0 18px;
   border: 0;
@@ -257,33 +234,38 @@
   cursor: pointer;
 }
 
-.jelajah-state.is-error {
-  border-color: #F1B7B2;
-  background: #FFF1F0;
-  color: #8B1E16;
-}
-
 .jelajah-reader {
   position: fixed;
   z-index: 80;
   inset: 0;
-  overflow: auto;
-  padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 18px calc(164px + env(safe-area-inset-bottom, 0px));
   background: #F5F8FE;
-  animation: jelajah-reader-enter 220ms ease-out;
+  animation: jelajah-reader-enter 300ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.jelajah-reader.is-closing {
+  animation: jelajah-reader-exit 300ms cubic-bezier(.2,.75,.25,1) both;
+  pointer-events: none;
 }
 
 .jelajah-reader__column {
   width: 100%;
-  max-width: 600px;
+  max-width: 460px;
+  min-height: 100%;
   margin: 0 auto;
 }
 
 .jelajah-reader__header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
   display: flex;
   height: 68px;
   align-items: center;
   gap: 12px;
+  background: #F5F8FE;
 }
 
 .jelajah-reader__header button {
@@ -322,7 +304,34 @@
   height: 100%;
   border-radius: inherit;
   background: #FFC233;
-  transition: width 300ms ease;
+  transition: width 180ms linear;
+}
+
+.jelajah-reader__figure {
+  margin: 14px 0 20px;
+}
+
+.jelajah-reader__figure img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  background: #DCE9FC;
+  object-fit: cover;
+  animation: jelajah-photo-enter 400ms ease both;
+}
+
+.jelajah-reader__figure figcaption,
+.jelajah-reader__source {
+  margin: 5px 0 0;
+  color: #5B6B88;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.jelajah-reader__source a {
+  color: #1769E8;
+  text-decoration: underline;
 }
 
 .jelajah-reader__tag {
@@ -330,6 +339,7 @@
   padding: 2px 9px;
   border-radius: 8px;
   background: #FFF0D6;
+  color: #14294B;
   font-size: 12px;
   font-weight: 800;
 }
@@ -341,85 +351,64 @@
   font-weight: 800;
 }
 
-.jelajah-reader__page,
-.jelajah-reader__reference {
-  margin: 14px 0;
-  padding: 14px 16px;
-  border: 2px solid #E2E8F3;
-  border-bottom-width: 5px;
-  border-radius: 18px;
-  background: #FFFFFF;
+.jelajah-reader__lead {
+  margin: 0 0 24px;
+  color: #14294B;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.55;
 }
 
-.jelajah-reader__page h2,
-.jelajah-reader__reference strong {
-  display: block;
-  margin: 0 0 6px;
-  font-size: 14px;
+.jelajah-reader__body h2 {
+  margin: 24px 0 8px;
+  color: #14294B;
+  font-size: 15px;
   font-weight: 800;
 }
 
-.jelajah-reader__page p,
-.jelajah-reader__reference p {
-  margin: 0;
-  line-height: 1.65;
-}
-
-.jelajah-reader__page p {
-  white-space: pre-line;
-}
-
-.jelajah-reader__reference {
-  max-height: 190px;
-  overflow-y: auto;
-  border-style: dashed;
-  color: #5B6B88;
-  font-size: 12px;
-}
-
-.jelajah-reader__page {
-  height: clamp(260px, 38vh, 360px);
-  min-height: 260px;
-  max-height: 360px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.jelajah-reader__credit {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #E2E8F3;
-}
-
-.jelajah-reader__credit strong {
-  display: block;
-  margin-bottom: 4px;
+.jelajah-reader__body p {
+  margin: 0 0 16px;
   color: #14294B;
-}
-
-.jelajah-reader__credit p + p {
-  margin-top: 5px;
+  font-size: 15px;
+  line-height: 1.75;
 }
 
 .jelajah-reader__footer {
-  position: sticky;
+  position: fixed;
+  z-index: 3;
+  right: 0;
   bottom: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 10px 0;
+  left: 0;
+  display: flex;
+  width: 100%;
+  max-width: 460px;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 auto;
+  padding: 12px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-top: 2px solid #E2E8F3;
   background: #F5F8FE;
 }
 
 .jelajah-reader__footer button {
-  min-height: 46px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
   border: 2px solid #E2E8F3;
   border-bottom-width: 5px;
-  border-radius: 14px;
+  border-radius: 15px;
   background: #FFFFFF;
   color: #14294B;
+  font-size: 13px;
   font-weight: 800;
+  text-align: center;
   cursor: pointer;
+  transition: transform 100ms cubic-bezier(.2,.75,.25,1), box-shadow 100ms;
+}
+
+.jelajah-reader__footer button:active {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
 }
 
 .jelajah-reader__footer button.is-primary {
@@ -429,9 +418,27 @@
   color: #FFFFFF;
 }
 
-.jelajah-reader__footer button:disabled {
-  opacity: .55;
+.jelajah-reader__footer button.is-primary:disabled {
+  background: #E2E8F3;
+  box-shadow: 0 5px 0 #CBD5E6;
+  color: #8A97AD;
   cursor: not-allowed;
+}
+
+.jelajah-xp-reward {
+  position: fixed;
+  z-index: 4;
+  top: 78px;
+  left: 50%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #FFC233;
+  box-shadow: 0 4px 0 #D99A00;
+  color: #14294B;
+  font-size: 14px;
+  font-weight: 800;
+  transform: translateX(-50%);
+  animation: jelajah-xp-float 900ms cubic-bezier(.2,.75,.25,1) both;
 }
 
 #view-jelajah :is(button, input):focus-visible,
@@ -440,9 +447,35 @@
   outline-offset: 3px;
 }
 
+@keyframes jelajah-card-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes jelajah-chip-activate {
+  from { transform: scale(.96); }
+  to { transform: none; }
+}
+
 @keyframes jelajah-reader-enter {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes jelajah-reader-exit {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(100%); }
+}
+
+@keyframes jelajah-photo-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes jelajah-xp-float {
+  0% { opacity: 0; transform: translate(-50%, 12px); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -40px); }
 }
 
 @media (min-width: 640px) {
@@ -463,17 +496,15 @@
     gap: 20px;
   }
 
-  .jelajah-article-list > .jelajah-article:not(.is-featured) {
-    height: auto;
+  .jelajah-article:not(.is-featured) {
     min-height: 296px;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
     padding: 0;
-    overflow: hidden;
   }
 
-  .jelajah-article-list > .jelajah-article:not(.is-featured) .jelajah-article__picture {
+  .jelajah-article:not(.is-featured) .jelajah-article__picture {
     width: 100%;
     height: 150px;
     flex: 0 0 150px;
@@ -484,34 +515,9 @@
     min-height: 296px;
   }
 
-  .jelajah-article__picture,
   .jelajah-article.is-featured .jelajah-article__picture {
-    width: 100%;
     height: 150px;
-    flex: 0 0 150px;
-    border-radius: 0;
-  }
-
-  .jelajah-article-list > .jelajah-article:not(.is-featured) .jelajah-article__copy,
-  .jelajah-article__copy,
-  .jelajah-article.is-featured .jelajah-article__copy {
-    min-height: 138px;
-    padding: 14px 56px 16px 16px;
-  }
-
-  .jelajah-article-list > .jelajah-article:not(.is-featured) .jelajah-article__copy b,
-  .jelajah-article__copy b {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .jelajah-article__arrow,
-  .jelajah-article.is-featured .jelajah-article__arrow {
-    position: absolute;
-    right: 14px;
-    bottom: 14px;
+    flex-basis: 150px;
   }
 }
 
@@ -531,26 +537,17 @@
     max-width: none;
     margin: 0;
   }
-
-}
-
-@media (max-width: 639px) {
-  .jelajah-reader__page {
-    height: 220px;
-    min-height: 220px;
-    max-height: 220px;
-  }
-
-  .jelajah-reader__reference {
-    max-height: 150px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .jelajah-article,
+  .jelajah-chips button.is-active,
+  .jelajah-reader,
+  .jelajah-reader__figure img,
   .jelajah-reader__progress i,
-  .jelajah-reader {
-    transition: none;
+  .jelajah-reader__footer button,
+  .jelajah-xp-reward {
     animation: none;
+    transition: none;
   }
 }

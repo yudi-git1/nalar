@@ -741,6 +741,51 @@ body {
   }
 }
 
+/* ===== NALAR · Animasi aplikasi — Transisi tab dan indikator navigasi ===== */
+#view-jalur.active,
+#view-lab.active,
+#view-jelajah.active,
+#view-liga.active {
+  animation: nalar-app-tab-enter 240ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.nalar-app-nav .nav-btn.active svg {
+  animation: nalar-nav-icon-pop 180ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes nalar-app-tab-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--nalar-view-offset, 16px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nalar-nav-icon-pop {
+  from {
+    opacity: .7;
+    transform: scale(.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-jalur.active,
+  #view-lab.active,
+  #view-jelajah.active,
+  #view-liga.active,
+  .nalar-app-nav .nav-btn.active svg {
+    animation: none;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 0;

@@ -1,179 +1,258 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ARTICLES } from '../data/content/articles';
-import { NALAR_DB_CREDIT } from '../data/content/credits';
-import type { Article as ExploreArticle } from '../data/types';
+import { JELAJAH_ARTICLES } from '../data/jelajahArticles';
+import { useNalarData } from '../data/useNalarData';
+import { LAB_MODES, LabGame } from './LabNalar';
+import type { JelajahArticle } from '../data/jelajahArticles';
 
-const CATEGORIES = ['Semua', ...Array.from(new Set(ARTICLES.map((article) => article.category)))];
-
-const PAGE_GUIDANCE: Record<string, string> = {
-  'Informasi viral': 'Cek kembali siapa yang menerima, kapan pesan dibuat, dan apakah ada koreksi resmi. Jangan membagikan sebelum klaim dan konteksnya dapat ditelusuri.',
-  'Teknologi dan AI': 'Bandingkan hasil dengan sumber primer dan catat batas penyimpulan. Teknologi dapat membantu pencarian, tetapi tidak menggantikan verifikasi manusia.',
-  'Lingkungan': 'Tuliskan lokasi, waktu, satuan ukuran, dan lembaga yang mengumpulkan data. Bandingkan hasil dari periode atau tempat yang setara.',
-  'Pendidikan': 'Pastikan sampel, metode, tanggal, dan kelompok yang dibandingkan sama. Angka yang besar tidak otomatis menggambarkan seluruh populasi.',
-  'Ekonomi': 'Pisahkan fakta harga dari ajakan membeli. Bandingkan harga dasar, kualitas, biaya tambahan, dan sumber yang independen.',
-  'Kesehatan': 'Prioritaskan sumber klinis dan lembaga kesehatan. Jangan mengubah pengobatan atau perilaku medis berdasarkan satu unggahan.',
-};
-
-function formatReaderCopy(article: ExploreArticle, pageIndex: number) {
-  const page = article.pages[pageIndex];
-  const guidance = PAGE_GUIDANCE[article.category] || 'Catat klaim, bukti, sumber, dan konteksnya sebelum mengambil kesimpulan.';
-  return { heading: page.title, body: `${page.body}\n\nLangkah lanjut:\n${guidance}` };
-}
+const CATEGORIES = ['Semua', ...Array.from(new Set(JELAJAH_ARTICLES.map((article) => article.category)))];
 
 export default function Jelajah() {
+  const data = useNalarData();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [selectedArticle, setSelectedArticle] = useState<ExploreArticle | null>(null);
-  const [pageIndex, setPageIndex] = useState(0);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [cardsRevision, setCardsRevision] = useState(0);
+  const [selectedArticle, setSelectedArticle] = useState<JelajahArticle | null>(null);
+  const [activeLabMode, setActiveLabMode] = useState<(typeof LAB_MODES)[number] | null>(null);
+  const [isReaderClosing, setIsReaderClosing] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isAtBottom, setIsAtBottom] = useState(false);
+  const [showXpReward, setShowXpReward] = useState(false);
+  const [xpRewardCount, setXpRewardCount] = useState(0);
+  const readerRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const readerPageRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        if (!ARTICLES.length) throw new Error('Tidak ada bacaan Jelajah.');
-        setLoading(false);
-      } catch (caught) {
-        setError(caught instanceof Error ? caught.message : 'Bacaan Jelajah tidak dapat dimuat.');
-        setLoading(false);
-      }
-    }, 120);
-    return () => window.clearTimeout(timer);
+  const closeArticle = useCallback(() => {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    setIsReaderClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setSelectedArticle(null);
+      setIsReaderClosing(false);
+      setScrollProgress(0);
+      setIsAtBottom(false);
+      setShowXpReward(false);
+      previousFocusRef.current?.focus();
+      closeTimerRef.current = null;
+    }, 300);
   }, []);
 
-  useEffect(() => {
-    readerPageRef.current?.scrollTo({ top: 0 });
-  }, [pageIndex]);
-
-  useEffect(() => {
-    if (!selectedArticle) return;
-    closeButtonRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setSelectedArticle(null);
-        setPageIndex(0);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedArticle]);
-
   const filteredArticles = useMemo(() => {
-    const normalizedQuery = query.toLowerCase().trim();
-    return ARTICLES.filter((article) => {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    return JELAJAH_ARTICLES.filter((article) => {
       const matchesCategory = category === 'Semua' || article.category === category;
-      const searchable = `${article.category} ${article.title} ${article.pages.map((page) => `${page.title} ${page.body}`).join(' ')}`.toLowerCase();
+      const searchable = [
+        article.category,
+        article.title,
+        article.lead,
+        ...article.paragraphs,
+      ].join(' ').toLocaleLowerCase();
       return matchesCategory && (!normalizedQuery || searchable.includes(normalizedQuery));
     });
   }, [category, query]);
 
+  const readArticle = (article: JelajahArticle) =>
+    data.progress.completedArticles.includes(article.id);
+
+  const updateReaderProgress = useCallback(() => {
+    const reader = readerRef.current;
+    if (!reader) return;
+    const maxScroll = reader.scrollHeight - reader.clientHeight;
+    const remaining = maxScroll - reader.scrollTop;
+    setScrollProgress(maxScroll <= 0 ? 100 : Math.min(100, (reader.scrollTop / maxScroll) * 100));
+    setIsAtBottom(remaining <= 40);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedArticle) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
+    const frame = window.requestAnimationFrame(updateReaderProgress);
+    const reader = readerRef.current;
+    const observer = reader && typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(updateReaderProgress)
+      : null;
+    if (reader && observer) observer.observe(reader);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedArticle, updateReaderProgress]);
+
+  useEffect(() => {
+    if (!selectedArticle || activeLabMode) return undefined;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeArticle();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeLabMode, closeArticle, selectedArticle]);
+
+  useEffect(() => {
+    if (!showXpReward) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setXpRewardCount(10);
+      return undefined;
+    }
+    let frame = 0;
+    let startedAt = 0;
+    const animateCount = (time: number) => {
+      if (!startedAt) startedAt = time;
+      const progress = Math.min(1, (time - startedAt) / 650);
+      setXpRewardCount(Math.round(progress * 10));
+      if (progress < 1) frame = window.requestAnimationFrame(animateCount);
+    };
+    frame = window.requestAnimationFrame(animateCount);
+    return () => window.cancelAnimationFrame(frame);
+  }, [showXpReward]);
+
+  useEffect(() => () => {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+  }, []);
+
+  function openArticle(article: JelajahArticle) {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    previousFocusRef.current = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    setSelectedArticle(article);
+    setIsReaderClosing(false);
+    setScrollProgress(0);
+    setIsAtBottom(false);
+    setShowXpReward(false);
+    setXpRewardCount(0);
+  }
+
   function resetExplore() {
     setQuery('');
     setCategory('Semua');
+    setCardsRevision((revision) => revision + 1);
     searchRef.current?.focus();
   }
 
-  function openArticle(article: ExploreArticle) {
-    setSelectedArticle(article);
-    setPageIndex(0);
+  function selectCategory(nextCategory: string) {
+    setCategory(nextCategory);
+    setCardsRevision((revision) => revision + 1);
   }
 
-  function closeArticle() {
-    setSelectedArticle(null);
-    setPageIndex(0);
+  function finishReading() {
+    if (!selectedArticle || !isAtBottom) return;
+    if (readArticle(selectedArticle)) {
+      closeArticle();
+      return;
+    }
+    try {
+      const wasNewRead = window.nalarData.completeArticleRead(selectedArticle.id, 10);
+      if (wasNewRead) setShowXpReward(true);
+    } catch (error) {
+      console.error('Progres bacaan Jelajah belum dapat disimpan.', error);
+      window.showToast('Bacaan belum dapat disimpan di perangkat ini.');
+    }
   }
 
-  function openBedahInformasi() {
-    closeArticle();
-    window.navigateTo('lab');
-    window.setTimeout(() => window.openLabMode?.(1), 0);
+  function openMappedLab() {
+    if (!selectedArticle) return;
+    const mode = LAB_MODES[selectedArticle.labModeIndex];
+    if (!mode) {
+      console.error(`Mode Lab Jelajah tidak ditemukan: ${selectedArticle.labModeIndex}.`);
+      window.showToast('Simulasi Lab belum dapat dibuka.');
+      return;
+    }
+    setActiveLabMode(mode);
   }
 
-  const readerPage = selectedArticle ? formatReaderCopy(selectedArticle, pageIndex) : null;
-
-  const reader =
-    selectedArticle && typeof document !== 'undefined'
-      ? createPortal(
-          <div
-            aria-label={selectedArticle.title}
-            aria-modal="true"
-            className="jelajah-reader"
-            id="read"
-            role="dialog"
-          >
-            <div className="jelajah-reader__column">
-              <header className="jelajah-reader__header">
-                <button
-                  aria-label="Tutup bacaan"
-                  onClick={closeArticle}
-                  ref={closeButtonRef}
-                  type="button"
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d="m6 6 12 12M18 6 6 18" />
-                  </svg>
-                </button>
-                <div
-                  aria-label={`Halaman ${pageIndex + 1} dari ${selectedArticle.pages.length}`}
-                  className="jelajah-reader__progress"
-                  role="progressbar"
-                  aria-valuemax={selectedArticle.pages.length}
-                  aria-valuemin={1}
-                  aria-valuenow={pageIndex + 1}
-                >
-                  <i style={{ width: `${((pageIndex + 1) / selectedArticle.pages.length) * 100}%` }} />
-                </div>
-              </header>
-              <span className="jelajah-reader__tag">{selectedArticle.category} · Simulasi</span>
+  const reader = selectedArticle && typeof document !== 'undefined'
+    ? createPortal(
+        <div
+          aria-label={selectedArticle.title}
+          aria-modal="true"
+          className={`jelajah-reader${isReaderClosing ? ' is-closing' : ''}`}
+          id="read"
+          onScroll={updateReaderProgress}
+          ref={readerRef}
+          role="dialog"
+        >
+          <div className="jelajah-reader__column">
+            <header className="jelajah-reader__header">
+              <button
+                aria-label="Tutup bacaan"
+                onClick={closeArticle}
+                ref={closeButtonRef}
+                type="button"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+              <div
+                aria-label={`Progres membaca ${Math.round(scrollProgress)}%`}
+                aria-valuemax={100}
+                aria-valuemin={0}
+                aria-valuenow={Math.round(scrollProgress)}
+                className="jelajah-reader__progress"
+                role="progressbar"
+              >
+                <i style={{ width: `${scrollProgress}%` }} />
+              </div>
+            </header>
+            <main className="jelajah-reader__content">
+              <figure className="jelajah-reader__figure">
+                <img alt={selectedArticle.caption} src={selectedArticle.image} />
+                <figcaption>{selectedArticle.caption}</figcaption>
+                <p className="jelajah-reader__source">
+                  {selectedArticle.imageCredit === 'Sumber gambar' ? '' : 'Sumber gambar: '}
+                  {selectedArticle.sourceUrl
+                    ? (
+                      <a href={selectedArticle.sourceUrl} rel="noopener noreferrer" target="_blank">
+                        {selectedArticle.imageCredit}
+                      </a>
+                    )
+                    : <span>{selectedArticle.imageCredit}</span>}
+                </p>
+              </figure>
+              <span className="jelajah-reader__tag">{selectedArticle.category}</span>
               <h1>{selectedArticle.title}</h1>
-              <article className="jelajah-reader__page" ref={readerPageRef}>
-                <h2>{readerPage?.heading}</h2>
-                <p>{readerPage?.body}</p>
+              <p className="jelajah-reader__lead">{selectedArticle.lead}</p>
+              <article className="jelajah-reader__body">
+                {selectedArticle.paragraphs.map((paragraph, index) => (
+                  paragraph.startsWith('# ')
+                    ? <h2 key={`${selectedArticle.id}-heading-${index}`}>{paragraph.slice(2)}</h2>
+                    : <p key={`${selectedArticle.id}-paragraph-${index}`}>{paragraph}</p>
+                ))}
               </article>
-              {pageIndex === selectedArticle.pages.length - 1 && (
-                <aside className="jelajah-reader__reference">
-                  <strong>Rujukan</strong>
-                  <p>{selectedArticle.reference}</p>
-                  <div className="jelajah-reader__credit">
-                    <strong>Kredit UNESCO</strong>
-                    <p>{NALAR_DB_CREDIT.source}</p>
-                    <p>{NALAR_DB_CREDIT.editors} · Lisensi {NALAR_DB_CREDIT.license}</p>
-                    <p>{NALAR_DB_CREDIT.notice}</p>
-                  </div>
-                </aside>
-              )}
-              <footer className="jelajah-reader__footer">
-                <button
-                  disabled={pageIndex === 0}
-                  onClick={() => setPageIndex((current) => Math.max(0, current - 1))}
-                  type="button"
-                >
-                  Sebelumnya
-                </button>
-                {pageIndex < selectedArticle.pages.length - 1 ? (
-                  <button
-                    className="is-primary"
-                    onClick={() => setPageIndex((current) => Math.min(selectedArticle.pages.length - 1, current + 1))}
-                    type="button"
-                  >
-                    Lanjut
-                  </button>
-                ) : (
-                  <button className="is-primary" onClick={openBedahInformasi} type="button">
-                    Bedah Informasi
-                  </button>
-                )}
-              </footer>
-            </div>
-          </div>,
-          document.body,
-        )
-      : null;
+            </main>
+            {showXpReward && (
+              <div aria-live="polite" className="jelajah-xp-reward" role="status">
+                +{xpRewardCount} XP
+              </div>
+            )}
+            <footer className="jelajah-reader__footer">
+              <button onClick={openMappedLab} type="button">
+                Latih di Lab: {LAB_MODES[selectedArticle.labModeIndex]?.title || 'Buka simulasi'}
+              </button>
+              <button
+                className="is-primary"
+                disabled={!isAtBottom}
+                onClick={finishReading}
+                type="button"
+              >
+                {readArticle(selectedArticle)
+                  ? '✓ Sudah dibaca'
+                  : isAtBottom ? 'Selesai membaca · +10 XP' : 'Baca sampai akhir'}
+              </button>
+            </footer>
+          </div>
+        </div>,
+        document.body,
+      )
+    : null;
 
   return (
     <section className="view-section" id="view-jelajah">
@@ -199,7 +278,7 @@ export default function Jelajah() {
               aria-pressed={category === item}
               className={category === item ? 'is-active' : ''}
               key={item}
-              onClick={() => setCategory(item)}
+              onClick={() => selectCategory(item)}
               type="button"
             >
               {item === 'Semua' && (
@@ -213,16 +292,7 @@ export default function Jelajah() {
           ))}
         </div>
 
-        {loading ? (
-          <div aria-live="polite" className="jelajah-state">
-            Memuat bacaan Jelajah...
-          </div>
-        ) : error ? (
-          <div aria-live="assertive" className="jelajah-state is-error">
-            <p>{error}</p>
-            <button onClick={() => window.location.reload()} type="button">Coba lagi</button>
-          </div>
-        ) : filteredArticles.length === 0 ? (
+        {filteredArticles.length === 0 ? (
           <div aria-live="polite" className="jelajah-empty">
             <p>Belum ada bacaan yang cocok.</p>
             <button onClick={resetExplore} type="button">Lihat Semua</button>
@@ -231,23 +301,21 @@ export default function Jelajah() {
           <div className="jelajah-article-list" id="newsList">
             {filteredArticles.map((article, index) => (
               <button
-                aria-label={`Baca ${article.title}`}
+                aria-label={`Baca ${article.title}${readArticle(article) ? ', sudah dibaca' : ''}`}
                 className={`jelajah-article${index === 0 && category === 'Semua' && !query.trim() ? ' is-featured' : ''}`}
-                key={article.id}
+                key={`${article.id}-${cardsRevision}`}
                 onClick={() => openArticle(article)}
+                style={{ animationDelay: `${index * 60}ms` }}
                 type="button"
               >
-                <svg
-                  aria-hidden="true"
-                  className="jelajah-article__picture"
-                  viewBox="-90 -165 180 205"
-                >
-                  <use href={`#b-${article.building}`} x="-90" y="-165" width="180" height="205" />
-                </svg>
+                <img alt="" className="jelajah-article__picture" src={article.image} />
                 <span className="jelajah-article__copy">
-                  <small>{article.category} · Simulasi</small>
+                  <small>{article.category}</small>
                   <b>{article.title}</b>
-                  <small>Simulasi · {article.pages.length} halaman</small>
+                  <small>
+                    {article.readingMinutes} menit baca
+                    {readArticle(article) ? ' · ✓ Sudah dibaca' : ''}
+                  </small>
                 </span>
                 <svg aria-hidden="true" className="jelajah-article__arrow" viewBox="0 0 24 24">
                   <path d="M9 6l6 6-6 6" />
@@ -258,6 +326,7 @@ export default function Jelajah() {
         )}
       </div>
       {reader}
+      {activeLabMode && <LabGame mode={activeLabMode} onClose={() => setActiveLabMode(null)} />}
     </section>
   );
 }

@@ -1,3 +1,19 @@
+const PRIMARY_VIEWS = ['jalur', 'lab', 'jelajah', 'liga'] as const;
+
+// ===== NALAR · Animasi navigasi — Menentukan arah perpindahan tab =====
+function navigatePrimaryView(view: (typeof PRIMARY_VIEWS)[number]) {
+  const activeIndex = Array.from(document.querySelectorAll('.bottom-nav .nav-btn'))
+    .findIndex((tab) => tab.classList.contains('active'));
+  const nextIndex = PRIMARY_VIEWS.indexOf(view);
+  if (activeIndex >= 0 && nextIndex !== activeIndex) {
+    document.documentElement.style.setProperty(
+      '--nalar-view-offset',
+      nextIndex > activeIndex ? '16px' : '-16px',
+    );
+  }
+  window.navigateTo(view);
+}
+
 export default function AppNav() {
   return (
     <nav aria-label="Navigasi utama" className="bottom-nav nalar-app-nav">
@@ -15,7 +31,7 @@ export default function AppNav() {
         className="nav-btn active"
         data-color="#DCE9FC"
         data-nav="jalur"
-        onClick={() => window.navigateTo('jalur')}
+        onClick={() => navigatePrimaryView('jalur')}
         type="button"
       >
         <svg aria-hidden="true" viewBox="0 0 32 32">
@@ -29,7 +45,7 @@ export default function AppNav() {
         className="nav-btn"
         data-color="#DCE9FC"
         data-nav="lab"
-        onClick={() => window.navigateTo('lab')}
+        onClick={() => navigatePrimaryView('lab')}
         type="button"
       >
         <svg aria-hidden="true" viewBox="0 0 32 32">
@@ -44,7 +60,7 @@ export default function AppNav() {
         className="nav-btn"
         data-color="#DCE9FC"
         data-nav="jelajah"
-        onClick={() => window.navigateTo('jelajah')}
+        onClick={() => navigatePrimaryView('jelajah')}
         type="button"
       >
         <svg aria-hidden="true" viewBox="0 0 32 32">
@@ -58,7 +74,7 @@ export default function AppNav() {
         className="nav-btn"
         data-color="#DCE9FC"
         data-nav="liga"
-        onClick={() => window.navigateTo('liga')}
+        onClick={() => navigatePrimaryView('liga')}
         type="button"
       >
         <svg aria-hidden="true" viewBox="0 0 32 32">
