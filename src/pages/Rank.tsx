@@ -8,13 +8,26 @@ const rankLevels = LEAGUE_TRACKS.flatMap((track) =>
   LEAGUE_TIERS.map((tier) => ({ track, tier })),
 );
 
+// ===== NALAR · Liga — Pemain contoh untuk daftar peringkat =====
+const sampleLeaders = [
+  { name: 'NalarMaster', xp: 3150 },
+  { name: 'ThinkerPro', xp: 2960 },
+  { name: 'AnalystID', xp: 2770 },
+  { name: 'BuktiDulu', xp: 2580 },
+  { name: 'CekSumber', xp: 2390 },
+  { name: 'RizkyAdit', xp: 2200 },
+  { name: 'DindaPutri', xp: 2010 },
+  { name: 'ArgaWijaya', xp: 1630 },
+  { name: 'SalsaNabila', xp: 1440 },
+  { name: 'FajarIlham', xp: 1250 },
+  { name: 'NadiraAyu', xp: 1060 },
+];
+
 const translations = {
   id: {
     board: 'Peringkat',
     info: 'Aktivitas XP',
-    localOnly: 'Peringkat komunitas tidak tersedia di mode lokal.',
-    emptyBoard: 'Belum ada data klasemen pengguna lain.',
-    localProgress: 'Progres di perangkat ini',
+    sampleBoard: 'Contoh peringkat',
     xpHistory: 'Riwayat XP',
     noXp: 'Belum ada XP tercatat. Selesaikan aktivitas belajar untuk melihat riwayatnya.',
     done: 'Sudah dilewati',
@@ -24,16 +37,14 @@ const translations = {
     help: 'Cara kerja rank',
     dismiss: 'Mengerti',
     currentPosition: 'Rank saat ini',
-    helpNote: 'Rank dihitung dari XP yang tersimpan di perangkat ini. Data akun lain dan klasemen online tidak digunakan.',
-    yourRank: 'Rank lokal',
+    helpNote: 'Total XP menentukan rank yang terbuka dan progres menuju rank berikutnya.',
+    yourRank: 'Rank tertinggi',
     recorded: 'Tercatat',
   },
   en: {
     board: 'Ranking',
     info: 'XP Activity',
-    localOnly: 'Community rankings are unavailable in local mode.',
-    emptyBoard: 'There is no leaderboard data for other users.',
-    localProgress: 'Progress on this device',
+    sampleBoard: 'Sample rankings',
     xpHistory: 'XP history',
     noXp: 'No XP recorded yet. Complete a learning activity to see its history.',
     done: 'Completed',
@@ -43,8 +54,8 @@ const translations = {
     help: 'How ranks work',
     dismiss: 'Got it',
     currentPosition: 'Current rank',
-    helpNote: 'Rank is calculated from XP saved on this device. Other accounts and online leaderboards are not used.',
-    yourRank: 'Local rank',
+    helpNote: 'Total XP determines which rank is unlocked and your progress toward the next rank.',
+    yourRank: 'Highest rank',
     recorded: 'Recorded',
   },
 } satisfies Record<Locale, Record<string, string>>;
@@ -83,6 +94,14 @@ function RankBadge({ index, size, locked = false }: { index: number; size: numbe
 
 export default function Rank() {
   const data = useNalarData();
+  const userName = data.profile.displayName.trim();
+  const hasUserName = userName !== '' && userName !== 'Pengguna NALAR';
+  const leaderboard = [
+    ...sampleLeaders.map((leader) => ({ ...leader, isUser: false })),
+    ...(hasUserName ? [{ name: userName, xp: data.xp.total, isUser: true }] : []),
+  ]
+    .sort((left, right) => right.xp - left.xp || Number(right.isUser) - Number(left.isUser))
+    .map((leader, index) => ({ ...leader, place: index + 1 }));
   const progress = getLeagueProgress(data.xp.total);
   const [activeTab, setActiveTab] = useState<'board' | 'info'>('board');
   const [selectedRank, setSelectedRank] = useState(progress.index);
@@ -204,16 +223,24 @@ export default function Rank() {
         </section>
 
         <div className="liga-ranking-meta">
-          <b>{text.localOnly}</b>
-          <span>{formatXp(data.xp.total)} XP</span>
+          <b>{text.sampleBoard}</b>
         </div>
 
         <section aria-label={text.board} className="liga-ranking-panel" hidden={activeTab !== 'board'} id="ligaBoardPanel">
-          <p className="liga-empty-state" role="status">{text.emptyBoard}</p>
-          <div className="liga-user-xp-bar">
-            <span>{text.localProgress}</span>
-            <span>{formatXp(data.xp.total)} XP</span>
-          </div>
+          <ol className="liga-ranking-list">
+            {leaderboard.map((leader) => (
+              <li className={leader.isUser ? 'is-you' : ''} key={`${leader.name}-${leader.place}`}>
+                <span className="liga-ranking-place">{leader.place}</span>
+                <span aria-hidden="true" className="liga-ranking-avatar">
+                  {leader.name.charAt(0).toUpperCase()}
+                </span>
+                <strong className="liga-ranking-name">
+                  {leader.name}{leader.isUser ? ` · ${locale === 'en' ? 'You' : 'Kamu'}` : ''}
+                </strong>
+                <span className="liga-ranking-xp">{formatXp(leader.xp)} XP</span>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <div aria-label="Konten Liga" className="liga-preview-tabs" role="tablist">
@@ -287,7 +314,7 @@ export default function Rank() {
           <div className="liga-help-sheet">
             <h2>{text.help}</h2>
             <p>{text.helpNote}</p>
-            <p>{text.localProgress}: {formatXp(data.xp.total)} XP · {getLeagueRankName(progress.index)}</p>
+            <p>{formatXp(data.xp.total)} XP · {getLeagueRankName(progress.index)}</p>
             <button onClick={closeModal} type="button">{text.dismiss}</button>
           </div>
         )}
