@@ -1,5 +1,7 @@
+export type ExploreArticleId = 'libur-sekolah' | 'foto-ai' | 'sungai-bersih' | 'survei-siswa' | 'diskon';
+
 export interface ExploreArticle {
-  id: string;
+  id: ExploreArticleId;
   category: string;
   title: string;
   lead: string;
@@ -11,6 +13,11 @@ export interface ExploreArticle {
   readingMinutes: number;
   labModeIndex: number;
 }
+
+export type ExploreArticleText = Pick<
+  ExploreArticle,
+  'category' | 'title' | 'lead' | 'paragraphs' | 'imageCredit' | 'caption'
+>;
 
 // ===== NALAR · Explore — Typed reading data from the mockup =====
 export const EXPLORE_ARTICLES = [

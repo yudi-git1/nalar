@@ -4,11 +4,14 @@ import { EXPLORE_ARTICLES } from '../../data/exploreArticles';
 import { useNalarData } from '../../data/useNalarData';
 import { LAB_MODES, LabGame } from '../lab/NalarLab';
 import type { ExploreArticle } from '../../data/exploreArticles';
+import { getExploreArticleText } from '../../i18n/explore';
+import { t } from '../../i18n';
 
 const CATEGORIES = ['Semua', ...Array.from(new Set(EXPLORE_ARTICLES.map((article) => article.category)))];
 
 export default function Explore() {
   const data = useNalarData();
+  const locale = data.settings.language;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
   const [cardsRevision, setCardsRevision] = useState(0);
@@ -42,16 +45,17 @@ export default function Explore() {
   const filteredArticles = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     return EXPLORE_ARTICLES.filter((article) => {
+      const articleText = getExploreArticleText(article, locale);
       const matchesCategory = category === 'Semua' || article.category === category;
       const searchable = [
-        article.category,
-        article.title,
-        article.lead,
-        ...article.paragraphs,
+        articleText.category,
+        articleText.title,
+        articleText.lead,
+        ...articleText.paragraphs,
       ].join(' ').toLocaleLowerCase();
       return matchesCategory && (!normalizedQuery || searchable.includes(normalizedQuery));
     });
-  }, [category, query]);
+  }, [category, locale, query]);
 
   const readArticle = (article: ExploreArticle) =>
     data.progress.completedArticles.includes(article.id);
@@ -153,7 +157,7 @@ export default function Explore() {
       if (wasNewRead) setShowXpReward(true);
     } catch (error) {
       console.error('Progres bacaan Jelajah belum dapat disimpan.', error);
-      window.showToast('Bacaan belum dapat disimpan di perangkat ini.');
+      window.showToast(t('explore.readSaved', locale));
     }
   }
 
@@ -162,7 +166,7 @@ export default function Explore() {
     const mode = LAB_MODES[selectedArticle.labModeIndex];
     if (!mode) {
       console.error(`Mode Lab Jelajah tidak ditemukan: ${selectedArticle.labModeIndex}.`);
-      window.showToast('Simulasi Lab belum dapat dibuka.');
+      window.showToast(t('explore.labUnavailable', locale));
       return;
     }
     setActiveLabMode(mode);
@@ -171,7 +175,7 @@ export default function Explore() {
   const reader = selectedArticle && typeof document !== 'undefined'
     ? createPortal(
         <div
-          aria-label={selectedArticle.title}
+          aria-label={getExploreArticleText(selectedArticle, locale).title}
           aria-modal="true"
           className={`jelajah-reader${isReaderClosing ? ' is-closing' : ''}`}
           id="read"
@@ -182,7 +186,7 @@ export default function Explore() {
           <div className="jelajah-reader__column">
             <header className="jelajah-reader__header">
               <button
-                aria-label="Tutup bacaan"
+                aria-label={t('explore.readerClose', locale)}
                 onClick={closeArticle}
                 ref={closeButtonRef}
                 type="button"
@@ -192,7 +196,7 @@ export default function Explore() {
                 </svg>
               </button>
               <div
-                aria-label={`Progres membaca ${Math.round(scrollProgress)}%`}
+                aria-label={`${t('explore.readingProgress', locale)} ${Math.round(scrollProgress)}%`}
                 aria-valuemax={100}
                 aria-valuemin={0}
                 aria-valuenow={Math.round(scrollProgress)}
@@ -204,24 +208,26 @@ export default function Explore() {
             </header>
             <main className="jelajah-reader__content">
               <figure className="jelajah-reader__figure">
-                <img alt={selectedArticle.caption} src={selectedArticle.image} />
-                <figcaption>{selectedArticle.caption}</figcaption>
+                <img alt={getExploreArticleText(selectedArticle, locale).caption} src={selectedArticle.image} />
+                <figcaption>{getExploreArticleText(selectedArticle, locale).caption}</figcaption>
                 <p className="jelajah-reader__source">
-                  {selectedArticle.imageCredit === 'Sumber gambar' ? '' : 'Sumber gambar: '}
+                  {getExploreArticleText(selectedArticle, locale).imageCredit === (locale === 'en' ? 'Image source' : 'Sumber gambar')
+                    ? ''
+                    : `${t('explore.imageCredit', locale)} `}
                   {selectedArticle.sourceUrl
                     ? (
                       <a href={selectedArticle.sourceUrl} rel="noopener noreferrer" target="_blank">
-                        {selectedArticle.imageCredit}
+                        {getExploreArticleText(selectedArticle, locale).imageCredit}
                       </a>
                     )
-                    : <span>{selectedArticle.imageCredit}</span>}
+                    : <span>{getExploreArticleText(selectedArticle, locale).imageCredit}</span>}
                 </p>
               </figure>
-              <span className="jelajah-reader__tag">{selectedArticle.category}</span>
-              <h1>{selectedArticle.title}</h1>
-              <p className="jelajah-reader__lead">{selectedArticle.lead}</p>
+              <span className="jelajah-reader__tag">{getExploreArticleText(selectedArticle, locale).category}</span>
+              <h1>{getExploreArticleText(selectedArticle, locale).title}</h1>
+              <p className="jelajah-reader__lead">{getExploreArticleText(selectedArticle, locale).lead}</p>
               <article className="jelajah-reader__body">
-                {selectedArticle.paragraphs.map((paragraph, index) => (
+                {getExploreArticleText(selectedArticle, locale).paragraphs.map((paragraph, index) => (
                   paragraph.startsWith('# ')
                     ? <h2 key={`${selectedArticle.id}-heading-${index}`}>{paragraph.slice(2)}</h2>
                     : <p key={`${selectedArticle.id}-paragraph-${index}`}>{paragraph}</p>
@@ -235,7 +241,7 @@ export default function Explore() {
             )}
             <footer className="jelajah-reader__footer">
               <button onClick={openMappedLab} type="button">
-                Latih di Lab: {LAB_MODES[selectedArticle.labModeIndex]?.title || 'Buka simulasi'}
+                {t('explore.trainInLab', locale)} {LAB_MODES[selectedArticle.labModeIndex]?.title || t('explore.openSimulation', locale)}
               </button>
               <button
                 className="is-primary"
@@ -244,8 +250,8 @@ export default function Explore() {
                 type="button"
               >
                 {readArticle(selectedArticle)
-                  ? '✓ Sudah dibaca'
-                  : isAtBottom ? 'Selesai membaca · +10 XP' : 'Baca sampai akhir'}
+                  ? `✓ ${t('explore.alreadyRead', locale)}`
+                  : isAtBottom ? t('explore.finishReading', locale) : t('explore.readToEnd', locale)}
               </button>
             </footer>
           </div>
@@ -265,7 +271,7 @@ export default function Explore() {
           <input
             id="exploreSearchInput"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cari topik, berita, atau fakta..."
+            placeholder={t('explore.searchPlaceholder', locale)}
             ref={searchRef}
             type="search"
             value={query}
@@ -273,7 +279,14 @@ export default function Explore() {
         </label>
 
         <div className="jelajah-chips" id="categoryRow" role="list">
-          {CATEGORIES.map((item) => (
+          {CATEGORIES.map((item) => {
+            const categoryArticle = EXPLORE_ARTICLES.find((article) => article.category === item);
+            const label = item === 'Semua'
+              ? t('explore.all', locale)
+              : categoryArticle
+                ? getExploreArticleText(categoryArticle, locale).category
+                : item;
+            return (
             <button
               aria-pressed={category === item}
               className={category === item ? 'is-active' : ''}
@@ -287,21 +300,22 @@ export default function Explore() {
                   <path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18" />
                 </svg>
               )}
-              {item}
+              {label}
             </button>
-          ))}
+            );
+          })}
         </div>
 
         {filteredArticles.length === 0 ? (
           <div aria-live="polite" className="jelajah-empty">
-            <p>Belum ada bacaan yang cocok.</p>
-            <button onClick={resetExplore} type="button">Lihat Semua</button>
+            <p>{t('explore.empty', locale)}</p>
+            <button onClick={resetExplore} type="button">{t('explore.showAll', locale)}</button>
           </div>
         ) : (
           <div className="jelajah-article-list" id="newsList">
             {filteredArticles.map((article, index) => (
               <button
-                aria-label={`Baca ${article.title}${readArticle(article) ? ', sudah dibaca' : ''}`}
+                aria-label={`${t('explore.readLabel', locale)} ${getExploreArticleText(article, locale).title}${readArticle(article) ? `, ${t('explore.alreadyRead', locale).toLocaleLowerCase()}` : ''}`}
                 className={`jelajah-article${index === 0 && category === 'Semua' && !query.trim() ? ' is-featured' : ''}`}
                 key={`${article.id}-${cardsRevision}`}
                 onClick={() => openArticle(article)}
@@ -310,11 +324,11 @@ export default function Explore() {
               >
                 <img alt="" className="jelajah-article__picture" src={article.image} />
                 <span className="jelajah-article__copy">
-                  <small>{article.category}</small>
-                  <b>{article.title}</b>
+                  <small>{getExploreArticleText(article, locale).category}</small>
+                  <b>{getExploreArticleText(article, locale).title}</b>
                   <small>
-                    {article.readingMinutes} menit baca
-                    {readArticle(article) ? ' · ✓ Sudah dibaca' : ''}
+                    {article.readingMinutes} {t('explore.readingTime', locale)}
+                    {readArticle(article) ? ` · ✓ ${t('explore.alreadyRead', locale)}` : ''}
                   </small>
                 </span>
                 <svg aria-hidden="true" className="jelajah-article__arrow" viewBox="0 0 24 24">
