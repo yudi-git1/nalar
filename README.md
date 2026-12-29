@@ -25,11 +25,11 @@ npm run build
 npm run preview
 ```
 
-## Alur demo
+## Alur aplikasi lokal
 
 - Landing → Login/Register → Onboarding → aplikasi utama.
-- Login demo menerima email dan password opsional; password tidak diverifikasi dan tidak disimpan.
-- Sesi demo disimpan pada `localStorage`. Ini bukan autentikasi produksi.
+- Login menerima email dan kata sandi; kata sandi tidak diverifikasi atau disimpan.
+- Sesi lokal disimpan pada `localStorage`. Ini bukan autentikasi produksi dan tidak memverifikasi identitas.
 - Rute hash asli dipertahankan untuk kompatibilitas, termasuk `#/app/jalur-belajar`, `#/app/lab-nalar`, `#/app/jelajah`, dan `#/app/rank`.
 
 ## Catatan migrasi

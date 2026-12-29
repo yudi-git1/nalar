@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import VictoryMockup from '../components/VictoryMockup';
-import { BAB1_GAMEPLAY, type GameplayQuestion } from '../data/nalarDb';
+import { BAB1_GAMEPLAY } from '../data/content/gameplay';
+import type { GameplayQuestion } from '../data/types';
 import '../styles/gameplay.css';
 
 type EnergyStatus = {
@@ -15,14 +16,11 @@ type Feedback = {
   text: string;
 };
 
-const EMPTY_ENERGY: EnergyStatus = { energy: 10, max: 10, isPlus: false };
 const OWL_MASCOT = '/assets/blue-owl-mascot.svg';
 
 function readEnergyStatus(): EnergyStatus {
-  const status = window.nalarEnergy?.getStatus();
-  return status
-    ? { energy: status.energy, max: status.max, isPlus: status.isPlus }
-    : EMPTY_ENERGY;
+  const status = window.nalarData.getEnergyStatus();
+  return { energy: status.energy, max: status.max, isPlus: status.isPlus };
 }
 
 function stableIndices(length: number, seed: string) {
@@ -170,14 +168,11 @@ export default function Gameplay() {
       setEnergy(next);
       if (next.isPlus || next.energy > 0) setEnergyOut(false);
     };
-    const onClose = () => closeGameplay();
     window.addEventListener('nalar:open-gameplay', onLaunch);
     window.addEventListener('nalar:energy-change', onEnergyChange);
-    window.addEventListener('nalar:close-gameplay', onClose);
     return () => {
       window.removeEventListener('nalar:open-gameplay', onLaunch);
       window.removeEventListener('nalar:energy-change', onEnergyChange);
-      window.removeEventListener('nalar:close-gameplay', onClose);
     };
   }, [begin, closeGameplay]);
 
@@ -223,10 +218,15 @@ export default function Gameplay() {
       if (!window.nalarEnergy) {
         setErrorMessage('Sistem Energi Otak belum siap. Muat ulang aplikasi untuk melanjutkan.');
       } else {
-        const remaining = window.nalarEnergy.spend();
-        const nextEnergy = readEnergyStatus();
-        setEnergy(nextEnergy);
-        if (!nextEnergy.isPlus && remaining === 0) setEnergyOut(true);
+        try {
+          const remaining = window.nalarEnergy.spend();
+          const nextEnergy = readEnergyStatus();
+          setEnergy(nextEnergy);
+          if (!nextEnergy.isPlus && remaining === 0) setEnergyOut(true);
+        } catch (error) {
+          console.error('Energi tidak dapat disimpan.', error);
+          window.showToast('Energi belum dapat disimpan di perangkat ini.');
+        }
       }
     }
     if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);

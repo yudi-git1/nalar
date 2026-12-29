@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import BottomSheet from '../components/BottomSheet';
+import { getLeagueProgress, getLeagueRankName, LEAGUE_TRACKS } from '../data/league';
+import { getCurrentStreak } from '../data/storage';
+import { useNalarData } from '../data/useNalarData';
 
 function ProfileSettingsIcon() {
   return (
@@ -12,7 +15,11 @@ function ProfileSettingsIcon() {
 }
 
 export default function Profile() {
-  const [bio, setBio] = useState('');
+  const data = useNalarData();
+  const bio = data.profile.bio;
+  const currentStreak = getCurrentStreak(data.streak.activityDates);
+  const rankProgress = getLeagueProgress(data.xp.total);
+  const nextRankXp = Math.max(0, rankProgress.need - rankProgress.have);
   const [bioDraft, setBioDraft] = useState('');
   const [profileRankBadge, setProfileRankBadge] = useState('');
   const [streakFlameMarkup, setStreakFlameMarkup] = useState('');
@@ -21,29 +28,26 @@ export default function Profile() {
   const [bioError, setBioError] = useState('');
 
   useEffect(() => {
-    function handleProfileLoaded(event: Event) {
-      if (!(event instanceof CustomEvent)) return;
-      const profile = event.detail as { bio?: unknown } | null;
-      setBio(typeof profile?.bio === 'string' ? profile.bio.slice(0, 160) : '');
-    }
-
-    window.addEventListener('nalar:profile-loaded', handleProfileLoaded);
-    return () => window.removeEventListener('nalar:profile-loaded', handleProfileLoaded);
-  }, []);
-
-  useEffect(() => {
     function handleProfileRankUpdated(event: Event) {
       if (!(event instanceof CustomEvent)) return;
       const detail = event.detail as { badgeMarkup?: unknown } | null;
       if (typeof detail?.badgeMarkup === 'string') setProfileRankBadge(detail.badgeMarkup);
-      const flameMarkup = window.nalarBadges?.getStreakFlameMarkup?.(true);
+      const flameMarkup = window.nalarBadges?.getStreakFlameMarkup?.(currentStreak > 0);
       if (typeof flameMarkup === 'string') setStreakFlameMarkup(flameMarkup);
     }
 
     window.addEventListener('nalar:profile-rank-updated', handleProfileRankUpdated);
     window.renderLigaRank?.();
     return () => window.removeEventListener('nalar:profile-rank-updated', handleProfileRankUpdated);
-  }, []);
+  }, [currentStreak, data.xp.total]);
+
+  useEffect(() => {
+    const rank = LEAGUE_TRACKS[rankProgress.track];
+    const badgeMarkup = window.nalarBadges?.getRankBadgeMarkup(rank.id, rankProgress.tier + 1, 48);
+    const flameMarkup = window.nalarBadges?.getStreakFlameMarkup?.(currentStreak > 0);
+    if (typeof badgeMarkup === 'string') setProfileRankBadge(badgeMarkup);
+    if (typeof flameMarkup === 'string') setStreakFlameMarkup(flameMarkup);
+  }, [currentStreak, rankProgress.tier, rankProgress.track]);
 
   useEffect(() => {
     window.applyAppLanguage?.();
@@ -63,7 +67,6 @@ export default function Profile() {
     try {
       const nextBio = bioDraft.trim().slice(0, 120);
       await window.nalarCloud.saveProfileBio(nextBio);
-      setBio(nextBio);
       closeBioEditor();
     } catch (error) {
       console.error('Bio profil gagal disimpan.', error);
@@ -88,7 +91,7 @@ export default function Profile() {
         <section className="profile-card">
           <div className="profile-top">
             <div className="profile-avatar-wrap">
-              <div className="profile-avatar-fallback" id="profileAvatarFallback">N</div>
+              <div className="profile-avatar-fallback" id="profileAvatarFallback">{data.profile.displayName.charAt(0).toUpperCase() || 'N'}</div>
               <img alt="Foto profil" className="profile-avatar-image" id="profileAvatarImage" />
               <button aria-label="Ganti foto profil" className="profile-avatar-camera" id="avatarButton" onClick={() => window.openProfileAvatarDialog()} type="button">
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13.5" r="3" /></svg>
@@ -96,7 +99,7 @@ export default function Profile() {
               <input accept="image/*" hidden id="profilePhotoInput" onChange={(event) => window.uploadProfilePhoto?.(event.nativeEvent)} type="file" />
             </div>
             <div className="profile-identity">
-              <h2 id="profileDisplayName">Pengguna NALAR</h2>
+              <h2 id="profileDisplayName">{data.profile.displayName || 'Pengguna NALAR'}</h2>
               <button
                 aria-expanded={isBioEditorOpen}
                 aria-haspopup="dialog"
@@ -111,7 +114,6 @@ export default function Profile() {
             </div>
           </div>
           <div className="profile-actions">
-            <span hidden id="profileHandle">@nalar_master</span>
             <button
               aria-expanded={isBioEditorOpen}
               aria-haspopup="dialog"
@@ -136,7 +138,7 @@ export default function Profile() {
             dangerouslySetInnerHTML={{ __html: streakFlameMarkup }}
             id="streakIcon"
           />
-          <strong>7 hari streak</strong>
+          <strong>{currentStreak ? `${currentStreak} hari streak` : 'Belum ada streak'}</strong>
         </div>
         <div className="pg-liga">
           <i
@@ -147,11 +149,15 @@ export default function Profile() {
           />
           <div className="pg-body">
             <div className="pg-row">
-              <strong>Liga <span id="profileRankName">Perintis I</span></strong>
-              <b id="profileXpStatus">45 XP</b>
+              <strong>Liga <span id="profileRankName">{getLeagueRankName(rankProgress.index)}</span></strong>
+              <b id="profileXpStatus">{rankProgress.have.toLocaleString('id-ID')} / {rankProgress.need.toLocaleString('id-ID')} XP</b>
             </div>
-            <div className="profile-xp-track"><i id="profileXpFill" /></div>
-            <small id="profileXpNext">75 XP lagi ke Perintis II</small>
+            <div className="profile-xp-track"><i id="profileXpFill" style={{ width: `${Math.min(100, (rankProgress.have / rankProgress.need) * 100)}%` }} /></div>
+            <small id="profileXpNext">
+              {rankProgress.index < 24
+                ? `${nextRankXp.toLocaleString('id-ID')} XP lagi ke ${getLeagueRankName(rankProgress.index + 1)}`
+                : 'Rank tertinggi'}
+            </small>
           </div>
         </div>
 
@@ -168,7 +174,7 @@ export default function Profile() {
         <section className="profile-plus-card">
           <svg aria-hidden="true" viewBox="-40 -34 80 72"><path d="M-34 0v9a34 27 0 0 0 68 0V0z" fill="#CC7600" /><ellipse rx="34" ry="27" fill="#FF9600" /><path d="M0 0C-4-10-18-10-18 0S-4 10 0 0 4-10 18-10 18 10 0 0z" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5.5" /></svg>
           <div className="profile-plus-copy">
-            <strong>NALAR Plus</strong><span className="profile-plus-chip" id="profilPlusBadge">Free</span>
+            <strong>NALAR Plus</strong><span className="profile-plus-chip" id="profilPlusBadge">{data.energy.isPlus ? 'Plus' : 'Free'}</span>
             <p id="profilPlusDesc">Energi Otak tanpa batas dan semua 6 mode Lab.</p>
             <button className="profile-plus-button" id="profilPlusBtn" onClick={() => window.navigateTo('plus')} type="button">
               Lihat NALAR Plus

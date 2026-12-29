@@ -49,7 +49,7 @@
 - `src/components/`: header, navigasi, kartu, tombol, bottom sheet, sprite bangunan, dan pembungkus markup legacy.
 - `src/data/nalarDb.ts`: konten Jelajah; `src/data/jalurProps.ts`: aset properti Jalur Belajar.
 - `src/legacy/views/`: markup fitur yang dirender lewat komponen React.
-- `public/legacy/runtime/`: aset, landing, badge rank, demo cloud, interaksi app, dan lesson player.
+- `public/legacy/runtime/`: aset, landing, badge rank, sesi lokal, interaksi app, dan lesson player.
 - `src/styles/index.css`: urutan import seluruh stylesheet. File halaman berada di `src/styles/`; beberapa style kompatibilitas legacy tetap dipertahankan.
 - `public/assets/landing-photo/`: empat screenshot UI untuk kartu fitur landing.
 
@@ -62,4 +62,4 @@ npm run build
 npm run preview
 ```
 
-Deploy memakai Vercel (`vercel.json`). Autentikasi saat ini masih mode demo lokal, bukan pengganti backend produksi.
+Deploy memakai Vercel (`vercel.json`). Sesi akun disimpan lokal; kata sandi tidak diverifikasi. Ini bukan pengganti backend produksi.

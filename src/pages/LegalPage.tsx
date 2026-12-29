@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { getNalarPageTitle } from '../config/brand';
 import '../styles/legal.css';
 
 export type LegalDocument = 'privacy' | 'terms';
@@ -306,12 +307,7 @@ const labels: Record<Language, {
 };
 
 function readLanguage(): Language {
-  try {
-    return localStorage.getItem('nalar-legal-lang') === 'en' ? 'en' : 'id';
-  } catch (error) {
-    console.warn('Preferensi bahasa dokumen tidak dapat dibaca.', error);
-    return 'id';
-  }
+  return window.nalarData.getSnapshot().settings.legalLanguage;
 }
 
 export function getLegalDocumentModalContent(document: LegalDocument) {
@@ -384,7 +380,7 @@ export default function LegalPage({ document: activeDocument }: { document: Lega
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = `${currentCopy.title} — NALAR`;
+    document.title = getNalarPageTitle(currentCopy.title);
   }, [currentCopy.title, language]);
 
   useEffect(() => {
@@ -406,7 +402,7 @@ export default function LegalPage({ document: activeDocument }: { document: Lega
     setLanguage(nextLanguage);
     setLanguageMenuOpen(false);
     try {
-      localStorage.setItem('nalar-legal-lang', nextLanguage);
+      window.nalarData.updateSettings({ legalLanguage: nextLanguage });
     } catch (error) {
       console.warn('Preferensi bahasa dokumen tidak dapat disimpan.', error);
     }

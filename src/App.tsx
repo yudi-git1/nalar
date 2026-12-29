@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { initRouteController } from './legacy/routeController';
 import LandingPage from './pages/LandingPage';
 import AuthContainer from './components/AuthContainer';
 import LearningApp from './pages/LearningApp';
@@ -10,7 +11,7 @@ const runtimeScripts = [
   '01-assets.js',
   '02-landing.js',
   '03-rank-badges.js',
-  '04-cloud-demo.js',
+  '04-session.js',
   '05-app.js',
   '06-lesson-player.js',
 ].map((file) => `${import.meta.env.BASE_URL}legacy/runtime/${file}`);
@@ -34,7 +35,7 @@ export default function App() {
     (async () => {
       try {
         for (const src of runtimeScripts) await loadClassicScript(src);
-        if (active) await import('./legacy/routeController');
+        if (active) initRouteController();
       } catch (error) {
         console.error('NALAR legacy runtime error:', error);
         if (active) setRuntimeError(error instanceof Error ? error.message : 'Runtime NALAR gagal dimuat.');

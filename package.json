@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "check:runtime": "node --check public/legacy/runtime/01-assets.js && node --check public/legacy/runtime/02-landing.js && node --check public/legacy/runtime/03-rank-badges.js && node --check public/legacy/runtime/04-cloud-demo.js && node --check public/legacy/runtime/05-app.js && node --check public/legacy/runtime/06-lesson-player.js"
+    "check:runtime": "node --check public/legacy/runtime/01-assets.js && node --check public/legacy/runtime/02-landing.js && node --check public/legacy/runtime/03-rank-badges.js && node --check public/legacy/runtime/04-session.js && node --check public/legacy/runtime/05-app.js && node --check public/legacy/runtime/06-lesson-player.js"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",

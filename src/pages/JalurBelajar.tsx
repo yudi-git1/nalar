@@ -7,10 +7,11 @@ import { JALUR_PROPS } from '../data/jalurProps';
 const EMPTY_SNAPSHOT: NalarLearningPathSnapshot = {
   activeChapterId: 1,
   chapters: [],
-  progressStorage: 'demo-local',
+  progressStorage: 'local',
 };
 
 const MAP_WIDTH = 360;
+const MAP_SCALE = MAP_WIDTH / 430;
 const NODE_GAP = 140;
 const FIRST_NODE_Y = 300;
 const ROUTE_EXIT_LENGTH = 96;
@@ -338,89 +339,200 @@ export default function JalurBelajar() {
               viewBox={`0 0 ${MAP_WIDTH} ${mapHeight}`}
             >
               <defs>
-                <linearGradient id="jalur-meadow-gradient" x1="0" x2="1" y1="0" y2="1">
-                  <stop offset="0" stopColor="#D3E5BD" />
-                  <stop offset=".5" stopColor="#C5DDAF" />
-                  <stop offset="1" stopColor="#D9E8C5" />
-                </linearGradient>
+                {/* NALAR | UBAH: tekstur tanah */}
                 <pattern
-                  height="68"
+                  height={26 * MAP_SCALE}
                   id="jalur-field-texture"
                   patternUnits="userSpaceOnUse"
-                  width="72"
+                  width={26 * MAP_SCALE}
                 >
-                  <path
-                    d="M12 25q3-5 2-10m1 8q4-3 5-7m34 43q2-6 2-9m1 7q4-4 5-8"
-                    fill="none"
-                    stroke="#6F985F"
-                    strokeLinecap="round"
-                    strokeOpacity=".2"
-                    strokeWidth="1.5"
-                  />
-                  <circle cx="34" cy="18" fill="#FFFFFF" fillOpacity=".42" r="1.2" />
-                  <circle cx="57" cy="34" fill="#739966" fillOpacity=".24" r=".9" />
+                  <circle cx={3 * MAP_SCALE} cy={4 * MAP_SCALE} r={1.1 * MAP_SCALE} fill="#9DC581" />
+                  <circle cx={16 * MAP_SCALE} cy={9 * MAP_SCALE} r={0.8 * MAP_SCALE} fill="#E2F3D2" />
+                  <circle cx={9 * MAP_SCALE} cy={19 * MAP_SCALE} r={0.9 * MAP_SCALE} fill="#A8CD8D" />
+                  <circle cx={22 * MAP_SCALE} cy={22 * MAP_SCALE} r={1.2 * MAP_SCALE} fill="#D8EDC6" />
+                  <circle cx={21 * MAP_SCALE} cy={2 * MAP_SCALE} r={0.6 * MAP_SCALE} fill="#8FBA73" />
                 </pattern>
-                <radialGradient cx="50%" cy="50%" id="jalur-mist-gradient" r="50%">
-                  <stop offset="0" stopColor="#FFFFFF" stopOpacity=".64" />
-                  <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+                <radialGradient id="jalur-patch-dark">
+                  <stop offset=".55" stopColor="#A9CF8C" stopOpacity=".75" />
+                  <stop offset="1" stopColor="#A9CF8C" stopOpacity="0" />
                 </radialGradient>
+                <radialGradient id="jalur-patch-light">
+                  <stop offset=".55" stopColor="#DCF0C9" stopOpacity=".85" />
+                  <stop offset="1" stopColor="#DCF0C9" stopOpacity="0" />
+                </radialGradient>
+                {/* NALAR | UBAH: kerikil hanya pada permukaan jalan */}
+                <pattern
+                  height={18 * MAP_SCALE}
+                  id="jalur-road-gravel"
+                  patternUnits="userSpaceOnUse"
+                  width={18 * MAP_SCALE}
+                >
+                  <circle cx={3 * MAP_SCALE} cy={3 * MAP_SCALE} r={MAP_SCALE} fill="#E3D7B8" />
+                  <circle cx={12 * MAP_SCALE} cy={7 * MAP_SCALE} r={0.7 * MAP_SCALE} fill="#fff" />
+                  <circle cx={6 * MAP_SCALE} cy={13 * MAP_SCALE} r={0.8 * MAP_SCALE} fill="#D9CCAA" />
+                  <circle cx={15 * MAP_SCALE} cy={15 * MAP_SCALE} r={1.1 * MAP_SCALE} fill="#FFFDF4" />
+                </pattern>
+                <mask
+                  id="jalur-road-surface-mask"
+                  maskContentUnits="userSpaceOnUse"
+                  maskUnits="userSpaceOnUse"
+                  x="0"
+                  y="0"
+                  width={MAP_WIDTH}
+                  height={mapHeight}
+                >
+                  <rect width={MAP_WIDTH} height={mapHeight} fill="#000" />
+                  <path
+                    d={mobileRouteEntry}
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth={56 * MAP_SCALE}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={routeWithExit}
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth={56 * MAP_SCALE}
+                    strokeLinecap="round"
+                  />
+                  {points.map((point, index) => (
+                    <circle
+                      key={`road-mask-node-${index}`}
+                      cx={point.x}
+                      cy={point.y - MAP_SCALE}
+                      r={55 * MAP_SCALE}
+                      fill="#fff"
+                    />
+                  ))}
+                </mask>
               </defs>
+              {/* NALAR | UBAH: warna dasar, bercak, dan titik tanah */}
               <rect
-                fill="url(#jalur-meadow-gradient)"
-                height={mapHeight}
+                fill="#C4E0AE"
                 width={MAP_WIDTH}
+                height={mapHeight}
               />
+              {Array.from({ length: Math.ceil(mapHeight / (62 * MAP_SCALE)) }, (_, i) => (
+                <ellipse
+                  key={i}
+                  cx={(i * 157 * MAP_SCALE) % MAP_WIDTH}
+                  cy={(i * 263 * MAP_SCALE) % mapHeight}
+                  rx={(60 + (i % 5) * 16) * MAP_SCALE}
+                  ry={(26 + (i % 4) * 9) * MAP_SCALE}
+                  fill={`url(#jalur-patch-${i % 2 ? 'dark' : 'light'})`}
+                />
+              ))}
               <rect
                 fill="url(#jalur-field-texture)"
-                height={mapHeight}
-                opacity=".7"
                 width={MAP_WIDTH}
+                height={mapHeight}
               />
+              {/* NALAR | UBAH: lapisan warna jalan */}
               <g aria-hidden="true" fill="none" strokeLinecap="round">
-                <g className="jalur-city__entry">
-                  <path
-                    d={mobileRouteEntry}
-                    opacity=".44"
-                    stroke="#FFFFFF"
-                    strokeWidth="48"
-                    transform="translate(0 7)"
-                  />
-                  <path d={mobileRouteEntry} stroke="#C9B89D" strokeWidth="42" />
-                  <path d={mobileRouteEntry} stroke="#F2EBDD" strokeWidth="36" />
-                  <path
-                    d={mobileRouteEntry}
-                    opacity=".64"
-                    stroke="#FFFFFF"
-                    strokeWidth="26"
-                    transform="translate(0 -2)"
-                  />
-                </g>
+                <path
+                  d={mobileRouteEntry}
+                  stroke="#3F6B2E"
+                  strokeWidth={66 * MAP_SCALE}
+                  opacity=".18"
+                  transform={`translate(0 ${18 * MAP_SCALE})`}
+                />
                 <path
                   d={routeWithExit}
-                  opacity=".44"
-                  stroke="#FFFFFF"
-                  strokeWidth="48"
-                  transform="translate(0 7)"
+                  stroke="#3F6B2E"
+                  strokeWidth={66 * MAP_SCALE}
+                  opacity=".18"
+                  transform={`translate(0 ${18 * MAP_SCALE})`}
                 />
-                <path d={routeWithExit} stroke="#C9B89D" strokeWidth="42" />
-                <path d={routeWithExit} stroke="#F2EBDD" strokeWidth="36" />
-                <path
-                  d={routeWithExit}
-                  opacity=".64"
-                  stroke="#FFFFFF"
-                  strokeWidth="26"
-                  transform="translate(0 -2)"
-                />
-                {[0.2, 0.5, 0.8].map((position) => (
-                  <ellipse
-                    cx={MAP_WIDTH / 2}
-                    cy={mapHeight * position}
-                    fill="url(#jalur-mist-gradient)"
-                    key={`mist-${position}`}
-                    rx={MAP_WIDTH * 0.49}
-                    ry="72"
+                {points.map((point, index) => (
+                  <circle
+                    key={`road-shadow-node-${index}`}
+                    cx={point.x}
+                    cy={point.y + 18 * MAP_SCALE}
+                    r={60 * MAP_SCALE}
+                    fill="#3F6B2E"
+                    opacity=".18"
                   />
                 ))}
+                <path
+                  d={mobileRouteEntry}
+                  stroke="#B7A98B"
+                  strokeWidth={64 * MAP_SCALE}
+                  transform={`translate(0 ${10 * MAP_SCALE})`}
+                />
+                <path
+                  d={routeWithExit}
+                  stroke="#B7A98B"
+                  strokeWidth={64 * MAP_SCALE}
+                  transform={`translate(0 ${10 * MAP_SCALE})`}
+                />
+                {points.map((point, index) => (
+                  <circle
+                    key={`road-side-node-${index}`}
+                    cx={point.x}
+                    cy={point.y + 10 * MAP_SCALE}
+                    r={59 * MAP_SCALE}
+                    fill="#B7A98B"
+                  />
+                ))}
+                <path
+                  d={mobileRouteEntry}
+                  stroke="#CFC3A6"
+                  strokeWidth={64 * MAP_SCALE}
+                />
+                <path
+                  d={routeWithExit}
+                  stroke="#CFC3A6"
+                  strokeWidth={64 * MAP_SCALE}
+                />
+                {points.map((point, index) => (
+                  <circle
+                    key={`road-edge-node-${index}`}
+                    cx={point.x}
+                    cy={point.y}
+                    r={59 * MAP_SCALE}
+                    fill="#CFC3A6"
+                  />
+                ))}
+                <path
+                  d={mobileRouteEntry}
+                  stroke="#F7F1E1"
+                  strokeWidth={56 * MAP_SCALE}
+                  transform={`translate(0 ${-MAP_SCALE})`}
+                />
+                <path
+                  d={routeWithExit}
+                  stroke="#F7F1E1"
+                  strokeWidth={56 * MAP_SCALE}
+                  transform={`translate(0 ${-MAP_SCALE})`}
+                />
+                {points.map((point, index) => (
+                  <circle
+                    key={`road-surface-node-${index}`}
+                    cx={point.x}
+                    cy={point.y - MAP_SCALE}
+                    r={55 * MAP_SCALE}
+                    fill="#F7F1E1"
+                  />
+                ))}
+                <rect
+                  width={MAP_WIDTH}
+                  height={mapHeight}
+                  fill="url(#jalur-road-gravel)"
+                  mask="url(#jalur-road-surface-mask)"
+                />
+                <path
+                  d={mobileRouteEntry}
+                  stroke="#E6DCC2"
+                  strokeWidth={3 * MAP_SCALE}
+                  strokeDasharray={`${2 * MAP_SCALE} ${16 * MAP_SCALE}`}
+                />
+                <path
+                  d={routeWithExit}
+                  stroke="#E6DCC2"
+                  strokeWidth={3 * MAP_SCALE}
+                  strokeDasharray={`${2 * MAP_SCALE} ${16 * MAP_SCALE}`}
+                />
               </g>
               <g className="jalur-city__props" aria-hidden="true">
                 {points.map((point, index) => {

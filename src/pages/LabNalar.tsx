@@ -2,31 +2,10 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { createPortal } from 'react-dom';
 import BottomSheet from '../components/BottomSheet';
 import VictoryMockup from '../components/VictoryMockup';
-import NALAR_DB from '../data/nalarDb';
+import { LAB_MATERIALS, LAB_MODES as LAB_CONTENT } from '../data/content/lab';
+import type { LabMaterialPage, LabMode as LabContentMode, LabStep } from '../data/types';
 
-type LabItem = { label: string; target: number; feedback: string };
-type Choice = { label: string; feedback: string; correct: boolean };
-type SelectItem = { label: string; detail: string; correct: boolean };
-type ChatChoice = { label: string; consequence: string };
-type MaterialPage = { title: string; body: string };
-
-type LabStep =
-  | { type: 'r'; title: string; paragraphs: string[] }
-  | { type: 'm'; title: string; required: number; items: SelectItem[] }
-  | { type: 'g' | 'h' | 'd'; title: string; categories: string[]; items: LabItem[] }
-  | { type: 'o'; title: string; options: Choice[] }
-  | { type: 's'; title: string; slots: string[]; items: LabItem[] }
-  | { type: 'b'; title: string; options: ChatChoice[] };
-
-type LabMode = {
-  title: string;
-  building: string;
-  description: string;
-  plus: boolean;
-  steps: LabStep[];
-  soft: string;
-  accent: string;
-};
+type LabMode = LabContentMode & { soft: string; accent: string };
 
 type Feedback = { kind: 'good' | 'try'; text: string };
 type ResponseHandler = (correct: boolean, text: string) => void;
@@ -40,135 +19,6 @@ const PALETTES: Record<string, { soft: string; accent: string }> = {
   'Simulasi Kasus': { soft: '#FCE5D2', accent: '#F97316' },
 };
 
-function requireArray(value: unknown, context: string): unknown[] {
-  if (!Array.isArray(value)) throw new Error(`Data Lab tidak valid: ${context}.`);
-  return value;
-}
-
-function requireString(value: unknown, context: string): string {
-  if (typeof value !== 'string') throw new Error(`Data Lab tidak valid: ${context}.`);
-  return value;
-}
-
-function requireNumber(value: unknown, context: string): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new Error(`Data Lab tidak valid: ${context}.`);
-  }
-  return value;
-}
-
-function parseStringList(value: unknown, context: string): string[] {
-  return requireArray(value, context).map((item, index) =>
-    requireString(item, `${context} ${index + 1}`),
-  );
-}
-
-function parseLabItems(value: unknown, context: string): LabItem[] {
-  return requireArray(value, context).map((rawItem, index) => {
-    const item = requireArray(rawItem, `${context} ${index + 1}`);
-    return {
-      label: requireString(item[0], `${context} ${index + 1} label`),
-      target: requireNumber(item[1], `${context} ${index + 1} target`),
-      feedback: typeof item[2] === 'string' ? item[2] : '',
-    };
-  });
-}
-
-function parseChoices(value: unknown, context: string): Choice[] {
-  return requireArray(value, context).map((rawChoice, index) => {
-    const choice = requireArray(rawChoice, `${context} ${index + 1}`);
-    return {
-      label: requireString(choice[0], `${context} ${index + 1} label`),
-      feedback: requireString(choice[1], `${context} ${index + 1} feedback`),
-      correct: requireNumber(choice[2], `${context} ${index + 1} correctness`) === 1,
-    };
-  });
-}
-
-function parseLabStep(value: unknown, modeTitle: string): LabStep {
-  const row = requireArray(value, `${modeTitle} step`);
-  const type = requireString(row[0], `${modeTitle} step type`);
-  const title = requireString(row[1], `${modeTitle} step title`);
-
-  if (type === 'r') {
-    return { type, title, paragraphs: parseStringList(row[2], `${title} paragraphs`) };
-  }
-  if (type === 'm') {
-    const items = requireArray(row[3], `${title} evidence`).map((rawItem, index) => {
-      const item = requireArray(rawItem, `${title} evidence ${index + 1}`);
-      return {
-        label: requireString(item[0], `${title} evidence label`),
-        detail: requireString(item[1], `${title} evidence detail`),
-        correct: requireNumber(item[2], `${title} evidence correctness`) === 1,
-      };
-    });
-    return {
-      type,
-      title,
-      required: requireNumber(row[2], `${title} selection count`),
-      items,
-    };
-  }
-  if (type === 'o') {
-    return { type, title, options: parseChoices(row[2], `${title} choices`) };
-  }
-  if (type === 'g' || type === 'h' || type === 'd') {
-    return {
-      type,
-      title,
-      categories: parseStringList(row[2], `${title} categories`),
-      items: parseLabItems(row[3], `${title} items`),
-    };
-  }
-  if (type === 's') {
-    return {
-      type,
-      title,
-      slots: parseStringList(row[2], `${title} argument slots`),
-      items: parseLabItems(row[3], `${title} argument cards`),
-    };
-  }
-  if (type === 'b') {
-    const options = requireArray(row[2], `${title} choices`).map((rawChoice, index) => {
-      const choice = requireArray(rawChoice, `${title} choice ${index + 1}`);
-      return {
-        label: requireString(choice[0], `${title} choice label`),
-        consequence: requireString(choice[1], `${title} choice consequence`),
-      };
-    });
-    return { type, title, options };
-  }
-  throw new Error(`Jenis langkah Lab tidak dikenal: ${type}.`);
-}
-
-function parseLabMode(value: unknown): LabMode {
-  const row = requireArray(value, 'mode');
-  const title = requireString(row[0], 'mode title');
-  const tier = requireString(row[3], `${title} access`);
-  const palette = PALETTES[title];
-  if (!palette) throw new Error(`Gaya mode Lab tidak tersedia: ${title}.`);
-  if (tier !== 'Gratis' && tier !== 'Plus') throw new Error(`Akses mode Lab tidak valid: ${title}.`);
-  return {
-    title,
-    building: requireString(row[1], `${title} building`),
-    description: requireString(row[2], `${title} description`),
-    plus: tier === 'Plus',
-    steps: requireArray(row[4], `${title} steps`).map((step) => parseLabStep(step, title)),
-    ...palette,
-  };
-}
-
-function parseMaterialPages(value: unknown, modeTitle: string): MaterialPage[] {
-  return requireArray(value, `${modeTitle} material`).map((rawPage, index) => {
-    const page = requireArray(rawPage, `${modeTitle} material ${index + 1}`);
-    return {
-      title: requireString(page[0], `${modeTitle} material title`),
-      body: requireString(page[1], `${modeTitle} material body`),
-    };
-  });
-}
-
-const LAB_MODES = NALAR_DB.lab.map(parseLabMode);
 const LAB_MODE_ARTWORK: Record<string, string> = {
   'Misi Detektif': 'misi-detektif.svg',
   'Bedah Informasi': 'bedah-informasi.svg',
@@ -177,15 +27,11 @@ const LAB_MODE_ARTWORK: Record<string, string> = {
   'Susun Argumen': 'susun-argumen.svg',
   'Simulasi Kasus': 'simulasi-kasus.svg',
 };
-const MATERIALS: Record<string, MaterialPage[]> = Object.fromEntries(
-  Object.entries(NALAR_DB.materiLab).map(([title, pages]) => [
-    title,
-    parseMaterialPages(pages, title),
-  ]),
-);
+const LAB_MODES: LabMode[] = LAB_CONTENT.map((mode) => ({ ...mode, ...PALETTES[mode.title] }));
+const MATERIALS: Record<string, LabMaterialPage[]> = LAB_MATERIALS;
 
 function getPlusState() {
-  return typeof window.nalarPlusActive === 'function' && window.nalarPlusActive();
+  return window.nalarData.getSnapshot().energy.isPlus;
 }
 
 function IntroStep({ step, onContinue }: { step: Extract<LabStep, { type: 'r' }>; onContinue: () => void }) {
@@ -228,7 +74,7 @@ function ChoiceStep({
           <button
             aria-pressed={selected === index}
             className={`lab-option${selected === index ? status === 'correct' ? ' is-correct' : ' is-wrong' : ''}`}
-            key={choice.label}
+            key={choice.id}
             onClick={() => choose(index)}
             type="button"
           >
@@ -299,7 +145,7 @@ function SelectEvidenceStep({
           <button
             aria-pressed={selected.includes(index)}
             className={`lab-evidence${selected.includes(index) ? ' is-selected' : ''}`}
-            key={item.label}
+            key={item.id}
             onClick={() => toggle(index)}
             type="button"
           >
@@ -351,7 +197,7 @@ function ClassificationStep({
       <h2>{step.title}</h2>
       <div className="lab-classification-list">
         {step.items.map((item, itemIndex) => (
-          <article className="lab-classification-item" key={item.label}>
+          <article className="lab-classification-item" key={item.id}>
             <p>{item.label}</p>
             <div aria-label={`Kategori untuk ${item.label}`} className="lab-category-list" role="group">
               {step.categories.map((category, categoryIndex) => (
@@ -466,7 +312,7 @@ function ArgumentStep({
                   ([index, assigned]) => Number(index) !== slotIndex && assigned === itemIndex,
                 );
                 return (
-                  <option disabled={usedInOtherSlot} key={`${item.label}-${itemIndex}`} value={itemIndex}>
+                  <option disabled={usedInOtherSlot} key={item.id} value={itemIndex}>
                     {item.label}
                   </option>
                 );
@@ -516,7 +362,7 @@ function ConversationStep({
             aria-pressed={selected === index}
             className={`lab-option${selected === index ? ' is-selected' : ''}`}
             disabled={selected !== null}
-            key={choice.label}
+            key={choice.id}
             onClick={() => {
               setSelected(index);
             }}
@@ -537,7 +383,7 @@ function ConversationStep({
 function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [score, setScore] = useState({ right: 0, total: 0 });
-  const [energy, setEnergy] = useState(() => window.nalarEnergy.get());
+  const [energy, setEnergy] = useState(() => window.nalarData.getEnergyStatus().energy);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [finished, setFinished] = useState(false);
   const firstResponseRef = useRef(false);
@@ -574,7 +420,14 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
         right: current.right + (correct ? 1 : 0),
         total: current.total + 1,
       }));
-      if (!correct && !mode.plus) setEnergy(window.nalarEnergy.spend());
+      if (!correct && !mode.plus) {
+        try {
+          setEnergy(window.nalarEnergy.spend());
+        } catch (error) {
+          console.error('Energi tidak dapat disimpan.', error);
+          window.showToast('Energi belum dapat disimpan di perangkat ini.');
+        }
+      }
     }
     setFeedback({ kind: correct ? 'good' : 'try', text });
   }
@@ -732,7 +585,7 @@ export default function LabNalar() {
     };
   }, [openMode]);
 
-  const materialPages = readerMode ? MATERIALS[readerMode.title] : undefined;
+  const materialPages = readerMode ? MATERIALS[readerMode.id] : undefined;
   const materialPage = materialPages?.[readerIndex];
 
   function beginGameplay() {
@@ -753,7 +606,7 @@ export default function LabNalar() {
           {LAB_MODES.map((mode) => (
             <button
               className={`lab-tile${mode.plus && !plusActive ? ' is-locked' : ''}`}
-              key={mode.title}
+              key={mode.id}
               onClick={() => openMode(mode)}
               style={{ '--lab-soft': mode.soft, '--lab-color': mode.accent } as CSSProperties}
               type="button"
@@ -826,7 +679,7 @@ export default function LabNalar() {
         )}
       </BottomSheet>
 
-      {activeMode && <LabGame key={activeMode.title} mode={activeMode} onClose={() => setActiveMode(null)} />}
+      {activeMode && <LabGame key={activeMode.id} mode={activeMode} onClose={() => setActiveMode(null)} />}
     </section>
   );
 }

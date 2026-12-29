@@ -10,41 +10,8 @@ type EnergyStatus = {
   nextRefillInMs: number;
 };
 
-type RewardedAdUsage = {
-  date: string;
-  used: number;
-};
-
-const REWARDED_AD_KEY = 'nalar.energy.rewarded-ad.v1';
-const DAILY_REWARDED_AD_LIMIT = 3;
-
-const defaultStatus: EnergyStatus = {
-  energy: 10,
-  max: 10,
-  isPlus: false,
-  nextRefillInMs: 0,
-};
-
-function todayKey() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
-
-function readRewardedAdUsage(): { used: number; available: boolean } {
-  try {
-    const saved = JSON.parse(localStorage.getItem(REWARDED_AD_KEY) || 'null') as RewardedAdUsage | null;
-    if (!saved || saved.date !== todayKey() || !Number.isInteger(saved.used)) {
-      return { used: 0, available: true };
-    }
-    return { used: Math.max(0, Math.min(DAILY_REWARDED_AD_LIMIT, saved.used)), available: true };
-  } catch (error) {
-    console.error('Batas harian iklan simulasi tidak dapat dibaca.', error);
-    return { used: DAILY_REWARDED_AD_LIMIT, available: false };
-  }
-}
-
 function readEnergyStatus(): EnergyStatus {
-  return window.nalarEnergy?.getStatus() ?? defaultStatus;
+  return window.nalarData.getEnergyStatus();
 }
 
 function formatRefillTime(milliseconds: number) {
@@ -58,9 +25,6 @@ export default function EnergyPopup() {
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [status, setStatus] = useState(readEnergyStatus);
-  const [showRewardedAd, setShowRewardedAd] = useState(false);
-  const [adUsage, setAdUsage] = useState(readRewardedAdUsage);
-  const [adMessage, setAdMessage] = useState('');
   const dialogRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -90,12 +54,6 @@ export default function EnergyPopup() {
       triggerRef.current = document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-      const detail = event instanceof CustomEvent
-        ? event.detail as { showRewardedAd?: boolean } | undefined
-        : undefined;
-      setShowRewardedAd(Boolean(detail?.showRewardedAd));
-      setAdUsage(readRewardedAdUsage());
-      setAdMessage('');
       refreshStatus();
       setIsOpen(true);
     };
@@ -143,13 +101,6 @@ export default function EnergyPopup() {
     : status.energy >= status.max
       ? 'Energi penuh.'
       : `+1 energi dalam ${formatRefillTime(status.nextRefillInMs)}`;
-  const adRemaining = Math.max(0, DAILY_REWARDED_AD_LIMIT - adUsage.used);
-  const canWatchSimulatedAd = showRewardedAd &&
-    adUsage.available &&
-    adRemaining > 0 &&
-    !status.isPlus &&
-    status.energy < status.max;
-
   return createPortal(
     <div
       className={`energy-popup-backdrop${isClosing ? ' is-closing' : ''}`}
@@ -212,41 +163,23 @@ export default function EnergyPopup() {
           {!status.isPlus && status.energy < status.max && (
             <button
               className="energy-popup__review"
-              onClick={() => window.nalarEnergy.review()}
+              onClick={() => {
+                try {
+                  window.nalarData.restoreEnergy(1);
+                  window.dispatchEvent(new Event('nalar:energy-change'));
+                } catch (error) {
+                  console.error('Energi belum dapat diperbarui.', error);
+                  window.showToast('Energi belum dapat diperbarui di perangkat ini.');
+                }
+              }}
               type="button"
             >
               Ulas materi, +1 energi
             </button>
           )}
-          {showRewardedAd && !status.isPlus && status.energy < status.max && (
-            <button
-              className="energy-popup__ad"
-              disabled={!canWatchSimulatedAd}
-              onClick={() => {
-                if (!canWatchSimulatedAd) return;
-                const nextUsage = { date: todayKey(), used: adUsage.used + 1 };
-                try {
-                  localStorage.setItem(REWARDED_AD_KEY, JSON.stringify(nextUsage));
-                } catch (error) {
-                  console.error('Batas harian iklan simulasi tidak dapat disimpan.', error);
-                  setAdUsage({ used: DAILY_REWARDED_AD_LIMIT, available: false });
-                  setAdMessage('Iklan simulasi tidak tersedia karena batas hariannya gagal disimpan.');
-                  return;
-                }
-                setAdUsage({ used: nextUsage.used, available: true });
-                window.nalarEnergy.review();
-                setAdMessage('Iklan simulasi selesai · +1 energi.');
-              }}
-              type="button"
-            >
-              Iklan simulasi · {adRemaining}× tersisa hari ini
-            </button>
-          )}
-          {adMessage && <p aria-live="polite" className="energy-popup__ad-message">{adMessage}</p>}
           <button
             className="energy-popup__plus"
             onClick={() => {
-              if (showRewardedAd) window.dispatchEvent(new Event('nalar:close-gameplay'));
               close();
               window.navigateTo('plus');
             }}

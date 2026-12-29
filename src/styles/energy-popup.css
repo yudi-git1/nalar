@@ -178,7 +178,6 @@
 }
 
 .energy-popup__review,
-.energy-popup__ad,
 .energy-popup__plus {
   width: 100%;
   margin-top: 12px;
@@ -196,8 +195,7 @@
   color: #1769e8;
 }
 
-.energy-popup__review:active:not(:disabled),
-.energy-popup__ad:active:not(:disabled) {
+.energy-popup__review:active:not(:disabled) {
   box-shadow: 0 0 0 2px #d5e2f4, 0 2px 0 2px #d5e2f4;
   transform: translateY(3px);
 }
@@ -205,25 +203,6 @@
 .energy-popup__plus:active:not(:disabled) {
   box-shadow: 0 2px 0 #0e4cb3;
   transform: translateY(3px);
-}
-
-.energy-popup__ad {
-  background: #fff;
-  box-shadow: 0 0 0 2px #d5e2f4, 0 5px 0 2px #d5e2f4;
-  color: #1769e8;
-}
-
-.energy-popup__ad:disabled {
-  opacity: .58;
-  cursor: default;
-}
-
-.energy-popup__ad-message {
-  margin: 8px 0 0;
-  color: #147a4b;
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
 }
 
 .energy-popup__plus {

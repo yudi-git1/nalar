@@ -1,4 +1,5 @@
 export {};
+import type { NalarDataBridge } from '../data/types';
 declare global {
   type NalarLearningStepState = 'complete' | 'current' | 'locked';
   interface NalarLearningPathEntry {
@@ -23,7 +24,7 @@ declare global {
   interface NalarLearningPathSnapshot {
     activeChapterId: number;
     chapters: NalarLearningPathChapter[];
-    progressStorage: 'demo-local';
+    progressStorage: 'local';
   }
   interface NalarGameplayLaunch {
     chapterId: number;
@@ -47,11 +48,14 @@ declare global {
   }
 
   interface Window {
+    nalarData: NalarDataBridge;
+    nalarBrandTagline: string;
+    nalarPageTitle: (pageName?: string) => string;
     nalarAsset: (path: string) => string;
     nalarCloud: {
       isSignedIn: () => boolean;
       getSession: () => any;
-      setDemoUser: (email: string, name?: string) => void;
+      setSessionUser: (email: string, name?: string) => void;
       initialize: () => Promise<any>;
       saveProfileBio: (bio: string) => Promise<void>;
     };

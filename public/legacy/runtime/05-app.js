@@ -1,16 +1,13 @@
 
 
-    let currentXP = 120;
     let currentView = 'jalur';
     let previousView = 'jalur';
-    let isPlusActive = false;
     let selectedPlan = { name: '1 Bulan', price: 'Rp 29.000' };
     let activeCategory = 'Semua';
     let toastTimer = null;
     let modalCloseTimer = null;
     let modalPreviousFocus = null;
     let selectedProfileAvatar = '';
-    const profileAvatarBaseStorageKey = 'nalar-profile';
     const allowedProfileAvatars = new Set([
       '01_wizard_hat.svg', '02_headphones_hoodie.svg', '03_ninja_mask.svg',
       '04_animal_hood.svg', '05_sunglasses.svg', '06_baseball_cap.svg',
@@ -24,30 +21,9 @@
       return allowedProfileAvatars.has(svgAvatar) ? svgAvatar : '';
     }
 
-    function getProfileAvatarStorageKey() {
-      const cloud = window.nalarCloud;
-      const session = cloud && typeof cloud.getSession === 'function' ? cloud.getSession() : null;
-      const email = session && session.user && typeof session.user.email === 'string'
-        ? session.user.email.trim().toLowerCase()
-        : '';
-      return email
-        ? profileAvatarBaseStorageKey + ':' + encodeURIComponent(email)
-        : profileAvatarBaseStorageKey;
-    }
-
     function readLegacyNalarProfile() {
-      try {
-        const storedProfile = localStorage.getItem(getProfileAvatarStorageKey());
-        if (!storedProfile) return {};
-        const profile = JSON.parse(storedProfile);
-        if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
-          throw new Error('Stored NALAR profile must be an object.');
-        }
-        return profile;
-      } catch (error) {
-        console.error('Unable to read the saved NALAR profile.', error);
-        return null;
-      }
+      const profile = window.nalarData.getSnapshot().profile;
+      return { avatar: profile.avatar, photoData: profile.photoData };
     }
 
     function setAvatarImage(prefix, avatar) {
@@ -99,12 +75,7 @@
       const savedAvatar = profile ? normalizeProfileAvatar(profile.avatar) : '';
       const avatar = savedAvatar || (hasSavedAvatar && profile.avatar === '' ? '' : '01_wizard_hat.svg');
       if (profile && avatar && profile.avatar !== avatar) {
-        profile.avatar = avatar;
-        try {
-          localStorage.setItem(getProfileAvatarStorageKey(), JSON.stringify(profile));
-        } catch (error) {
-          console.error('Unable to migrate the saved NALAR profile avatar.', error);
-        }
+        window.nalarData.updateProfile({ avatar: avatar });
       }
       applyProfileAvatar(avatar);
       const photoData = profile && typeof profile.photoData === 'string' && /^data:image\/jpeg;base64,/.test(profile.photoData)
@@ -217,9 +188,7 @@
       }
 
       try {
-        profile.avatar = selectedProfileAvatar;
-        delete profile.photoData;
-        localStorage.setItem(getProfileAvatarStorageKey(), JSON.stringify(profile));
+        window.nalarData.updateProfile({ avatar: selectedProfileAvatar, photoData: '' });
         applyProfileAvatar(selectedProfileAvatar);
         closeProfileAvatarDialog();
         showToast(appSettings.language === 'en'
@@ -283,9 +252,7 @@
             return;
           }
           try {
-            profile.avatar = '';
-            profile.photoData = photoData;
-            localStorage.setItem(getProfileAvatarStorageKey(), JSON.stringify(profile));
+            window.nalarData.updateProfile({ avatar: '', photoData: photoData });
             applyUploadedProfilePhoto(photoData);
             closeProfileAvatarDialog();
             showToast('Foto profil berhasil diperbarui.');
@@ -312,13 +279,13 @@
       }, 2600);
     }
 
-    const appSettingsStorageKey = 'nalar.app-settings.v1';
+    const storedSettings = window.nalarData.getSnapshot().settings;
     const defaultAppSettings = {
-      displayName: 'Pengguna NALAR',
-      language: 'id',
-      notifications: true,
-      learningMode: 'guided',
-      audioEnabled: false
+      displayName: window.nalarData.getSnapshot().profile.displayName,
+      language: storedSettings.language,
+      notifications: storedSettings.notifications,
+      learningMode: storedSettings.learningMode,
+      audioEnabled: storedSettings.audioEnabled
     };
     const englishUiPhrases = new Map([
       ['Coba semua 6 mode Lab tanpa batas energi.', 'Try all 6 Lab modes with unlimited energy.'],
@@ -424,7 +391,7 @@
       ['Lihat isi lengkap NALAR Plus', 'View full NALAR Plus details'],
       ['NALAR Plus aktif', 'NALAR Plus is active'],
       ['Aktif', 'Active'],
-      ['Profile', 'Profile'], ['Demo Lab', 'Demo Lab'], ['Statistik', 'Statistics'],
+      ['Profile', 'Profile'], ['Lab NALAR', 'NALAR Lab'], ['Statistik', 'Statistics'],
       ['Pencapaian', 'Achievements'], ['Jawaban', 'Answers'], ['Master', 'Master'],
       ['Akurasi', 'Accuracy'], ['Studi Kasus', 'Case Studies'],
       ['Statistik contoh.', 'Example statistics.'], ['Perintis I', 'Pioneer I'],
@@ -467,15 +434,15 @@
       ['Pilihan belum disimpan.', 'Selection not saved.'], ['Batal', 'Cancel'], ['Gunakan foto ini', 'Use this photo'],
       ['Kembali ke halaman sebelumnya', 'Back to previous page'],
       ['Silabus Bab', 'Chapter Syllabus'], ['Silabus', 'Syllabus'],
-      ['AKUN & KEAMANAN', 'ACCOUNT & SECURITY'], ['Ubah kata sandi', 'Change password'],
+      ['SESI AKUN', 'ACCOUNT SESSION'], ['Ubah kata sandi', 'Change password'],
       ['Masuk ke NALAR', 'Sign in to NALAR'], ['Buat akun NALAR', 'Create a NALAR account'],
       ['Nama tampilan', 'Display name'], ['Email', 'Email'], ['Kata sandi baru', 'New password'],
       ['Kata sandi', 'Password'], ['Simpan kata sandi', 'Save password'],
       ['Sudah punya akun? Masuk', 'Already have an account? Sign in'],
       ['Belum punya akun? Daftar', 'New to NALAR? Sign up'],
-      ['Periksa email untuk menyelesaikan verifikasi, lalu masuk.', 'Check your email to complete verification, then sign in.'],
-      ['Akun demo aktif. Preferensi tersimpan di browser ini.', 'Demo account active. Preferences are saved in this browser.'],
-      ['Akun tersambung', 'Account connected'],
+      ['Pendaftaran lokal tidak mengirim email verifikasi. Kata sandi tidak diverifikasi atau disimpan.', 'Local sign-up does not send email verification. Passwords are not verified or stored.'],
+      ['Sesi lokal aktif. Preferensi tersimpan di browser ini.', 'Local session active. Preferences are saved in this browser.'],
+      ['Sesi lokal aktif', 'Local session active'],
       ['Bahasa aplikasi', 'App language'], ['Mode belajar', 'Learning mode'],
       ['Notifikasi aktivitas belajar', 'Learning activity notifications'], ['Efek suara', 'Sound effects'],
       ['Pilih Bab', 'Choose a chapter'],
@@ -506,7 +473,7 @@
       ['Terpandu', 'Guided'], ['Mandiri', 'Independent'], ['Energi Otak', 'Brain Energy'],
       ['Energi tidak membatasi Jalur Belajar dan tidak dapat diubah di sini.', 'Energy does not limit the Learning Path and cannot be changed here.'],
       ['Audio & Suara', 'Audio & Sound'], ['Atur suara dalam game dan materi', 'Manage sound effects in activities'],
-      ['Keamanan Akun', 'Account Security'], ['Status akun dan sinkronisasi', 'Account and sync status'],
+      ['Sesi Akun', 'Account Session'], ['Status sesi lokal', 'Local session status'],
       ['Kebijakan Privasi', 'Privacy Policy'], ['Baca kebijakan privasi NALAR', 'Read NALAR’s privacy policy'],
       ['Syarat & Ketentuan', 'Terms of Use'], ['Baca syarat dan ketentuan penggunaan', 'Read the terms of use'],
       ['Tentang NALAR', 'About NALAR'], ['Versi aplikasi dan informasi lainnya', 'App version and information'],
@@ -541,20 +508,22 @@
       ['Angka yang bisa dibaca belum cukup tanpa konteks metode dan sampel.', 'A readable number is not enough without context about the method and sample.'],
       ['Klaim belum cukup didukung; perlu memeriksa metode dan jumlah peserta.', 'The claim is not sufficiently supported; check the method and number of participants.'],
       ['Klaim pasti benar karena menggunakan persentase.', 'The claim must be true because it uses a percentage.'],
-      ['Sinkronisasi akun belum aktif', 'Account sync is not active'],
-      ['Pengaturan saat ini tersimpan di browser ini. Untuk mengaktifkan akun dan sinkronisasi cloud, tambahkan', 'Settings are currently saved in this browser. To enable accounts and cloud sync, add'],
-      ['ke file', 'to the file'], ['lokal, lalu mulai ulang server.', 'locally, then restart the server.'],
-      ['Jangan kirim kunci konfigurasi melalui chat.', 'Do not share configuration keys in chat.'],
+      ['Sesi lokal', 'Local session'],
+      ['Pengaturan dan sesi saat ini tersimpan di browser ini. Sinkronisasi akun belum tersedia. Kata sandi tidak diverifikasi atau disimpan.', 'Settings and sessions are stored in this browser. Account sync is unavailable. Passwords are not verified or stored.'],
+      ['Sesi disimpan di browser ini. Kata sandi tidak diverifikasi atau disimpan.', 'Sessions are stored in this browser. Passwords are not verified or stored.'],
+      ['Sesi lokal dibuat. Kata sandi tidak diverifikasi atau disimpan.', 'Local session created. Passwords are not verified or stored.'],
+      ['Sesi lokal dimulai. Kata sandi tidak diverifikasi atau disimpan.', 'Local session started. Passwords are not verified or stored.'],
+      ['Sesi lokal belum tersedia.', 'Local session is unavailable.'],
+      ['Pendaftaran lokal tidak mengirim email verifikasi.', 'Local sign-up does not send email verification.'],
       ['Mode lokal · belum masuk', 'Local mode · signed out'],
       ['Mode lokal · cloud belum dikonfigurasi', 'Local mode · cloud not configured'],
       ['Preferensi tersimpan di browser ini.', 'Preferences are saved in this browser.'],
-      ['Preferensi tersimpan di browser ini. Masuk untuk menyinkronkan.', 'Preferences are saved in this browser. Sign in to sync.'],
       ['Semua preferensi tersimpan di browser ini.', 'All preferences are saved in this browser.'],
-      ['Mode demo lokal aktif; pengaturan tersimpan di browser ini.', 'Local demo mode is active; settings are saved in this browser.'],
-      ['Masuk untuk mengaktifkan sinkronisasi akun.', 'Sign in to enable account sync.'],
-      ['Kelola akun demo dan data lokal di browser ini.', 'Manage your demo account and local browser data.'],
-      ['Tidak dapat menyinkronkan. Periksa koneksi atau konfigurasi akun.', 'Could not sync. Check your connection or account configuration.'],
-      ['Preferensi demo tersimpan di browser ini.', 'Demo preferences saved in this browser.'],
+      ['Mode sesi lokal aktif; pengaturan tersimpan di browser ini.', 'Local session mode is active; settings are saved in this browser.'],
+      ['Masuk untuk memulai sesi lokal.', 'Sign in to start a local session.'],
+      ['Kelola sesi lokal dan data di browser ini.', 'Manage your local session and browser data.'],
+      ['Tidak dapat menyimpan preferensi di browser ini.', 'Could not save preferences in this browser.'],
+      ['Preferensi tersimpan di browser ini.', 'Preferences are saved in this browser.'],
       ['Fakta atau opini?', 'Fact or opinion?'], ['Kenalan dengan klaim', 'Getting to know claims'],
       ['Bagaimana cara mengeceknya?', 'How can you check it?'],
       ['Bisa dicek bukan berarti benar', 'Verifiable does not mean true'],
@@ -569,22 +538,14 @@
     let selectedSettingsLanguage = appSettings.language;
 
     function loadAppSettings() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(appSettingsStorageKey) || '{}');
-        return {
-          ...defaultAppSettings,
-          ...saved,
-          displayName: typeof saved.displayName === 'string' && saved.displayName.trim() ? saved.displayName.trim().slice(0, 40) : defaultAppSettings.displayName,
-          language: saved.language === 'en' ? 'en' : 'id',
-          notifications: saved.notifications !== false,
-          learningMode: saved.learningMode === 'independent' ? 'independent' : 'guided',
-          audioEnabled: saved.audioEnabled === true
-        };
-      } catch (error) {
-        console.error('Gagal membaca preferensi aplikasi.', error);
-        showToast('Preferensi tidak dapat dibaca; pengaturan bawaan digunakan.');
-        return { ...defaultAppSettings };
-      }
+      const state = window.nalarData.getSnapshot();
+      return {
+        displayName: state.profile.displayName || defaultAppSettings.displayName,
+        language: state.settings.language,
+        notifications: state.settings.notifications,
+        learningMode: state.settings.learningMode,
+        audioEnabled: state.settings.audioEnabled
+      };
     }
 
     function applyAppLanguage() {
@@ -641,12 +602,36 @@
 
     function persistAppSettings() {
       try {
-        localStorage.setItem(appSettingsStorageKey, JSON.stringify(appSettings));
+        window.nalarData.updateSettings({
+          language: appSettings.language,
+          notifications: appSettings.notifications,
+          learningMode: appSettings.learningMode,
+          audioEnabled: appSettings.audioEnabled
+        });
+        window.nalarData.updateProfile({ displayName: appSettings.displayName });
       } catch (error) {
         console.error('Gagal menyimpan preferensi aplikasi.', error);
         showToast('Pengaturan belum dapat disimpan di browser ini.');
       }
     }
+
+    window.addEventListener('nalar:data-change', function () {
+      const state = window.nalarData.getSnapshot();
+      const languageChanged = appSettings.language !== state.settings.language;
+      appSettings = {
+        ...appSettings,
+        displayName: state.profile.displayName,
+        language: state.settings.language,
+        notifications: state.settings.notifications,
+        learningMode: state.settings.learningMode,
+        audioEnabled: state.settings.audioEnabled
+      };
+      if (languageChanged) {
+        selectedSettingsLanguage = state.settings.language;
+        if (typeof applyAppLanguage === 'function') applyAppLanguage();
+      }
+      if (typeof renderProfileAchievements === 'function') renderProfileAchievements();
+    });
 
     function hydrateSettingsControls() {
       const name = document.getElementById('settingDisplayName');
@@ -720,15 +705,15 @@
           window.nalarCloud.saveSettings(appSettings),
           window.nalarCloud.saveProfile(appSettings.displayName)
         ]).then(function () {
-          if (syncStatus) syncStatus.textContent = 'Preferensi demo tersimpan di browser ini.';
+          if (syncStatus) syncStatus.textContent = 'Preferensi tersimpan di browser ini.';
           applyAppLanguage();
         }).catch(function (error) {
-          console.error('Gagal menyinkronkan preferensi akun.', error);
-          if (syncStatus) syncStatus.textContent = 'Tidak dapat menyinkronkan. Periksa koneksi atau konfigurasi akun.';
+          console.error('Gagal menyimpan preferensi akun lokal.', error);
+          if (syncStatus) syncStatus.textContent = 'Tidak dapat menyimpan preferensi di browser ini.';
           applyAppLanguage();
         });
       } else if (window.nalarCloud && window.nalarCloud.isConfigured()) {
-        if (syncStatus) syncStatus.textContent = 'Preferensi tersimpan di browser ini. Masuk untuk menyinkronkan.';
+        if (syncStatus) syncStatus.textContent = 'Preferensi tersimpan di browser ini.';
       }
       applyAppLanguage();
     }
@@ -799,7 +784,7 @@
 
     function openSettingsAbout() {
       showSettingsSheet('Tentang NALAR',
-        '<p><b>Think Before You Believe.</b></p><p>Platform latihan literasi informasi dan berpikir kritis.</p><p class="mut">Versi 5.0.0</p>');
+        '<p><b>' + window.nalarBrandTagline + '.</b></p><p>Platform latihan literasi informasi dan berpikir kritis.</p><p class="mut">Versi 5.0.0</p>');
     }
 
     function setAppLanguage(language) {
@@ -845,7 +830,7 @@
 
     function openAboutModal() {
       openModal('NALAR · v5.0.0',
-        '<p class="text-main font-extrabold mb-2">Think Before You Believe.</p><p class="text-sub mb-4">Platform latihan literasi informasi dan berpikir kritis. Versi 5.0.0.</p><button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Tutup</button>');
+        '<p class="text-main font-extrabold mb-2">' + window.nalarBrandTagline + '.</p><p class="text-sub mb-4">Platform latihan literasi informasi dan berpikir kritis. Versi 5.0.0.</p><button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Tutup</button>');
     }
 
     function openHelpModal() {
@@ -921,18 +906,18 @@
           if (profileFallback) profileFallback.textContent = displayName.charAt(0).toUpperCase();
         }
         if (status) status.textContent = session.user.email || 'Akun tersambung';
-        if (description) description.textContent = 'Kelola akun demo dan data lokal di browser ini.';
-        if (syncStatus) syncStatus.textContent = 'Akun demo aktif. Preferensi tersimpan di browser ini.';
+        if (description) description.textContent = 'Kelola sesi lokal dan data di browser ini.';
+        if (syncStatus) syncStatus.textContent = 'Sesi lokal aktif. Preferensi tersimpan di browser ini.';
       } else {
         if (profileBioNode) profileBioNode.textContent = 'Belum ada bio.';
         if (status) status.textContent = window.nalarCloud && window.nalarCloud.isConfigured()
           ? 'Mode lokal · belum masuk'
           : 'Mode lokal · cloud belum dikonfigurasi';
         if (description) description.textContent = window.nalarCloud && window.nalarCloud.isConfigured()
-          ? 'Masuk untuk mengaktifkan sinkronisasi akun.'
-          : 'Mode demo lokal aktif; pengaturan tersimpan di browser ini.';
+          ? 'Masuk untuk memulai sesi lokal.'
+          : 'Mode sesi lokal aktif; pengaturan tersimpan di browser ini.';
         if (syncStatus) syncStatus.textContent = window.nalarCloud && window.nalarCloud.isConfigured()
-          ? 'Preferensi tersimpan di browser ini. Masuk untuk menyinkronkan.'
+          ? 'Preferensi tersimpan di browser ini.'
           : 'Semua preferensi tersimpan di browser ini.';
       }
       if (topProfileFallback) topProfileFallback.textContent = appSettings.displayName.charAt(0).toUpperCase();
@@ -960,11 +945,12 @@
       updateAccountUI(result && result.session, result && result.profile);
     }
 
+    // ===== NALAR · Sesi akun — menjelaskan penyimpanan lokal =====
     function openAccountSettings() {
       const cloud = window.nalarCloud;
       if (!cloud || !cloud.isConfigured()) {
-        openModal('Sinkronisasi akun belum aktif',
-          '<p class="text-sub mb-3">Pengaturan saat ini tersimpan di browser ini. Untuk mengaktifkan akun dan sinkronisasi cloud, tambahkan <code>pengaturan akun demo</code> dan <code>pengaturan akun demo</code> ke file <code>.env</code> lokal, lalu mulai ulang server.</p><p class="text-sub mb-4">Jangan kirim kunci konfigurasi melalui chat.</p><button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Mengerti</button>');
+        openModal('Sesi lokal',
+          '<p class="text-sub mb-3">Pengaturan dan sesi saat ini tersimpan di browser ini. Sinkronisasi akun belum tersedia. Kata sandi tidak diverifikasi atau disimpan.</p><button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Mengerti</button>');
         return;
       }
       if (cloud.isSignedIn()) {
@@ -981,6 +967,11 @@
       const passwordForm = action === 'password';
       const signupForm = action === 'signup';
       const title = passwordForm ? 'Ubah kata sandi' : signupForm ? 'Buat akun NALAR' : 'Masuk ke NALAR';
+      const sessionNotice = signupForm
+        ? '<p class="text-xs text-sub mt-3">Pendaftaran lokal tidak mengirim email verifikasi. Kata sandi tidak diverifikasi atau disimpan.</p>'
+        : passwordForm
+          ? ''
+          : '<p class="text-xs text-sub mt-3">Sesi disimpan di browser ini. Kata sandi tidak diverifikasi atau disimpan.</p>';
       const nameInput = signupForm
         ? '<label class="block text-xs font-bold mb-3">Nama tampilan<input class="settings-control mt-1 w-full" name="displayName" maxlength="40" autocomplete="name" required></label>'
         : '';
@@ -1000,7 +991,7 @@
         '<button type="submit" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold mb-2">' + (passwordForm ? 'Simpan kata sandi' : signupForm ? 'Daftar' : 'Masuk') + '</button>' +
         '<p id="accountFormStatus" class="text-xs text-sub mb-3" role="status" aria-live="polite"></p></form>' +
         alternatives +
-        (signupForm ? '<p class="text-xs text-sub mt-3">Mode demo tidak mengirim email verifikasi.</p>' : ''));
+        sessionNotice);
       const email = document.getElementById('accountEmail');
       if (email && cloud.getSession()?.user?.email) email.textContent = cloud.getSession().user.email;
     }
@@ -1011,7 +1002,7 @@
       const status = document.getElementById('accountFormStatus');
       const cloud = window.nalarCloud;
       if (!cloud || !cloud.isConfigured()) {
-        if (status) status.textContent = 'Mode akun demo lokal aktif.';
+        if (status) status.textContent = 'Sesi lokal belum tersedia.';
         return;
       }
       const formData = new FormData(form);
@@ -1034,9 +1025,9 @@
             await cloud.saveProfile(name);
             applyCloudSettings({ ...result, profile: { ...(result.profile || {}), display_name: name } });
             closeModal();
-            showToast('Akun berhasil dibuat dan preferensi disinkronkan.');
+            showToast('Sesi lokal dibuat. Kata sandi tidak diverifikasi atau disimpan.');
           } else if (status) {
-            status.textContent = 'Periksa email untuk menyelesaikan verifikasi, lalu masuk.';
+            status.textContent = 'Pendaftaran lokal tidak mengirim email verifikasi.';
             applyAppLanguage();
           }
           return;
@@ -1050,9 +1041,9 @@
           applyCloudSettings(result);
         }
         closeModal();
-        showToast('Berhasil masuk dan menyinkronkan akun.');
+        showToast('Sesi lokal dimulai. Kata sandi tidak diverifikasi atau disimpan.');
       } catch (error) {
-        console.error('Operasi akun demo gagal.', error);
+        console.error('Operasi sesi akun lokal gagal.', error);
         if (status) status.textContent = error.message || 'Permintaan akun gagal. Coba lagi.';
         applyAppLanguage();
       }
@@ -1072,7 +1063,7 @@
         updateAccountUI(null, null);
         window.showNalarLanding();
       } catch (error) {
-        console.error('Gagal keluar dari akun demo.', error);
+        console.error('Gagal mengakhiri sesi lokal.', error);
         showToast(error.message || 'Tidak dapat keluar dari akun.');
       }
     }
@@ -1227,6 +1218,17 @@
         previousView = currentView;
       }
       currentView = viewName;
+      const pageNames = {
+        jalur: 'Jalur Belajar',
+        lab: 'Lab NALAR',
+        jelajah: 'Jelajah',
+        liga: 'Liga',
+        profil: 'Profil',
+        pengaturan: 'Pengaturan',
+        plus: 'NALAR Plus',
+        streak: 'Streak'
+      };
+      if (pageNames[viewName]) document.title = window.nalarPageTitle(pageNames[viewName]);
       const appView = document.getElementById('appView');
       if (appView) appView.classList.toggle('flat-view', ['jalur', 'lab', 'jelajah', 'liga'].includes(viewName));
       const bottomNav = document.querySelector('.bottom-nav');
@@ -1278,8 +1280,14 @@
       navigateTo(backTarget);
     }
 
-    function addXP(amount) {
-      currentXP += amount;
+    function addXP(amount, source) {
+      try {
+        window.nalarData.awardXp(amount, source || 'Aktivitas');
+      } catch (error) {
+        console.error('XP tidak dapat disimpan.', error);
+        showToast('XP belum dapat disimpan di perangkat ini.');
+        return;
+      }
       if (window.renderLigaRank) window.renderLigaRank();
       if (appSettings.notifications) showToast('Hebat! Kamu mendapatkan +' + amount + ' XP!');
     }
@@ -1421,7 +1429,6 @@
     });
 
     const learningMapLevelCount = 14;
-    const learningProgressStorageKey = 'nalar.learning.progress.v1';
     const completedLearningSteps = new Set();
     const learningActivityDates = new Set();
     const passedChapterExams = new Set();
@@ -1612,37 +1619,29 @@
     }
 
     function loadLearningProgress() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(learningProgressStorageKey) || '{}');
-        if (Array.isArray(saved.completed)) saved.completed.forEach(function (key) { completedLearningSteps.add(key); });
-        if (Array.isArray(saved.activityDates)) {
-          saved.activityDates.forEach(function (dateKey) {
-            if (isValidActivityDateKey(dateKey)) learningActivityDates.add(dateKey);
-          });
-        }
-        if (Array.isArray(saved.passedExams)) saved.passedExams.forEach(function (chapterId) { passedChapterExams.add(Number(chapterId)); });
-      } catch (error) {
-        console.error('Gagal membaca progres Jalur Belajar.', error);
-        showToast('Progres tersimpan tidak dapat dibaca. Tantangan baru tetap bisa dikerjakan.');
-      }
+      const state = window.nalarData.getSnapshot();
+      state.progress.completedLevels.forEach(function (key) { completedLearningSteps.add(key); });
+      state.streak.activityDates.forEach(function (dateKey) {
+        if (isValidActivityDateKey(dateKey)) learningActivityDates.add(dateKey);
+      });
+      state.progress.passedExams.forEach(function (chapterId) { passedChapterExams.add(chapterId); });
       updateStreakDisplay();
     }
 
     function saveLearningProgress() {
-      let savedSuccessfully = true;
       try {
-        localStorage.setItem(learningProgressStorageKey, JSON.stringify({
-          completed: Array.from(completedLearningSteps),
+        window.nalarData.updateLearningProgress({
+          completedLevels: Array.from(completedLearningSteps),
           activityDates: Array.from(learningActivityDates).sort(),
           passedExams: Array.from(passedChapterExams)
-        }));
+        });
       } catch (error) {
-        savedSuccessfully = false;
         console.error('Gagal menyimpan progres Jalur Belajar.', error);
         showToast('Progres belum tersimpan di perangkat ini.');
+        return false;
       }
       updateStreakDisplay();
-      return savedSuccessfully;
+      return true;
     }
 
     function isChapterUnlocked(chapterId) {
@@ -1736,7 +1735,7 @@
       return {
         activeChapterId: activeChapterId,
         chapters: chapters,
-        progressStorage: 'demo-local'
+        progressStorage: 'local'
       };
     }
 
@@ -1792,7 +1791,7 @@
         if (addedActivity) learningActivityDates.delete(activityDate);
         throw new Error('Progres level tidak tersimpan. Periksa ruang penyimpanan lalu coba lagi.');
       }
-      if (xpAwarded) addXP(xpAwarded);
+      if (xpAwarded) addXP(xpAwarded, isBoss ? 'Ujian Bab' : 'Jalur Belajar');
       const completedLevels = Array.from(completedLearningSteps).filter(function (key) {
         return key.indexOf(chapter.id + ':') === 0 && !/:exam/.test(key);
       }).length;
@@ -1818,20 +1817,8 @@
     const ligaRankTierNames = ['I', 'II', 'III', 'IV', 'V'];
     const ligaRankXpSteps = [1000, 1500, 2000, 2500, 3000];
 
-    function getLigaRankProgress(xp) {
-      let index = 0;
-      let remainingXp = xp;
-      while (index < 24 && remainingXp >= ligaRankXpSteps[Math.floor(index / 5)]) {
-        remainingXp -= ligaRankXpSteps[Math.floor(index / 5)];
-        index += 1;
-      }
-      return {
-        index: index,
-        track: Math.floor(index / 5),
-        tier: index % 5,
-        have: remainingXp,
-        need: ligaRankXpSteps[Math.floor(index / 5)]
-      };
+    function getLigaRankProgress() {
+      return window.nalarData.getLeagueProgress();
     }
 
     function getLigaRankName(index) {
@@ -1847,7 +1834,7 @@
     }
 
     function renderProfileRank() {
-      const progress = getLigaRankProgress(currentXP);
+      const progress = getLigaRankProgress();
       const rankName = document.getElementById('profileRankName');
       const xpFill = document.getElementById('profileXpFill');
       const xpStatus = document.getElementById('profileXpStatus');
@@ -1869,38 +1856,54 @@
     }
 
     const profileAchievements = [
-      { icon: 'peta', name: 'Langkah Pertama', description: 'Selesaikan Level 1.', unlocked: true },
-      { icon: 'otak', name: 'Otak Tajam', description: 'Selesaikan satu Level tanpa salah.', unlocked: true },
-      { icon: 'wawasan', name: 'Tamat Bab 1', description: 'Lulus Ujian Bab 1.', unlocked: false },
-      { icon: 'pencarian', name: 'Detektif Sumber', description: 'Selesaikan 5 Bedah Informasi.', unlocked: false },
-      { icon: 'puzzle', name: 'Perangkai Alasan', description: 'Selesaikan 5 latihan Susun Argumen.', unlocked: false },
-      { icon: 'target', name: 'Tepat Sasaran', description: 'Jawab 10 soal benar berturut-turut.', unlocked: true },
-      { icon: 'stopwatch', name: 'Konsisten', description: 'Belajar 7 hari berturut-turut.', unlocked: true },
-      { icon: 'pikiran', name: 'Pikiran Terbuka', description: 'Bandingkan 10 perspektif.', unlocked: false },
-      { icon: 'strategi', name: 'Ahli Kasus', description: 'Selesaikan 3 Simulasi Kasus.', unlocked: false },
-      { icon: 'progres', name: 'Naik Tingkat', description: 'Naik ke tier rank berikutnya.', unlocked: false },
-      { icon: 'piala', name: 'Juara Liga', description: 'Peringkat 1 di akhir pekan liga.', unlocked: false },
-      { icon: 'mahkota', name: 'Mahir', description: 'Tamatkan 10 Bab.', unlocked: false },
-      { icon: 'misteri', name: 'Rahasia', description: 'Syaratnya belum terungkap.', unlocked: false }
+      { id: 'first-level', icon: 'peta', name: 'Langkah Pertama', description: 'Selesaikan satu level.' },
+      { id: 'clean-level', icon: 'otak', name: 'Otak Tajam', description: 'Selesaikan satu level tanpa salah.' },
+      { id: 'chapter-one', icon: 'wawasan', name: 'Tamat Bab 1', description: 'Lulus Ujian Bab 1.' },
+      { id: 'source-detective', icon: 'pencarian', name: 'Detektif Sumber', description: 'Selesaikan 5 Bedah Informasi.' },
+      { id: 'argument-builder', icon: 'puzzle', name: 'Perangkai Alasan', description: 'Selesaikan 5 latihan Susun Argumen.' },
+      { id: 'accuracy', icon: 'target', name: 'Tepat Sasaran', description: 'Jawab 10 soal benar berturut-turut.' },
+      { id: 'streak', icon: 'stopwatch', name: 'Konsisten', description: 'Belajar 7 hari berturut-turut.' },
+      { id: 'perspective', icon: 'pikiran', name: 'Pikiran Terbuka', description: 'Bandingkan 10 perspektif.' },
+      { id: 'case-expert', icon: 'strategi', name: 'Ahli Kasus', description: 'Selesaikan 3 Simulasi Kasus.' },
+      { id: 'rank-up', icon: 'progres', name: 'Naik Tingkat', description: 'Naik ke tier rank berikutnya.' },
+      { id: 'master', icon: 'mahkota', name: 'Mahir', description: 'Tamatkan 10 Bab.' },
+      { id: 'mystery', icon: 'misteri', name: 'Rahasia', description: 'Syaratnya belum terungkap.' }
     ];
+
+    function getProfileAchievements() {
+      const state = window.nalarData.getSnapshot();
+      const completedLevels = state.progress.completedLevels.filter(function (key) { return !/:exam/.test(key); });
+      const streak = getLearningStreak().count;
+      const unlockedById = {
+        'first-level': completedLevels.length > 0,
+        'chapter-one': state.progress.passedExams.includes(1),
+        streak: streak >= 7,
+        'rank-up': state.xp.total >= 1000
+      };
+      return profileAchievements.map(function (achievement) {
+        return { ...achievement, unlocked: Boolean(unlockedById[achievement.id]) };
+      });
+    }
 
     function renderProfileAchievements() {
       const grid = document.getElementById('profileAchievementGrid');
       if (!grid || !window.nalarBadges) return;
 
-      grid.innerHTML = profileAchievements.filter(function (achievement) {
+      const achievements = getProfileAchievements();
+      const unlocked = achievements.filter(function (achievement) {
         return achievement.unlocked;
-      }).map(function (achievement) {
-        const index = profileAchievements.indexOf(achievement);
+      });
+      grid.innerHTML = unlocked.length ? unlocked.map(function (achievement) {
+        const index = profileAchievements.findIndex(function (item) { return item.id === achievement.id; });
         return '<button type="button" class="profile-achievement-item" aria-label="Lihat pencapaian ' + achievement.name + '" onclick="showAchievementDetail(' + index + ')">' +
           window.nalarBadges.getAchievementBadgeMarkup(achievement.icon, 52, 'profile-achievement-badge') +
           '<span class="profile-achievement-copy"><strong>' + achievement.name + '</strong><small>' + achievement.description + '</small></span>' +
         '</button>';
-      }).join('');
+      }).join('') : '<p class="profile-achievement-empty">Belum ada pencapaian tercatat.</p>';
     }
 
     function showAchievementDetail(index) {
-      const achievement = profileAchievements[index];
+      const achievement = getProfileAchievements()[index];
       if (!achievement) return;
       openModal(achievement.name,
         '<div id="dialogContent" class="profile-dialog__content">' +
@@ -1949,8 +1952,9 @@
     }
 
     function openAllAchievements() {
-      const unlockedCount = profileAchievements.filter(function (achievement) { return achievement.unlocked; }).length;
-      const rows = profileAchievements.map(function (achievement, index) {
+      const achievements = getProfileAchievements();
+      const unlockedCount = achievements.filter(function (achievement) { return achievement.unlocked; }).length;
+      const rows = achievements.map(function (achievement, index) {
         return { achievement: achievement, index: index };
       }).sort(function (left, right) {
         return Number(right.achievement.unlocked) - Number(left.achievement.unlocked);
@@ -1962,7 +1966,7 @@
           '<span class="achievement-list-copy"><strong>' + achievement.name + '</strong><small>' + achievement.description + '</small></span>' +
         '</button>';
       }).join('');
-      openModal('Semua pencapaian (' + unlockedCount + ' dari ' + profileAchievements.length + ')',
+      openModal('Semua pencapaian (' + unlockedCount + ' dari ' + achievements.length + ')',
         '<div class="achievement-list">' + rows + '</div>');
     }
 
@@ -1971,7 +1975,7 @@
       const rankBox = document.getElementById('rankBox');
       if (!rankBox || !window.nalarBadges) return;
 
-      const progress = getLigaRankProgress(currentXP);
+      const progress = getLigaRankProgress();
       const selectedTrack = ligaRankTracks[selectedLigaRankTrack];
       const selectedRankIndex = selectedLigaRankTrack * 5 + selectedLigaRankTier;
       const isCurrentRank = selectedRankIndex === progress.index;
@@ -1985,8 +1989,8 @@
         ? (selectedRankIndex < 24
           ? (progress.need - progress.have).toLocaleString('id-ID') + ' XP lagi ke ' + getLigaRankName(selectedRankIndex + 1)
           : 'Rank tertinggi')
-        : 'Total XP kamu ' + currentXP.toLocaleString('id-ID');
-      const currentXpText = currentXP.toLocaleString('id-ID');
+        : 'Total XP kamu ' + progress.total.toLocaleString('id-ID');
+      const currentXpText = progress.total.toLocaleString('id-ID');
       ['ligaCurrentXp', 'ligaMyXp'].forEach(function (id) {
         const node = document.getElementById(id);
         if (node) node.textContent = currentXpText;
@@ -2019,7 +2023,7 @@
         btnEl.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500');
         setTimeout(function () {
           closeModal();
-          addXP(20);
+          addXP(20, 'Jawaban kuis');
         }, 480);
       } else {
         btnEl.classList.add('bg-rose-500', 'text-white', 'border-rose-500');
@@ -2098,7 +2102,7 @@
       const mode = labModesData[idx];
       if (!mode) return;
       activeLearningStep = null;
-      if (mode.isPlus && !isPlusActive) {
+      if (mode.isPlus && !window.nalarData.getSnapshot().energy.isPlus) {
         openModal(
           mode.title,
           '<p class="text-sub mb-4">Mode latihan <strong>' + mode.title + '</strong> tersedia khusus untuk anggota <strong>NALAR Plus</strong> dengan Energi Otak Unlimited.</p>' +
@@ -2165,22 +2169,12 @@
           '<div class="font-extrabold text-[#1769E8] mb-1 flex items-center gap-1.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8 14c-1.2-1-2-2.5-2-4a6 6 0 1 1 12 0c0 1.5-.8 3-2 4-.7.6-1 1.2-1 2h-6c0-.8-.3-1.4-1-2z"/></svg><span>Cek Fakta Kritis</span></div>' +
           '<p class="text-sub">Bandingkan informasi ini dengan minimal dua sumber rujukan primer atau lembaga riset terkait.</p>' +
         '</div>' +
-        '<button type="button" onclick="closeModal(); addXP(15)" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Selesai Membaca (+15 XP)</button>'
+        '<button type="button" onclick="closeModal(); addXP(15, \'Membaca artikel\')" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Selesai Membaca (+15 XP)</button>'
       );
     }
 
     function copyHandle() {
-      const temp = document.createElement('input');
-      temp.value = '@nalar_master';
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showToast('Username @nalar_master berhasil disalin.');
-      } catch (err) {
-        showToast('@nalar_master');
-      }
-      document.body.removeChild(temp);
+      showToast('Handle publik belum tersedia di mode lokal.');
     }
 
     function selectPlan(name, price, cardEl) {
@@ -2312,8 +2306,13 @@
     }
 
     function activatePlus() {
-      isPlusActive = true;
-
+      try {
+        window.nalarData.setPlusActive(true);
+      } catch (error) {
+        console.error('Status NALAR Plus belum dapat disimpan.', error);
+        showToast('Status NALAR Plus belum dapat disimpan di perangkat ini.');
+        return;
+      }
       const topEnergy = document.getElementById('topEnergyText');
       const settingsEnergy = document.getElementById('settingsEnergyStatus');
       const settingsEnergyFill = document.querySelector('#view-pengaturan .settings-energy-track i');
@@ -2469,7 +2468,7 @@
       updateAccountUI: updateAccountUI,
       renderLigaRank: renderLigaRank,
       activatePlus: activatePlus,
-      nalarPlusActive: function () { return isPlusActive; },
+      nalarPlusActive: function () { return window.nalarData.getSnapshot().energy.isPlus; },
       goBackFromStreak: goBackFromStreak,
       resetExplore: resetExplore,
       filterExplore: filterExplore,

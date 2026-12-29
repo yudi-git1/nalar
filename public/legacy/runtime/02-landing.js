@@ -100,7 +100,7 @@
       option.setAttribute('aria-pressed', String(option.dataset.language === selectedLanguage));
     });
     document.documentElement.lang = selectedLanguage;
-    localStorage.setItem('nalar-language', selectedLanguage);
+    window.nalarData.updateSettings({ language: selectedLanguage });
     document.querySelectorAll('[data-i18n]').forEach((element) => {
       if (!('i18nId' in element.dataset)) element.dataset.i18nId = element.textContent;
       element.textContent = selectedLanguage === 'en'
@@ -120,7 +120,7 @@
       backToTop.setAttribute('aria-label', label);
       backToTop.setAttribute('title', label);
     }
-    document.title = selectedLanguage === 'en' ? 'NALAR — Learn to Think Critically' : 'NALAR — Think Before You Believe';
+    document.title = window.nalarPageTitle();
     const description = document.querySelector('meta[name="description"]');
     if (description) {
       description.content = selectedLanguage === 'en'
@@ -151,7 +151,7 @@
       languageToggle.click();
     }
   });
-  setLanguage(localStorage.getItem('nalar-language') === 'en' ? 'en' : 'id');
+  setLanguage(window.nalarData.getSnapshot().settings.language);
 
   const closeMenu = () => {
     if (!menuButton || !nav) return;

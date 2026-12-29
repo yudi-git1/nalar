@@ -1,30 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import NALAR_DB, { NALAR_DB_CREDIT } from '../data/nalarDb';
-
-type ExploreArticle = {
-  category: string;
-  title: string;
-  building: string;
-  pages: Array<[string, string]>;
-  reference: string;
-};
-
-const ARTICLE_ROWS = NALAR_DB.artikel as unknown as [
-  string,
-  string,
-  string,
-  Array<[string, string]>,
-  string,
-][];
-
-const ARTICLES: ExploreArticle[] = ARTICLE_ROWS.map(([category, title, building, pages, reference]) => ({
-  category,
-  title,
-  building,
-  pages,
-  reference,
-}));
+import { ARTICLES } from '../data/content/articles';
+import { NALAR_DB_CREDIT } from '../data/content/credits';
+import type { Article as ExploreArticle } from '../data/types';
 
 const CATEGORIES = ['Semua', ...Array.from(new Set(ARTICLES.map((article) => article.category)))];
 
@@ -38,9 +16,9 @@ const PAGE_GUIDANCE: Record<string, string> = {
 };
 
 function formatReaderCopy(article: ExploreArticle, pageIndex: number) {
-  const [heading, body] = article.pages[pageIndex];
+  const page = article.pages[pageIndex];
   const guidance = PAGE_GUIDANCE[article.category] || 'Catat klaim, bukti, sumber, dan konteksnya sebelum mengambil kesimpulan.';
-  return { heading, body: `${body}\n\nLangkah lanjut:\n${guidance}` };
+  return { heading: page.title, body: `${page.body}\n\nLangkah lanjut:\n${guidance}` };
 }
 
 export default function Jelajah() {
@@ -89,7 +67,7 @@ export default function Jelajah() {
     const normalizedQuery = query.toLowerCase().trim();
     return ARTICLES.filter((article) => {
       const matchesCategory = category === 'Semua' || article.category === category;
-      const searchable = `${article.category} ${article.title} ${article.pages.map((page) => page.join(' ')).join(' ')}`.toLowerCase();
+      const searchable = `${article.category} ${article.title} ${article.pages.map((page) => `${page.title} ${page.body}`).join(' ')}`.toLowerCase();
       return matchesCategory && (!normalizedQuery || searchable.includes(normalizedQuery));
     });
   }, [category, query]);
@@ -255,7 +233,7 @@ export default function Jelajah() {
               <button
                 aria-label={`Baca ${article.title}`}
                 className={`jelajah-article${index === 0 && category === 'Semua' && !query.trim() ? ' is-featured' : ''}`}
-                key={`${article.category}-${article.title}`}
+                key={article.id}
                 onClick={() => openArticle(article)}
                 type="button"
               >

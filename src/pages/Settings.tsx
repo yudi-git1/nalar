@@ -1,41 +1,14 @@
 import { useEffect, useState } from 'react';
 import { getLegalDocumentModalContent } from './LegalPage';
+import { useNalarData } from '../data/useNalarData';
 
 type SettingsPanel = 'home' | 'notifications' | 'privacy';
 type PreferenceKey = 'reminder' | 'streakReminder' | 'publicProfile';
-type SettingsPreferences = Record<PreferenceKey, boolean>;
-
-const preferenceStorageKey = 'nalar.profile-preferences.v1';
-const defaultPreferences: SettingsPreferences = {
-  reminder: true,
-  streakReminder: true,
-  publicProfile: true,
-};
+type SettingsPreferences = Pick<import('../data/types').Settings, PreferenceKey>;
 
 function reportPreferenceError(message: string, error: unknown) {
   console.error(message, error);
   if (typeof window.showToast === 'function') window.showToast('Pengaturan belum dapat disimpan di browser ini.');
-}
-
-function loadPreferences(): SettingsPreferences {
-  try {
-    const raw = localStorage.getItem(preferenceStorageKey);
-    if (!raw) return { ...defaultPreferences };
-
-    const saved: unknown = JSON.parse(raw);
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-      throw new Error('Preferensi profil harus berupa objek.');
-    }
-    const values = saved as Record<string, unknown>;
-    return {
-      reminder: typeof values.reminder === 'boolean' ? values.reminder : defaultPreferences.reminder,
-      streakReminder: typeof values.streakReminder === 'boolean' ? values.streakReminder : defaultPreferences.streakReminder,
-      publicProfile: typeof values.publicProfile === 'boolean' ? values.publicProfile : defaultPreferences.publicProfile,
-    };
-  } catch (error) {
-    console.error('Preferensi profil tidak dapat dibaca.', error);
-    return { ...defaultPreferences };
-  }
 }
 
 function openLegalDocument(document: 'privacy' | 'terms') {
@@ -68,7 +41,12 @@ function SettingsSwitch({
 
 export default function Settings() {
   const [panel, setPanel] = useState<SettingsPanel>('home');
-  const [preferences, setPreferences] = useState<SettingsPreferences>(loadPreferences);
+  const data = useNalarData();
+  const preferences: SettingsPreferences = {
+    reminder: data.settings.reminder,
+    streakReminder: data.settings.streakReminder,
+    publicProfile: data.settings.publicProfile,
+  };
 
   useEffect(() => {
     window.openLegalDocumentModal = openLegalDocument;
@@ -77,13 +55,11 @@ export default function Settings() {
 
   useEffect(() => {
     window.applyAppLanguage?.();
-  }, [panel, preferences]);
+  }, [panel, data.settings]);
 
   function updatePreference(key: PreferenceKey) {
-    const next = { ...preferences, [key]: !preferences[key] };
-    setPreferences(next);
     try {
-      localStorage.setItem(preferenceStorageKey, JSON.stringify(next));
+      window.nalarData.updateSettings({ [key]: !preferences[key] });
     } catch (error) {
       reportPreferenceError('Preferensi profil gagal disimpan.', error);
     }

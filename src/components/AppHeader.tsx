@@ -1,4 +1,9 @@
+import { getCurrentStreak } from '../data/storage';
+import { useNalarData } from '../data/useNalarData';
+
 export default function AppHeader() {
+  const data = useNalarData();
+  const currentStreak = getCurrentStreak(data.streak.activityDates);
   return (
     <header id="topStatusBar" className="nalar-app-header">
       <button
@@ -10,7 +15,7 @@ export default function AppHeader() {
         type="button"
       >
         <span className="nalar-app-header__avatar">
-          <span id="topProfileAvatarFallback">N</span>
+          <span id="topProfileAvatarFallback">{data.profile.displayName.charAt(0).toUpperCase() || 'N'}</span>
           <img alt="" id="topProfileAvatarImage" />
         </span>
       </button>
@@ -23,7 +28,7 @@ export default function AppHeader() {
         type="button"
       >
         <span aria-hidden="true" className="nalar-app-header__flame" id="topStreakFlame" />
-        <span id="topStreakCount">0</span>
+        <span id="topStreakCount">{currentStreak}</span>
       </button>
       <button
         aria-label="Buka Energi Otak"
@@ -39,13 +44,17 @@ export default function AppHeader() {
           <svg className="nalar-app-header__energy-base" viewBox="70 10 1160 1160">
             <use href="#nb-utuh" />
           </svg>
-          <span className="nalar-app-header__energy-fill" id="topEnergyFill">
+          <span
+            className="nalar-app-header__energy-fill"
+            id="topEnergyFill"
+            style={{ height: `${data.energy.isPlus ? 100 : (data.energy.current / data.energy.max) * 100}%` }}
+          >
             <svg viewBox="70 10 1160 1160">
               <use href="#nb-utuh" />
             </svg>
           </span>
         </span>
-        <span id="topEnergyText">8</span>
+        <span id="topEnergyText">{data.energy.isPlus ? '∞' : data.energy.current}</span>
       </button>
       <button
         aria-label="Jelajahi NALAR Plus"

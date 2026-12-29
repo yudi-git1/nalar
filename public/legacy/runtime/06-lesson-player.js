@@ -5,13 +5,10 @@ const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',reduce=m
 const SH=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const XP={level:20,exam:50},KEYS=['intro','level1','level2','level3','level4','level5'],asset=p=>window.nalarAsset(p);
 /* ===== Energi Nalar (WDD 5.7): 10 otak, +1 per 30 menit, Plus = ∞, tidak mengunci Jalur ===== */
-const EK='nalar.energy.v1',EMAX=10,EGAP=18e5;
-let EN={n:EMAX,t:Date.now()};
-try{const s=JSON.parse(localStorage.getItem(EK)||'null');if(s&&isFinite(s.n)&&isFinite(s.t))EN={n:Math.max(0,Math.min(EMAX,s.n|0)),t:+s.t}}catch(e){}
-const eSave=()=>{try{localStorage.setItem(EK,JSON.stringify(EN))}catch(e){}};
-function eShow(){const v=isPlusActive?'∞':EN.n;['topEnergyText','lpEn'].forEach(i=>{const e=$(i);if(e)e.textContent=v});const fill=$('topEnergyFill');if(fill)fill.style.height=(isPlusActive?100:EN.n/EMAX*100)+'%';const b=$('lpBrain');if(b){b.classList.toggle('is-empty',!isPlusActive&&EN.n<1);b.setAttribute('aria-label','Energi otak: '+v)}}
-function eTick(){if(EN.n<EMAX){const g=Math.floor((Date.now()-EN.t)/EGAP);if(g>0){EN.n=Math.min(EMAX,EN.n+g);EN.t=EN.n>=EMAX?Date.now():EN.t+g*EGAP;eSave();window.dispatchEvent(new Event('nalar:energy-change'))}}eShow()}
-function eLose(){if(EN.n>=EMAX)EN.t=Date.now();EN.n=Math.max(0,EN.n-1);eSave();eShow();window.dispatchEvent(new Event('nalar:energy-change'))}
+const EMAX=10;
+function eShow(){const state=window.nalarData.getEnergyStatus(),v=state.isPlus?'∞':state.energy;['topEnergyText','lpEn'].forEach(i=>{const e=$(i);if(e)e.textContent=v});const fill=$('topEnergyFill');if(fill)fill.style.height=(state.isPlus?100:state.energy/EMAX*100)+'%';const b=$('lpBrain');if(b){b.classList.toggle('is-empty',!state.isPlus&&state.energy<1);b.setAttribute('aria-label','Energi otak: '+v)}}
+function eTick(){eShow();window.dispatchEvent(new Event('nalar:energy-change'))}
+function eLose(){try{window.nalarData.spendEnergy();eShow();window.dispatchEvent(new Event('nalar:energy-change'))}catch(error){console.error('Energi belum dapat disimpan.',error);window.showToast('Energi belum dapat disimpan di perangkat ini.')}}
 function syncStats(){const e=$('profileLevelsDone');if(e)e.textContent=[...completedLearningSteps].filter(k=>!/:exam/.test(k)).length}
 /* ===== Animasi otak (dari logo-otak.html): retak -> belah -> pecah ===== */
 function brainOf(svg){
@@ -88,8 +85,8 @@ const hintOf=q=>{if(q.h)return q.h;const r=SEED[q.k].rd;return r?r.split('. ')[0
 /* ===== Pemutar Level ===== */
 let brain,CT,KEY,ex,Q,p,tot,res,first,redo,sel,lock,mode,pz,a1,a2,ms,cr=0,energyOn;
 function openSheet(key){const c=ctx(key),ci=KEYS.indexOf(key);if(!c.exam&&ci<0)return;
- const done=completedLearningSteps.has(c.ch.id+':'+key),sd=SEED[ci],n=c.exam?12:qsOf(ci).length,tt=c.exam?c.ch.examTitle:c.ch.levels[c.i].title;
- const en=c.exam?'Ujian tidak memakai energi.':done?'Latihan ulang: bebas energi.':isPlusActive?'NALAR Plus: energi unlimited.':EN.n>0?'Jawaban salah yang dikunci mengurangi 1 otak (sisa '+EN.n+').':'Energi habis, kamu tetap bisa belajar.';
+ const done=completedLearningSteps.has(c.ch.id+':'+key),sd=SEED[ci],n=c.exam?12:qsOf(ci).length,tt=c.exam?c.ch.examTitle:c.ch.levels[c.i].title,energy=window.nalarData.getEnergyStatus();
+ const en=c.exam?'Ujian tidak memakai energi.':done?'Latihan ulang: bebas energi.':energy.isPlus?'NALAR Plus: energi unlimited.':energy.energy>0?'Jawaban salah yang dikunci mengurangi 1 otak (sisa '+energy.energy+').':'Energi habis, kamu tetap bisa belajar.';
  $('lpSh').innerHTML=`<div class="lp-sr"><img src="${asset('/assets/blue-owl-mascot.svg')}" alt="" width="64" height="64"><div><small>${c.exam?'Ujian Bab '+c.ch.id:'Bab '+c.ch.id+' · Level '+(c.i+1)}</small><h3>${tt}</h3></div></div><p>${c.exam?'Campuran seluruh materi Bab '+c.ch.id+', tanpa petunjuk. Lulus jika benar minimal 10 dari 12 soal.':sd.d}</p><p class="lp-mt">${n} soal${!c.exam&&sd.rd?' · 1 Kartu Baca':''} · ${done?'tanpa XP':'+'+(c.exam?XP.exam:XP.level)+' XP'}</p><p class="lp-mt">${en}</p><button type="button" class="lp-btn" id="lpStart">MULAI</button>`;
  $('lpSh').dataset.key=key;$('lpSheet').hidden=false;$('lpStart').focus()}
 function start(key){const c=ctx(key),ci=KEYS.indexOf(key);CT=c;KEY=key;ex=c.exam;
@@ -124,7 +121,7 @@ function verdict(ok){const q=Q[p];lock=true;try{playAnswerSound(ok)}catch(e){}
  if(ex){res++;if(ok)first++;else redo.push(q);p++;return p<Q.length?show():end()}
  const r=q.r|0;q.n++;
  if(!ok&&q.t!='p'&&!r&&q.n==1){ /* salah pertama: otak retak, boleh coba lagi */
-  if(energyOn&&!isPlusActive&&EN.n>0&&!cr){cr=1;brain.crack()}
+  if(energyOn&&!window.nalarData.getEnergyStatus().isPlus&&window.nalarData.getEnergyStatus().energy>0&&!cr){cr=1;brain.crack()}
   if(q.t=='c')mark(q,0);
   fb('no','Belum tepat',(hintOf(q)?'Petunjuk: '+hintOf(q)+' ':'')+'Coba sekali lagi.','COBA LAGI','r');mode='retry';return}
  if(ok){res++;if(!r&&q.n==1)first++;if(cr){cr=0;brain.heal()}}
@@ -134,12 +131,17 @@ function verdict(ok){const q=Q[p];lock=true;try{playAnswerSound(ok)}catch(e){}
  const ans=q.t=='c'?q.o[q.a]:q.t=='m'?q.a.map(k=>q.o[k]).join('; '):'';
  fb(ok?'ok':'no',ok?'Tepat!':'Belum tepat',(ok||!ans?'':'Jawaban yang tepat: '+ans+'. ')+q.e,'LANJUT',ok?'g':'r');
  $('lpBar').style.width=res/tot*100+'%';mode='next'}
-function end(){const n=ex?12:tot,id=CT.ch.id,pk=id+':'+KEY;let xp=0,dirty=false;pz=!ex||first>=10;
- if(pz){if(!completedLearningSteps.has(pk)){completedLearningSteps.add(pk);xp=ex?XP.exam:XP.level;dirty=true}
-  if(ex&&!passedChapterExams.has(id)){passedChapterExams.add(id);dirty=true}
+function end(){const n=ex?12:tot,id=CT.ch.id,pk=id+':'+KEY,wasComplete=completedLearningSteps.has(pk),wasPassed=passedChapterExams.has(id),activityDate=getLocalDateKey(new Date());let xp=0,dirty=false;pz=!ex||first>=10;
+ if(pz){if(!wasComplete){completedLearningSteps.add(pk);xp=ex?XP.exam:XP.level;dirty=true}
+  if(ex&&!wasPassed){passedChapterExams.add(id);dirty=true}
   if(recordLearningActivity())dirty=true}
- if(dirty)saveLearningProgress();
- renderLearningPath();syncStats();if(xp)addXP(xp);activeLearningStep=null;
+ if(dirty&&!saveLearningProgress()){
+  if(!wasComplete)completedLearningSteps.delete(pk);
+  if(ex&&!wasPassed)passedChapterExams.delete(id);
+  learningActivityDates.delete(activityDate);
+  close();return;
+ }
+ renderLearningPath();syncStats();if(xp)addXP(xp,ex?'Ujian Bab':'Jalur Belajar');activeLearningStep=null;
  const wk=[...new Set(redo.map(q=>q.k))].sort(),sk=ex?'':SEED[KEYS.indexOf(KEY)].sk;
  $('lpBar').style.width='100%';$('lpCt').textContent='';
  const resultMascot=ex&&!pz?'/assets/blue-owl-mascot.svg':'/assets/mascot-win.svg',resultAlt=ex&&!pz?'':'Maskot NALAR merayakan kemenangan';
@@ -166,9 +168,9 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('lpShee
 window.openQuiz=openSheet;
 brain=brainOf($('lpBrainSvg'));eTick();syncStats();setInterval(eTick,3e4);
 window.nalarEnergy={
- get:function(){eTick();return EN.n},
- spend:function(){eTick();if(!isPlusActive&&EN.n>0)eLose();return EN.n},
- review:function(){eTick();if(!isPlusActive&&EN.n<EMAX){EN.n++;eSave();eShow();window.dispatchEvent(new Event('nalar:energy-change'))}return EN.n},
- getStatus:function(){eTick();return{energy:EN.n,max:EMAX,isPlus:isPlusActive,nextRefillInMs:EN.n>=EMAX?0:Math.max(0,EGAP-(Date.now()-EN.t)%EGAP)}}
+ get:function(){return window.nalarData.getEnergyStatus().energy},
+ spend:function(){const energy=window.nalarData.spendEnergy();eShow();window.dispatchEvent(new Event('nalar:energy-change'));return energy},
+ review:function(){const state=window.nalarData.getEnergyStatus(),energy=state.isPlus?state.energy:window.nalarData.restoreEnergy(1);eShow();window.dispatchEvent(new Event('nalar:energy-change'));return energy},
+ getStatus:function(){const state=window.nalarData.getEnergyStatus();return{energy:state.energy,max:state.max,isPlus:state.isPlus,nextRefillInMs:state.energy>=state.max?0:state.nextRefillInMs}}
 };
 })();
