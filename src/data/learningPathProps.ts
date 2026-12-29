@@ -1,4 +1,4 @@
-export const JALUR_PROPS = [
+export const LEARNING_PATH_PROPS = [
   'prop_pohon_01',
   'prop_pohon_02',
   'prop_pohon_03',

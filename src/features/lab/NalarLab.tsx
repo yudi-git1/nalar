@@ -558,7 +558,7 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
   );
 }
 
-export default function LabNalar() {
+export default function NalarLab() {
   const [activeMode, setActiveMode] = useState<LabMode | null>(null);
   const [readerMode, setReaderMode] = useState<LabMode | null>(null);
   const [readerIndex, setReaderIndex] = useState(0);

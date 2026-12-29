@@ -16,8 +16,15 @@
 │   ├── main.tsx                  # Mount React
 │   ├── App.tsx                   # Shell dan pemuatan runtime
 │   ├── components/               # Komponen bersama
-│   ├── pages/                    # Landing, auth, onboarding, dan halaman aplikasi
-│   ├── data/                     # Data Jalur Belajar dan bacaan Jelajah
+│   ├── features/                 # Fitur beserta komponen dan stylesheet khusus
+│   │   ├── auth/
+│   │   ├── explore/
+│   │   ├── lab/
+│   │   ├── landing/
+│   │   ├── learning-path/
+│   │   └── onboarding/
+│   ├── pages/                    # Shell aplikasi dan halaman yang belum dipindahkan
+│   ├── data/                     # Data fitur, bacaan Explore, dan Learning Path
 │   ├── legacy/
 │   │   ├── routeController.ts    # Auth, onboarding, dan route hash
 │   │   └── views/                # Fragmen HTML legacy yang dipasang oleh React
@@ -34,23 +41,26 @@
 - Landing: `#top`
 - Login, daftar, lupa kata sandi: `#/login`, `#/register`, `#/forgot`
 - Onboarding: `#/onboarding`
-- Jalur Belajar: `#/app/jalur-belajar`
-- Lab NALAR: `#/app/lab-nalar`
-- Jelajah: `#/app/jelajah`
-- Liga/Rank: `#/app/rank`
+- Learning Path: `#/app/learning-path`
+- Lab NALAR: `#/app/lab`
+- Explore: `#/app/explore`
+- League/Rank: `#/app/league`
 - Profil: `#/app/profile`
 - Pengaturan: `#/app/settings`
 - NALAR Plus: `#/app/plus`
 - Streak: `#/app/streak`
 
+Rute lama `#/app/jalur-belajar`, `#/app/lab-nalar`, `#/app/jelajah`, dan `#/app/rank` tetap diterima lalu diganti ke rute Inggris.
+
 ## Tanggung jawab utama
 
-- `src/pages/`: `LandingPage`, `AuthPage`, `OnboardingPage`, `LearningApp`, dan halaman fitur.
+- `src/features/`: komponen halaman dan stylesheet yang sudah dikelompokkan per fitur.
+- `src/pages/`: `LearningApp` dan halaman yang belum dipindahkan.
 - `src/components/`: header, navigasi, kartu, tombol, bottom sheet, sprite bangunan, dan pembungkus markup legacy.
-- `src/data/nalarDb.ts`: konten Jelajah; `src/data/jalurProps.ts`: aset properti Jalur Belajar.
+- `src/data/exploreArticles.ts`: bacaan Explore; `src/data/learningPathProps.ts`: aset properti Learning Path.
 - `src/legacy/views/`: markup fitur yang dirender lewat komponen React.
 - `public/legacy/runtime/`: aset, landing, badge rank, sesi lokal, interaksi app, dan lesson player.
-- `src/styles/index.css`: urutan import seluruh stylesheet. File halaman berada di `src/styles/`; beberapa style kompatibilitas legacy tetap dipertahankan.
+- `src/styles/index.css`: urutan import stylesheet global dan fitur. CSS khusus fitur berada di `src/features/<feature>/`.
 - `public/assets/landing-photo/`: empat screenshot UI untuk kartu fitur landing.
 
 ## Perintah

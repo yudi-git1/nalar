@@ -11,13 +11,13 @@
 @import './visibility-fix.css';
 @import './legacy-screen-mockups.css';
 @import './app-foundation.css';
-@import '../features/jalur-belajar/jalur-belajar.css';
-@import './jelajah.css';
+@import '../features/learning-path/learning-path.css';
+@import '../features/explore/explore.css';
 @import '../features/lab/lab-nalar.css';
 @import './nalar-plus.css';
 @import './profile.css';
 @import './settings.css';
-@import './liga.css';
+@import './league.css';
 @import './interaction-consistency.css';
 @import './scrollbar.css';
 @import './victory-result.css';

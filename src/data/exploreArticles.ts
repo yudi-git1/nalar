@@ -1,4 +1,4 @@
-export interface JelajahArticle {
+export interface ExploreArticle {
   id: string;
   category: string;
   title: string;
@@ -12,8 +12,8 @@ export interface JelajahArticle {
   labModeIndex: number;
 }
 
-// ===== NALAR ? Jelajah ? Bacaan bertipe dari mockup =====
-export const JELAJAH_ARTICLES = [
+// ===== NALAR · Explore — Typed reading data from the mockup =====
+export const EXPLORE_ARTICLES = [
   {
     "id": "libur-sekolah",
     "category": "Informasi viral",
@@ -33,7 +33,7 @@ export const JELAJAH_ARTICLES = [
       "Orang yang meneruskan karena percaya ikut menyebarkan misinformasi. Kalau ada yang sengaja mengubah “satu hari” menjadi “seminggu” agar orang panik atau tertipu, itu disinformasi. Isinya bisa sama persis, yang berbeda adalah niatnya, dan niat tidak bisa ditebak hanya dari bunyi pesannya.",
       "Jadi, sebelum menuduh, luruskan dulu. Balas di grup dengan singkat: kabar resminya begini, sumbernya dari wali kelas. Nada yang tenang membuat teman lebih mudah menerima koreksi tanpa merasa dipermalukan. Besok, ketika pesan lain datang, kamu sudah tahu harus mulai dari mana."
     ],
-    "image": "/assets/jelajah/libur-sekolah.jpg",
+    "image": "/assets/explore/school-holidays.jpg",
     "sourceUrl": "https://share.google/mdE2naEi9F2HD8VtK",
     "imageCredit": "Sumber gambar",
     "caption": "Siswa SMK memakai ponsel di kelas.",
@@ -59,7 +59,7 @@ export const JELAJAH_ARTICLES = [
       "Kadang penelusuranmu tidak menghasilkan jawaban pasti. Itu wajar. Kamu bisa mengatakan bahwa foto tersebut belum terverifikasi dan memilih tidak menyebarkannya. Kalimat “saya belum tahu” lebih jujur daripada kepastian yang dipaksakan.",
       "Ingat anak di atas pagar tadi. Kalau fotonya buatan, kepedulian orang tersedot ke korban yang tidak ada. Kalau fotonya asli, menyebarkannya tanpa lokasi dan waktu tidak membantu penolong menemukannya. Dalam dua keadaan itu, memeriksa lebih dulu tetap langkah yang paling berguna."
     ],
-    "image": "/assets/jelajah/foto-ai.jpg",
+    "image": "/assets/explore/ai-photo.jpg",
     "sourceUrl": "https://share.google/P18vjHmz1F8NcFOHh",
     "imageCredit": "detikcom",
     "caption": "Mobil terendam banjir.",
@@ -85,7 +85,7 @@ export const JELAJAH_ARTICLES = [
       "Spanduk itu bisa ditulis ulang: “Sampah di ruas jembatan sudah diangkut. Uji kualitas air menyusul.” Kalimatnya kurang heboh, tetapi warga tahu apa yang sudah dikerjakan dan apa yang belum diketahui.",
       "Memeriksa klaim bukan berarti meremehkan kerja bakti. Justru orang yang ikut memungut sampah berhak tahu apakah usahanya sudah cukup. Pertanyaan tentang ukuran membantu menentukan pekerjaan berikutnya."
     ],
-    "image": "/assets/jelajah/sungai-bersih.jpg",
+    "image": "/assets/explore/clean-river.jpg",
     "sourceUrl": "https://share.google/xcz7AGCVJtuisGDiX",
     "imageCredit": "Sumber gambar",
     "caption": "Petugas mengambil sampel di aliran sungai.",
@@ -111,7 +111,7 @@ export const JELAJAH_ARTICLES = [
       "Kalau yang menjawab 40 orang dari satu kegiatan, kalimat yang tepat adalah: “30 dari 40 anggota yang mengisi formulir setuju.” Temuan itu tetap berharga sebagai tanda awal bahwa topiknya perlu dibahas.",
       "Untuk mengubah jadwal seluruh sekolah, dibutuhkan suara yang lebih luas dari tiap tingkat, termasuk siswa yang tidak peduli atau tidak setuju. Angka yang baik bukan yang paling besar, melainkan yang jelas asalnya."
     ],
-    "image": "/assets/jelajah/survei-siswa.jpg",
+    "image": "/assets/explore/student-survey.jpg",
     "sourceUrl": "https://share.google/kexUEsgI8Nj1MTDR2",
     "imageCredit": "Sumber gambar",
     "caption": "Siswa mengisi kuesioner di kelas.",
@@ -137,11 +137,11 @@ export const JELAJAH_ARTICLES = [
       "Sebelum menekan beli, jawab dengan jujur: apakah aku sudah mencari sepatu ini sebelum melihat iklannya? Apakah harga akhirnya masuk anggaran? Apakah toko dan aturan pengembaliannya jelas?",
       "Kalau jawabannya ya, silakan beli tanpa rasa bersalah. Diskon bukan musuh. Yang perlu dijaga adalah jeda kecil antara melihat dan membayar, karena di situlah kamu yang memutuskan, bukan jam hitung mundurnya."
     ],
-    "image": "/assets/jelajah/diskon.jpg",
+    "image": "/assets/explore/discount.jpg",
     "sourceUrl": "",
     "imageCredit": "Gemini (Nano Banana)",
     "caption": "Rak sepatu berlabel diskon. Gambar dibuat dengan AI (Gemini), bukan foto toko asli.",
     "readingMinutes": 2,
     "labModeIndex": 1
   }
-] satisfies readonly JelajahArticle[];
+] satisfies readonly ExploreArticle[];

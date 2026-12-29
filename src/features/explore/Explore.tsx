@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { JELAJAH_ARTICLES } from '../data/jelajahArticles';
-import { useNalarData } from '../data/useNalarData';
-import { LAB_MODES, LabGame } from '../features/lab/LabNalar';
-import type { JelajahArticle } from '../data/jelajahArticles';
+import { EXPLORE_ARTICLES } from '../../data/exploreArticles';
+import { useNalarData } from '../../data/useNalarData';
+import { LAB_MODES, LabGame } from '../lab/NalarLab';
+import type { ExploreArticle } from '../../data/exploreArticles';
 
-const CATEGORIES = ['Semua', ...Array.from(new Set(JELAJAH_ARTICLES.map((article) => article.category)))];
+const CATEGORIES = ['Semua', ...Array.from(new Set(EXPLORE_ARTICLES.map((article) => article.category)))];
 
-export default function Jelajah() {
+export default function Explore() {
   const data = useNalarData();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
   const [cardsRevision, setCardsRevision] = useState(0);
-  const [selectedArticle, setSelectedArticle] = useState<JelajahArticle | null>(null);
+  const [selectedArticle, setSelectedArticle] = useState<ExploreArticle | null>(null);
   const [activeLabMode, setActiveLabMode] = useState<(typeof LAB_MODES)[number] | null>(null);
   const [isReaderClosing, setIsReaderClosing] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -41,7 +41,7 @@ export default function Jelajah() {
 
   const filteredArticles = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
-    return JELAJAH_ARTICLES.filter((article) => {
+    return EXPLORE_ARTICLES.filter((article) => {
       const matchesCategory = category === 'Semua' || article.category === category;
       const searchable = [
         article.category,
@@ -53,7 +53,7 @@ export default function Jelajah() {
     });
   }, [category, query]);
 
-  const readArticle = (article: JelajahArticle) =>
+  const readArticle = (article: ExploreArticle) =>
     data.progress.completedArticles.includes(article.id);
 
   const updateReaderProgress = useCallback(() => {
@@ -117,7 +117,7 @@ export default function Jelajah() {
     if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
   }, []);
 
-  function openArticle(article: JelajahArticle) {
+  function openArticle(article: ExploreArticle) {
     if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
     previousFocusRef.current = document.activeElement instanceof HTMLElement
       ? document.activeElement

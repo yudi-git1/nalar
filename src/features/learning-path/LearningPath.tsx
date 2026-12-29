@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom';
 import Button3D from '../../components/Button3D';
 import { buildingNames, type BuildingName } from '../../components/BuildingSprite';
-import { JALUR_PROPS } from '../../data/jalurProps';
+import { LEARNING_PATH_PROPS } from '../../data/learningPathProps';
 
 const EMPTY_SNAPSHOT: NalarLearningPathSnapshot = {
   activeChapterId: 1,
@@ -40,7 +40,7 @@ function getNodeIconPath(entry: NalarLearningPathEntry, index: number, boss = fa
   return 'M-8 0v-5a8 8 0 0 1 16 0v5M-11 0h22v13h-22z';
 }
 
-export default function JalurBelajar() {
+export default function LearningPath() {
   const [snapshot, setSnapshot] = useState<NalarLearningPathSnapshot>(() =>
     typeof window.getLearningPathSnapshot === 'function'
       ? window.getLearningPathSnapshot()
@@ -536,12 +536,12 @@ export default function JalurBelajar() {
               </g>
               <g className="jalur-city__props" aria-hidden="true">
                 {points.map((point, index) => {
-                  const propIndex = (activeChapter.id * 11 + index * 7) % JALUR_PROPS.length;
+                  const propIndex = (activeChapter.id * 11 + index * 7) % LEARNING_PATH_PROPS.length;
                   const propX = point.x < 180 ? -35 : 255;
                   return (
                     <use
                       key={`prop-${activeChapter.id}-${index}`}
-                      href={window.nalarAsset(`/assets/jalur-props.svg#${JALUR_PROPS[propIndex]}`)}
+                      href={window.nalarAsset(`/assets/learning-path-props.svg#${LEARNING_PATH_PROPS[propIndex]}`)}
                       height="159"
                       width="140"
                       x={propX}

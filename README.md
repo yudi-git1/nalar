@@ -5,10 +5,11 @@ Proyek ini adalah migrasi bertahap dari `index.html` asli NALAR. Desain dan mark
 ## Struktur
 
 - `src/App.tsx` — React app shell dan pemuatan runtime lama secara berurutan.
-- `src/pages/` — landing/auth serta halaman aplikasi terpisah: Jalur Belajar, Lab Nalar, Jelajah, Rank, Profil, Pengaturan, Plus, dan Streak.
+- `src/features/` — fitur landing, auth, onboarding, learning path, Lab, Explore, dan halaman aplikasi lainnya.
+- `src/pages/` — shell aplikasi dan halaman yang belum dipindah ke folder fitur.
 - `src/legacy/views/` — markup HTML hasil ekstraksi langsung dari file asli (bukan desain baru).
 - `src/legacy/routeController.ts` — controller login/onboarding/rute yang sudah diperbaiki, sekarang TypeScript.
-- `src/styles/` — CSS lama dipisah berdasarkan blok/style aslinya, urutan cascade dipertahankan.
+- `src/styles/` — CSS global dan kompatibilitas; CSS khusus fitur berada bersama fiturnya.
 - `public/legacy/runtime/` — runtime kompatibilitas lama yang dimuat setelah React memasang semua markup.
 
 ## Jalankan
@@ -30,7 +31,8 @@ npm run preview
 - Landing → Login/Register → Onboarding → aplikasi utama.
 - Login menerima email dan kata sandi; kata sandi tidak diverifikasi atau disimpan.
 - Sesi lokal disimpan pada `localStorage`. Ini bukan autentikasi produksi dan tidak memverifikasi identitas.
-- Rute hash asli dipertahankan untuk kompatibilitas, termasuk `#/app/jalur-belajar`, `#/app/lab-nalar`, `#/app/jelajah`, dan `#/app/rank`.
+- Rute hash memakai nama Inggris: `#/app/learning-path`, `#/app/lab`, `#/app/explore`, dan `#/app/league`.
+- Rute lama `#/app/jalur-belajar`, `#/app/lab-nalar`, `#/app/jelajah`, dan `#/app/rank` tetap dialihkan ke rute baru.
 
 ## Catatan migrasi
 

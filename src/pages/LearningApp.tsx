@@ -6,9 +6,9 @@ import toast from '../legacy/views/ToastBox.html?raw';
 import navSymbols from '../legacy/views/NavSymbols.html?raw';
 import modal from '../legacy/views/AppModal.html?raw';
 import profileDialog from '../legacy/views/ProfileAvatarDialog.html?raw';
-import JalurBelajar from '../features/jalur-belajar/JalurBelajar';
-import LabNalar from '../features/lab/LabNalar';
-import Jelajah from './Jelajah';
+import LearningPath from '../features/learning-path/LearningPath';
+import NalarLab from '../features/lab/NalarLab';
+import Explore from '../features/explore/Explore';
 import Rank from './Rank';
 import Profile from './Profile';
 import Settings from './Settings';
@@ -22,9 +22,9 @@ export default function LearningApp() {
       <LegacyElement tag="div" attributes={{ id: 'toastBox', className: 'toast-popup fixed top-4 left-1/2 z-50 bg-[#14294B] text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap border border-white/20' }} html={toast} />
       <AppHeader />
       <main id="mainScrollArea" className="scroll-area px-4 pt-1">
-        <JalurBelajar />
-        <LabNalar />
-        <Jelajah />
+        <LearningPath />
+        <NalarLab />
+        <Explore />
         <Rank />
         <Profile />
         <Settings />
