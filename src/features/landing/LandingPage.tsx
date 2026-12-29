@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import markup from '../legacy/views/LandingView.html?raw';
-import LegacyMarkup from '../components/LegacyMarkup';
-import LegalPage, { type LegalDocument } from './LegalPage';
+import markup from '../../legacy/views/LandingView.html?raw';
+import LegacyMarkup from '../../components/LegacyMarkup';
+import LegalPage, { type LegalDocument } from '../../pages/LegalPage';
 
 export default function LandingPage() {
   const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(() => {

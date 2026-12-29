@@ -1,4 +1,4 @@
-@import './landing.css';
+@import '../features/landing/landing.css';
 @import './legal.css';
 @import './animation.css';
 @import './dashboard.css';
