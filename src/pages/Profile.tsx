@@ -4,35 +4,35 @@ import BottomSheet from '../components/BottomSheet';
 import { getLeagueProgress, getLeagueRankName, LEAGUE_TRACKS } from '../data/league';
 import { getCurrentStreak } from '../data/storage';
 import { useNalarData } from '../data/useNalarData';
+import { t, type TranslationKey } from '../i18n';
 
 type ProfileAchievement = {
   id: string;
   icon: string;
-  name: string;
-  requirement: string;
+  nameKey: TranslationKey;
+  requirementKey: TranslationKey;
+  unitKey: TranslationKey;
   value: number;
   target: number;
-  progressLabel: string;
   unlocked: boolean;
 };
 
 // ===== NALAR · Pencapaian — Delapan badge dari progres pengguna =====
 function getProfileAchievements(data: ReturnType<typeof useNalarData>, streak: number): ProfileAchievement[] {
   const completedLessons = data.progress.completedLevels.filter((key) => !/:exam/.test(key)).length;
-  const definitions = [
-    { id: 'first-lesson', icon: 'peta', name: 'Langkah Pertama', requirement: 'Selesaikan satu pelajaran.', value: completedLessons, target: 1, unit: 'pelajaran' },
-    { id: 'ten-lessons', icon: 'wawasan', name: 'Pembelajar Tekun', requirement: 'Selesaikan 10 pelajaran.', value: completedLessons, target: 10, unit: 'pelajaran' },
-    { id: 'chapter-one', icon: 'pencarian', name: 'Tamat Bab 1', requirement: 'Lulus ujian Bab 1.', value: Number(data.progress.passedExams.includes(1)), target: 1, unit: 'ujian' },
-    { id: 'xp-500', icon: 'progres', name: 'Kolektor XP', requirement: 'Kumpulkan 500 XP.', value: data.xp.total, target: 500, unit: 'XP' },
-    { id: 'streak-seven', icon: 'stopwatch', name: 'Konsisten', requirement: 'Belajar 7 hari berturut-turut.', value: streak, target: 7, unit: 'hari' },
-    { id: 'lab-three', icon: 'puzzle', name: 'Penjelajah Lab', requirement: 'Selesaikan 3 mode Lab.', value: data.progress.completedLabModes.length, target: 3, unit: 'mode Lab' },
-    { id: 'read-one', icon: 'misteri', name: 'Pembaca Kritis', requirement: 'Selesaikan satu bacaan Jelajah.', value: data.progress.completedArticles.length, target: 1, unit: 'bacaan' },
-    { id: 'read-five', icon: 'mahkota', name: 'Pustakawan Kritis', requirement: 'Selesaikan 5 bacaan Jelajah.', value: data.progress.completedArticles.length, target: 5, unit: 'bacaan' },
+  const definitions: Omit<ProfileAchievement, 'unlocked'>[] = [
+    { id: 'first-lesson', icon: 'peta', nameKey: 'profile.achievement.firstLesson.name', requirementKey: 'profile.achievement.firstLesson.requirement', value: completedLessons, target: 1, unitKey: 'profile.unit.lesson' },
+    { id: 'ten-lessons', icon: 'wawasan', nameKey: 'profile.achievement.tenLessons.name', requirementKey: 'profile.achievement.tenLessons.requirement', value: completedLessons, target: 10, unitKey: 'profile.unit.lesson' },
+    { id: 'chapter-one', icon: 'pencarian', nameKey: 'profile.achievement.chapterOne.name', requirementKey: 'profile.achievement.chapterOne.requirement', value: Number(data.progress.passedExams.includes(1)), target: 1, unitKey: 'profile.unit.exam' },
+    { id: 'xp-500', icon: 'progres', nameKey: 'profile.achievement.xp500.name', requirementKey: 'profile.achievement.xp500.requirement', value: data.xp.total, target: 500, unitKey: 'profile.unit.xp' },
+    { id: 'streak-seven', icon: 'stopwatch', nameKey: 'profile.achievement.streakSeven.name', requirementKey: 'profile.achievement.streakSeven.requirement', value: streak, target: 7, unitKey: 'profile.unit.days' },
+    { id: 'lab-three', icon: 'puzzle', nameKey: 'profile.achievement.labThree.name', requirementKey: 'profile.achievement.labThree.requirement', value: data.progress.completedLabModes.length, target: 3, unitKey: 'profile.unit.labModes' },
+    { id: 'read-one', icon: 'misteri', nameKey: 'profile.achievement.readOne.name', requirementKey: 'profile.achievement.readOne.requirement', value: data.progress.completedArticles.length, target: 1, unitKey: 'profile.unit.reading' },
+    { id: 'read-five', icon: 'mahkota', nameKey: 'profile.achievement.readFive.name', requirementKey: 'profile.achievement.readFive.requirement', value: data.progress.completedArticles.length, target: 5, unitKey: 'profile.unit.reading' },
   ];
 
   return definitions.map((achievement) => ({
     ...achievement,
-    progressLabel: `${Math.min(achievement.value, achievement.target)} / ${achievement.target} ${achievement.unit}`,
     unlocked: achievement.value >= achievement.target,
   }));
 }
@@ -48,6 +48,7 @@ function ProfileSettingsIcon() {
 
 export default function Profile() {
   const data = useNalarData();
+  const locale = data.settings.language;
   const bio = data.profile.bio;
   const currentStreak = getCurrentStreak(data.streak.activityDates);
   const achievements = getProfileAchievements(data, currentStreak);
@@ -59,8 +60,14 @@ export default function Profile() {
   const [isBioEditorOpen, setIsBioEditorOpen] = useState(false);
   const [isBioSaving, setIsBioSaving] = useState(false);
   const [bioError, setBioError] = useState('');
-  const [selectedAchievement, setSelectedAchievement] = useState<ProfileAchievement | null>(null);
+  const [selectedAchievementId, setSelectedAchievementId] = useState<string | null>(null);
+  const selectedAchievementData = achievements.find((achievement) => achievement.id === selectedAchievementId) ?? null;
   const [, setAchievementRevision] = useState(0);
+  const formatNumber = (value: number) => new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'id-ID').format(value);
+  const achievementName = (achievement: ProfileAchievement) => t(achievement.nameKey, locale);
+  const achievementProgress = (achievement: ProfileAchievement) => (
+    `${formatNumber(Math.min(achievement.value, achievement.target))} / ${formatNumber(achievement.target)} ${t(achievement.unitKey, locale)}`
+  );
 
   useEffect(() => {
     function handleProfileRankUpdated(event: Event) {
@@ -105,8 +112,8 @@ export default function Profile() {
       await window.nalarCloud.saveProfileBio(nextBio);
       closeBioEditor();
     } catch (error) {
-      console.error('Bio profil gagal disimpan.', error);
-      setBioError('Bio belum tersimpan. Coba lagi.');
+      console.error(t('profile.bioSaveFailure', locale), error);
+      setBioError(t('profile.bioSaveError', locale));
     } finally {
       setIsBioSaving(false);
     }
@@ -115,11 +122,11 @@ export default function Profile() {
   return (
     <section className="view-section" id="view-profil">
         <header className="profile-mockup-header">
-          <button aria-label="Kembali ke halaman sebelumnya" onClick={() => window.goBackFromProfile()} type="button">
+          <button aria-label={t('profile.back', locale)} onClick={() => window.goBackFromProfile()} type="button">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></svg>
           </button>
-          <h1>Profil</h1>
-          <button aria-label="Pengaturan" id="settingsRow" onClick={() => window.navigateTo('pengaturan')} type="button">
+          <h1>{t('profile.title', locale)}</h1>
+          <button aria-label={t('profile.settings', locale)} id="settingsRow" onClick={() => window.navigateTo('pengaturan')} type="button">
             <ProfileSettingsIcon />
           </button>
         </header>
@@ -128,8 +135,8 @@ export default function Profile() {
           <div className="profile-top">
             <div className="profile-avatar-wrap">
               <div className="profile-avatar-fallback" id="profileAvatarFallback">{data.profile.displayName.charAt(0).toUpperCase() || 'N'}</div>
-              <img alt="Foto profil" className="profile-avatar-image" id="profileAvatarImage" />
-              <button aria-label="Ganti foto profil" className="profile-avatar-camera" id="avatarButton" onClick={() => window.openProfileAvatarDialog()} type="button">
+              <img alt={t('profile.photoAlt', locale)} className="profile-avatar-image" id="profileAvatarImage" />
+              <button aria-label={t('profile.changePhoto', locale)} className="profile-avatar-camera" id="avatarButton" onClick={() => window.openProfileAvatarDialog()} type="button">
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13.5" r="3" /></svg>
               </button>
               <input accept="image/*" hidden id="profilePhotoInput" onChange={(event) => window.uploadProfilePhoto?.(event.nativeEvent)} type="file" />
@@ -145,7 +152,7 @@ export default function Profile() {
                 onClick={openBioEditor}
                 type="button"
               >
-                {bio || 'Belum ada bio.'}
+                {bio || t('profile.emptyBio', locale)}
               </button>
             </div>
           </div>
@@ -158,15 +165,15 @@ export default function Profile() {
               onClick={openBioEditor}
               type="button"
             >
-              Edit bio
+              {t('profile.editBio', locale)}
             </button>
             <button className="profile-action-chip" id="shareButton" onClick={() => window.shareProfile()} type="button">
-              Bagikan
+              {t('profile.share', locale)}
             </button>
           </div>
         </section>
 
-        <h2 className="profile-section-title">Ringkasan</h2>
+        <h2 className="profile-section-title">{t('profile.summary', locale)}</h2>
         <div className="pg-streak">
           <i
             aria-hidden="true"
@@ -174,7 +181,7 @@ export default function Profile() {
             dangerouslySetInnerHTML={{ __html: streakFlameMarkup }}
             id="streakIcon"
           />
-          <strong>{currentStreak} hari streak</strong>
+          <strong>{currentStreak} {t('profile.daysStreak', locale)}</strong>
         </div>
         <div className="pg-liga">
           <i
@@ -185,21 +192,21 @@ export default function Profile() {
           />
           <div className="pg-body">
             <div className="pg-row">
-              <strong>Liga <span id="profileRankName">{getLeagueRankName(rankProgress.index)}</span></strong>
-              <b id="profileXpStatus">{data.xp.total.toLocaleString('id-ID')} XP</b>
+              <strong>{t('profile.league', locale)} <span id="profileRankName">{getLeagueRankName(rankProgress.index)}</span></strong>
+              <b id="profileXpStatus">{formatNumber(data.xp.total)} XP</b>
             </div>
             <div className="profile-xp-track"><i id="profileXpFill" style={{ width: `${Math.min(100, (rankProgress.have / rankProgress.need) * 100)}%` }} /></div>
             <small id="profileXpNext">
               {rankProgress.index < 24
-                ? `${nextRankXp.toLocaleString('id-ID')} XP lagi ke ${getLeagueRankName(rankProgress.index + 1)}`
-                : 'Rank tertinggi'}
+                ? `${formatNumber(nextRankXp)} ${t('profile.xpToNext', locale)} ${getLeagueRankName(rankProgress.index + 1)}`
+                : t('profile.highestRank', locale)}
             </small>
           </div>
         </div>
 
         <section className="profile-achievement-card">
-          <h2 className="profile-section-title">Pencapaian</h2>
-          <div aria-label="Pencapaian" className="profile-achievement-strip" id="profileAchievementGrid">
+          <h2 className="profile-section-title">{t('profile.achievements', locale)}</h2>
+          <div aria-label={t('profile.achievements', locale)} className="profile-achievement-strip" id="profileAchievementGrid">
             {achievements.map((achievement, index) => {
               const badgeMarkup = window.nalarBadges?.getAchievementBadgeMarkup(
                 achievement.icon,
@@ -208,16 +215,16 @@ export default function Profile() {
               );
               return (
                 <button
-                  aria-label={`${achievement.name}${achievement.unlocked ? ', tercapai' : ', terkunci'}`}
+                  aria-label={`${achievementName(achievement)}, ${t(achievement.unlocked ? 'profile.achieved' : 'profile.locked', locale)}`}
                   className={`profile-achievement-item${achievement.unlocked ? ' is-unlocked' : ' is-locked'}`}
                   key={achievement.id}
-                  onClick={() => setSelectedAchievement(achievement)}
+                  onClick={() => setSelectedAchievementId(achievement.id)}
                   type="button"
                 >
                   {badgeMarkup
                     ? <span aria-hidden="true" className="profile-achievement-icon" dangerouslySetInnerHTML={{ __html: badgeMarkup }} />
                     : <span aria-hidden="true" className="profile-achievement-fallback">{index + 1}</span>}
-                  <small>{achievement.name}</small>
+                  <small>{achievementName(achievement)}</small>
                 </button>
               );
             })}
@@ -228,67 +235,67 @@ export default function Profile() {
           <svg aria-hidden="true" viewBox="-40 -34 80 72"><path d="M-34 0v9a34 27 0 0 0 68 0V0z" fill="#CC7600" /><ellipse rx="34" ry="27" fill="#FF9600" /><path d="M0 0C-4-10-18-10-18 0S-4 10 0 0 4-10 18-10 18 10 0 0z" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5.5" /></svg>
           <div className="profile-plus-copy">
             <strong>NALAR Plus</strong><span className="profile-plus-chip" id="profilPlusBadge">{data.energy.isPlus ? 'Plus' : 'Free'}</span>
-            <p id="profilPlusDesc">Energi Otak tanpa batas dan semua 6 mode Lab.</p>
+            <p id="profilPlusDesc">{t('profile.plusBenefit', locale)}</p>
             <button className="profile-plus-button" id="profilPlusBtn" onClick={() => window.navigateTo('plus')} type="button">
-              Lihat NALAR Plus
+              {t('profile.viewPlus', locale)}
             </button>
           </div>
         </section>
       {isBioEditorOpen && typeof document !== 'undefined' && createPortal(
-        <BottomSheet onClose={closeBioEditor} open title="Edit bio">
+        <BottomSheet onClose={closeBioEditor} open title={t('profile.editBio', locale)}>
           <div className="profile-bio-editor">
             <textarea
-              aria-label="Bio"
+              aria-label={t('profile.bioLabel', locale)}
               id="profileBioInput"
               maxLength={120}
               onChange={(event) => setBioDraft(event.currentTarget.value)}
-              placeholder="Ceritakan sedikit tentang kamu"
+              placeholder={t('profile.bioPlaceholder', locale)}
               rows={4}
               value={bioDraft}
             />
             <button className="profile-bio-save" disabled={isBioSaving} onClick={saveBio} type="button">
-              {isBioSaving ? 'Menyimpan…' : 'Simpan bio'}
+              {isBioSaving ? t('profile.saving', locale) : t('profile.saveBio', locale)}
             </button>
             {bioError && <p className="profile-bio-error" role="alert">{bioError}</p>}
           </div>
         </BottomSheet>,
         document.body,
       )}
-      {selectedAchievement && (
+      {selectedAchievementData && (
         <BottomSheet
-          onClose={() => setSelectedAchievement(null)}
+          onClose={() => setSelectedAchievementId(null)}
           open
-          title={selectedAchievement.name}
+          title={achievementName(selectedAchievementData)}
         >
           <div className="profile-achievement-detail">
             <div
               aria-hidden="true"
-              className={`profile-achievement-detail__badge${selectedAchievement.unlocked ? '' : ' is-locked'}`}
+              className={`profile-achievement-detail__badge${selectedAchievementData.unlocked ? '' : ' is-locked'}`}
               dangerouslySetInnerHTML={{
                 __html: window.nalarBadges?.getAchievementBadgeMarkup(
-                  selectedAchievement.icon,
+                  selectedAchievementData.icon,
                   112,
-                  selectedAchievement.unlocked ? '' : 'profile-achievement-badge is-locked',
+                  selectedAchievementData.unlocked ? '' : 'profile-achievement-badge is-locked',
                 ) || '',
               }}
             />
             <p className="profile-achievement-detail__state">
-              {selectedAchievement.unlocked ? 'Tercapai' : 'Terkunci'}
+              {t(selectedAchievementData.unlocked ? 'profile.achieved' : 'profile.locked', locale)}
             </p>
             <p className="profile-achievement-detail__description">
-              <strong>Syarat:</strong> {selectedAchievement.requirement}
+              <strong>{t('profile.requirement', locale)}</strong> {t(selectedAchievementData.requirementKey, locale)}
             </p>
             <div
-              aria-label={`Progres ${selectedAchievement.progressLabel}`}
-              aria-valuemax={selectedAchievement.target}
+              aria-label={`${t('profile.progressLabel', locale)} ${achievementProgress(selectedAchievementData)}`}
+              aria-valuemax={selectedAchievementData.target}
               aria-valuemin={0}
-              aria-valuenow={Math.min(selectedAchievement.value, selectedAchievement.target)}
+              aria-valuenow={Math.min(selectedAchievementData.value, selectedAchievementData.target)}
               className="profile-achievement-progress"
               role="progressbar"
             >
-              <i style={{ width: `${Math.min(100, (selectedAchievement.value / selectedAchievement.target) * 100)}%` }} />
+              <i style={{ width: `${Math.min(100, (selectedAchievementData.value / selectedAchievementData.target) * 100)}%` }} />
             </div>
-            <small>{selectedAchievement.progressLabel}</small>
+            <small>{achievementProgress(selectedAchievementData)}</small>
           </div>
         </BottomSheet>
       )}
