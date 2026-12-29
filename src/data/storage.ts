@@ -51,6 +51,8 @@ function asLocale(value: unknown, fallback: 'id' | 'en'): 'id' | 'en' {
   return value === 'en' ? 'en' : value === 'id' ? 'id' : fallback;
 }
 
+function parseSettings(value: Record<string, unknown>): Settings;
+function parseSettings(value: unknown): Settings | null;
 function parseSettings(value: unknown): Settings | null {
   if (!isRecord(value)) return null;
   const saved = value;
