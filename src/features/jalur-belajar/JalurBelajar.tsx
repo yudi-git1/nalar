@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import Button3D from '../components/Button3D';
-import { buildingNames, type BuildingName } from '../components/BuildingSprite';
-import { JALUR_PROPS } from '../data/jalurProps';
+import Button3D from '../../components/Button3D';
+import { buildingNames, type BuildingName } from '../../components/BuildingSprite';
+import { JALUR_PROPS } from '../../data/jalurProps';
 
 const EMPTY_SNAPSHOT: NalarLearningPathSnapshot = {
   activeChapterId: 1,
