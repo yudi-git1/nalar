@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { getLeagueProgress, getLeagueRankName, getLeagueThreshold, LEAGUE_TIERS, LEAGUE_TRACKS } from '../data/league';
 import { useNalarData } from '../data/useNalarData';
+import type { Locale } from '../data/types';
+import { translateLegacyText } from '../i18n';
 
-type Locale = 'id' | 'en';
 type ModalType = 'roadmap' | 'help' | null;
 const rankLevels = LEAGUE_TRACKS.flatMap((track) =>
   LEAGUE_TIERS.map((tier) => ({ track, tier })),
@@ -40,6 +41,8 @@ const translations = {
     helpNote: 'Total XP menentukan rank yang terbuka dan progres menuju rank berikutnya.',
     yourRank: 'Rank tertinggi',
     recorded: 'Tercatat',
+    close: 'Tutup',
+    content: 'Konten Liga',
   },
   en: {
     board: 'Ranking',
@@ -57,11 +60,17 @@ const translations = {
     helpNote: 'Total XP determines which rank is unlocked and your progress toward the next rank.',
     yourRank: 'Highest rank',
     recorded: 'Recorded',
+    close: 'Close',
+    content: 'League content',
   },
 } satisfies Record<Locale, Record<string, string>>;
 
-function formatXp(xp: number) {
-  return xp.toLocaleString('id-ID');
+function formatXp(xp: number, locale: Locale) {
+  return new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'id-ID').format(xp);
+}
+
+function getLocalizedRankName(index: number, locale: Locale) {
+  return translateLegacyText(getLeagueRankName(index), locale);
 }
 
 function RankBadge({ index, size, locked = false }: { index: number; size: number; locked?: boolean }) {
@@ -94,6 +103,7 @@ function RankBadge({ index, size, locked = false }: { index: number; size: numbe
 
 export default function Rank() {
   const data = useNalarData();
+  const locale = data.settings.language;
   const userName = data.profile.displayName.trim();
   const hasUserName = userName !== '' && userName !== 'Pengguna NALAR';
   const leaderboard = [
@@ -106,7 +116,6 @@ export default function Rank() {
   const [activeTab, setActiveTab] = useState<'board' | 'info'>('board');
   const [selectedRank, setSelectedRank] = useState(progress.index);
   const [modal, setModal] = useState<ModalType>(null);
-  const [locale, setLocale] = useState<Locale>(() => document.documentElement.lang === 'en' ? 'en' : 'id');
   const [badgeRevision, setBadgeRevision] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const currentStepRef = useRef<HTMLButtonElement>(null);
@@ -126,13 +135,9 @@ export default function Rank() {
 
   useEffect(() => {
     const updateBadges = () => setBadgeRevision((revision) => revision + 1);
-    const updateLocale = () => setLocale(document.documentElement.lang === 'en' ? 'en' : 'id');
-    const languageObserver = new MutationObserver(updateLocale);
-    languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     window.addEventListener('nalar:profile-rank-updated', updateBadges);
     window.renderLigaRank?.();
     return () => {
-      languageObserver.disconnect();
       window.removeEventListener('nalar:profile-rank-updated', updateBadges);
     };
   }, []);
@@ -181,7 +186,7 @@ export default function Rank() {
             </div>
             <button aria-label="Rank berikutnya" disabled={selectedRank === rankLevels.length - 1} onClick={() => shiftRank(1)} type="button">›</button>
           </div>
-          <h1 className="liga-rank-name">{getLeagueRankName(selectedRank)}</h1>
+          <h1 className="liga-rank-name">{getLocalizedRankName(selectedRank, locale)}</h1>
           <div
             aria-label={`Progres rank ${Math.round(progressPercent)}%`}
             aria-valuemax={100}
@@ -191,7 +196,7 @@ export default function Rank() {
             role="progressbar"
           >
             <i style={{ width: `${progressPercent}%` }} />
-            {isCurrentRank && <span>{formatXp(progress.have)} / {formatXp(progress.need)} XP</span>}
+            {isCurrentRank && <span>{formatXp(progress.have, locale)} / {formatXp(progress.need, locale)} XP</span>}
           </div>
           <p className="liga-rank-note" id="ligaRankNote">
             {selectedRank < progress.index
@@ -199,7 +204,7 @@ export default function Rank() {
               : selectedRank > progress.index
                 ? text.locked
                 : selectedRank < 24
-                  ? <><RankBadge index={selectedRank + 1} size={34} /><span><b>{formatXp(nextRankXp)} XP</b> {text.nextRank} {getLeagueRankName(selectedRank + 1)}</span></>
+                  ? <><RankBadge index={selectedRank + 1} size={34} /><span><b>{formatXp(nextRankXp, locale)} XP</b> {text.nextRank} {getLocalizedRankName(selectedRank + 1, locale)}</span></>
                   : text.yourRank}
           </p>
           <div aria-hidden="true" className="liga-rank-marks">
@@ -207,7 +212,7 @@ export default function Rank() {
               const tierIndex = Math.floor(selectedRank / LEAGUE_TIERS.length) * LEAGUE_TIERS.length + index;
               return (
                 <span className={index <= selectedRank % LEAGUE_TIERS.length ? 'is-complete' : ''} key={tier}>
-                  {tier}<small>{formatXp(getLeagueThreshold(tierIndex))}</small>
+                  {tier}<small>{formatXp(getLeagueThreshold(tierIndex), locale)}</small>
                 </span>
               );
             })}
@@ -237,13 +242,13 @@ export default function Rank() {
                 <strong className="liga-ranking-name">
                   {leader.name}{leader.isUser ? ` · ${locale === 'en' ? 'You' : 'Kamu'}` : ''}
                 </strong>
-                <span className="liga-ranking-xp">{formatXp(leader.xp)} XP</span>
+                <span className="liga-ranking-xp">{formatXp(leader.xp, locale)} XP</span>
               </li>
             ))}
           </ol>
         </section>
 
-        <div aria-label="Konten Liga" className="liga-preview-tabs" role="tablist">
+        <div aria-label={text.content} className="liga-preview-tabs" role="tablist">
           <button
             aria-controls="ligaBoardPanel"
             aria-selected={activeTab === 'board'}
@@ -273,7 +278,7 @@ export default function Rank() {
             <div className="liga-info-row" key={event.id}>
               <i aria-hidden="true">+</i>
               <span>{event.source}<small>{new Date(event.occurredAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'id-ID')}</small></span>
-              <em>+{formatXp(event.amount)}</em>
+              <em>+{formatXp(event.amount, locale)}</em>
             </div>
           )) : <p className="liga-empty-state" role="status">{text.noXp}</p>}
         </section>
@@ -289,7 +294,7 @@ export default function Rank() {
         {modal === 'roadmap' ? (
           <>
             <header className="liga-dialog-header">
-              <button aria-label="Tutup" onClick={closeModal} type="button">×</button>
+              <button aria-label={text.close} onClick={closeModal} type="button">×</button>
               <b>{text.allRanks}</b>
             </header>
             <div className="liga-roadmap-list">
@@ -304,8 +309,8 @@ export default function Rank() {
                   type="button"
                 >
                   <RankBadge index={index} size={index === progress.index ? 120 : 88} locked={index > progress.index} />
-                  <span>{rank.track.name} {rank.tier}</span>
-                  <small>{index === progress.index ? text.currentPosition : `${formatXp(getLeagueThreshold(index))} XP`}</small>
+                  <span>{translateLegacyText(rank.track.name, locale)} {rank.tier}</span>
+                  <small>{index === progress.index ? text.currentPosition : `${formatXp(getLeagueThreshold(index), locale)} XP`}</small>
                 </button>
               ))}
             </div>
@@ -314,7 +319,7 @@ export default function Rank() {
           <div className="liga-help-sheet">
             <h2>{text.help}</h2>
             <p>{text.helpNote}</p>
-            <p>{formatXp(data.xp.total)} XP · {getLeagueRankName(progress.index)}</p>
+            <p>{formatXp(data.xp.total, locale)} XP · {getLocalizedRankName(progress.index, locale)}</p>
             <button onClick={closeModal} type="button">{text.dismiss}</button>
           </div>
         )}
