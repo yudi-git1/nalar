@@ -55,6 +55,7 @@ declare global {
       landingText: (key: string, fallback: string, locale: Locale) => string;
       t: (key: TranslationKey, locale: Locale) => string;
       setLocale: (locale: Locale) => void;
+      translateLegacyText: (value: string, locale: Locale) => string;
     };
     nalarSfx?: {
       play: (name: 'correct' | 'wrong' | 'victory') => void;

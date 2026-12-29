@@ -1,5 +1,6 @@
 import type { Locale } from '../data/types';
 import { LANDING_ENGLISH_COPY, type LandingMessageKey } from './landing';
+import { translateLegacyText } from './legacy';
 
 // ===== NALAR · i18n — Teks halaman Pengaturan =====
 const messages = {
@@ -56,6 +57,8 @@ export function translateLanding(key: string, fallback: string, locale: Locale):
   if (locale === 'id') return fallback;
   return LANDING_ENGLISH_COPY[key as LandingMessageKey] ?? fallback;
 }
+
+export { translateLegacyText };
 
 export function setLocale(locale: Locale): void {
   if (window.nalarData.getSnapshot().settings.language === locale) return;
