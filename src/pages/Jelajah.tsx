@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { JELAJAH_ARTICLES } from '../data/jelajahArticles';
 import { useNalarData } from '../data/useNalarData';
-import { LAB_MODES, LabGame } from './LabNalar';
+import { LAB_MODES, LabGame } from '../features/lab/LabNalar';
 import type { JelajahArticle } from '../data/jelajahArticles';
 
 const CATEGORIES = ['Semua', ...Array.from(new Set(JELAJAH_ARTICLES.map((article) => article.category)))];

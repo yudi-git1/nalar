@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import BottomSheet from '../components/BottomSheet';
-import VictoryMockup from '../components/VictoryMockup';
-import { playSfx } from '../audio/sfx';
-import { LAB_MATERIALS, LAB_MODES as LAB_CONTENT } from '../data/content/lab';
-import type { LabMaterialPage, LabMode as LabContentMode, LabStep } from '../data/types';
+import BottomSheet from '../../components/BottomSheet';
+import VictoryMockup from '../../components/VictoryMockup';
+import { playSfx } from '../../audio/sfx';
+import { LAB_MATERIALS, LAB_MODES as LAB_CONTENT } from '../../data/content/lab';
+import type { LabMaterialPage, LabMode as LabContentMode, LabStep } from '../../data/types';
 
 export type LabMode = LabContentMode & { soft: string; accent: string };
 

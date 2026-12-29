@@ -13,7 +13,7 @@
 @import './app-foundation.css';
 @import '../features/jalur-belajar/jalur-belajar.css';
 @import './jelajah.css';
-@import './lab-nalar.css';
+@import '../features/lab/lab-nalar.css';
 @import './nalar-plus.css';
 @import './profile.css';
 @import './settings.css';

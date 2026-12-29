@@ -7,7 +7,7 @@ import navSymbols from '../legacy/views/NavSymbols.html?raw';
 import modal from '../legacy/views/AppModal.html?raw';
 import profileDialog from '../legacy/views/ProfileAvatarDialog.html?raw';
 import JalurBelajar from '../features/jalur-belajar/JalurBelajar';
-import LabNalar from './LabNalar';
+import LabNalar from '../features/lab/LabNalar';
 import Jelajah from './Jelajah';
 import Rank from './Rank';
 import Profile from './Profile';
