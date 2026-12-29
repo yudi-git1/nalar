@@ -116,8 +116,8 @@ function pair(o,q){if(o.classList.contains('ok'))return;const s=o.dataset.s;
  if(s=='l')a1=+o.dataset.k;else a2=+o.dataset.k;
  if(a1<0||a2<0)return;const sl=document.querySelectorAll('#lpBody .lp-op.sel');
  if(a1==a2){sl.forEach(x=>x.className='lp-op ok');ms++;a1=a2=-1;if(ms==q.o.length)verdict(true)}
- else{lock=true;sl.forEach(x=>x.classList.add('no'));setTimeout(()=>{sl.forEach(x=>x.className='lp-op');a1=a2=-1;lock=false},700)}}
-function verdict(ok){const q=Q[p];lock=true;try{playAnswerSound(ok)}catch(e){}
+ else{window.nalarSfx?.play('wrong');lock=true;sl.forEach(x=>x.classList.add('no'));setTimeout(()=>{sl.forEach(x=>x.className='lp-op');a1=a2=-1;lock=false},700)}}
+function verdict(ok){const q=Q[p];lock=true;window.nalarSfx?.play(ok?'correct':'wrong');
  if(ex){res++;if(ok)first++;else redo.push(q);p++;return p<Q.length?show():end()}
  const r=q.r|0;q.n++;
  if(!ok&&q.t!='p'&&!r&&q.n==1){ /* salah pertama: otak retak, boleh coba lagi */
@@ -145,7 +145,7 @@ function end(){const n=ex?12:tot,id=CT.ch.id,pk=id+':'+KEY,wasComplete=completed
  const wk=[...new Set(redo.map(q=>q.k))].sort(),sk=ex?'':SEED[KEYS.indexOf(KEY)].sk;
  $('lpBar').style.width='100%';$('lpCt').textContent='';
  const resultMascot=ex&&!pz?'/assets/blue-owl-mascot.svg':'/assets/mascot-win.svg',resultAlt=ex&&!pz?'':'Maskot NALAR merayakan kemenangan';
- const celebrate=pz||!ex;
+ const celebrate=pz||!ex;if(celebrate)window.nalarSfx?.play('victory');
  $('lpBody').innerHTML=`<div class="lp-sm${celebrate?' is-win':''}"><img src="${asset(resultMascot)}" alt="${resultAlt}" width="180"><h2>${ex?(pz?'Lulus Ujian Bab '+id+'!':'Belum lulus'):'Level selesai!'}</h2><p class="lp-mu">${ex?'Ujian Bab '+id+' · lulus jika benar minimal 10 dari 12':'Bab '+id+' · Level '+(CT.i+1)+' · '+CT.ch.levels[CT.i].title}</p><div class="lp-tl"><div class="lp-t b"><small>XP</small><b data-count-to="${xp}" data-count-prefix="+">+${xp}</b></div><div class="lp-t g"><small>Benar pertama</small><b data-count-to="${first}" data-count-suffix="/${n}">${first}/${n}</b></div><div class="lp-t o"><small>Perlu diulang</small><b data-count-to="${redo.length}">${redo.length}</b></div></div><p>${ex?(pz?'Bab '+(id+1)+' terbuka.':'Pelajari ulang: '+wk.map(k=>'Level '+(k+1)).join(', ')+'.'):'Dilatih: '+sk+'.'}</p>${!ex&&redo.length?'<ul class="lp-rl">'+redo.map(q=>'<li>'+q.q+'</li>').join('')+'</ul>':''}${ex&&!pz?'<button type="button" class="lp-lk" id="lpBk">Kembali ke Jalur</button>':''}</div>`;
  if(celebrate){$('lpBody').querySelectorAll('[data-count-to]').forEach((value,index)=>{const target=Number(value.dataset.countTo),prefix=value.dataset.countPrefix||'',suffix=value.dataset.countSuffix||'';if(!Number.isFinite(target))return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){value.textContent=prefix+target+suffix;return}const started=performance.now(),duration=1000;value.parentElement.style.setProperty('--lp-win-index',index);const tick=now=>{const progress=Math.min((now-started)/duration,1),eased=1-Math.pow(1-progress,3);value.textContent=prefix+Math.round(target*eased)+suffix;if(progress<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
  $('lpFt').className='lp-ft';$('lpFb').innerHTML='';const g=$('lpGo');g.className='lp-btn';g.disabled=false;g.textContent=ex&&!pz?'COBA LAGI':'SELESAI';mode='fin'}

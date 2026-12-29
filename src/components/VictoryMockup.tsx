@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { playSfx } from '../audio/sfx';
 
 export type VictoryMetric = {
   label: string;
@@ -59,6 +60,14 @@ export default function VictoryMockup({
   metrics,
   children,
 }: VictoryMockupProps) {
+  const playedVictoryRef = useRef(false);
+
+  useEffect(() => {
+    if (playedVictoryRef.current) return;
+    playedVictoryRef.current = true;
+    playSfx('victory');
+  }, []);
+
   return (
     <section aria-labelledby="win-result-title" className={`win-result ${className}`.trim()}>
       <img alt="Maskot NALAR merayakan kemenangan" className="win-result__mascot" src="/assets/mascot-win.svg" />

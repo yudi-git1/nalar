@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { initRouteController } from './legacy/routeController';
+import './audio/sfx';
 import LandingPage from './pages/LandingPage';
 import AuthContainer from './components/AuthContainer';
 import LearningApp from './pages/LearningApp';

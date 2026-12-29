@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { createPortal } from 'react-dom';
 import BottomSheet from '../components/BottomSheet';
 import VictoryMockup from '../components/VictoryMockup';
+import { playSfx } from '../audio/sfx';
 import { LAB_MATERIALS, LAB_MODES as LAB_CONTENT } from '../data/content/lab';
 import type { LabMaterialPage, LabMode as LabContentMode, LabStep } from '../data/types';
 
@@ -415,6 +416,7 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
   }, [onClose]);
 
   function respond(correct: boolean, text: string) {
+    playSfx(correct ? 'correct' : 'wrong');
     if (!firstResponseRef.current) {
       firstResponseRef.current = true;
       setScore((current) => ({

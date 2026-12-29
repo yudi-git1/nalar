@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import VictoryMockup from '../components/VictoryMockup';
+import { playSfx } from '../audio/sfx';
 import { BAB1_GAMEPLAY } from '../data/content/gameplay';
 import type { GameplayQuestion } from '../data/types';
 import '../styles/gameplay.css';
@@ -200,6 +201,7 @@ export default function Gameplay() {
   }, []);
 
   const succeedQuestion = useCallback((message: string) => {
+    playSfx('correct');
     if (attemptsRef.current === 0) setFirstCorrect((count) => count + 1);
     setResolved(true);
     setBusy(false);
@@ -209,6 +211,7 @@ export default function Gameplay() {
 
   const registerWrong = useCallback((marks: string[], reset: () => void) => {
     if (!question) return;
+    playSfx('wrong');
     attemptsRef.current += 1;
     setBusy(true);
     setBrainHit(true);

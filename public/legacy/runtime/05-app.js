@@ -802,28 +802,10 @@
     }
 
     function playAnswerSound(correct) {
-      if (!appSettings.audioEnabled) return;
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) {
-        showToast('Efek audio tidak didukung browser ini.');
-        return;
-      }
-      try {
-        const context = new AudioContext();
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = 'sine';
-        oscillator.frequency.value = correct ? 740 : 260;
-        gain.gain.setValueAtTime(0.06, context.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.18);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start();
-        oscillator.stop(context.currentTime + 0.18);
-        oscillator.onended = function () { context.close(); };
-      } catch (error) {
-        console.error('Gagal memutar efek audio.', error);
-        showToast('Efek audio tidak dapat diputar di browser ini.');
+      if (window.nalarSfx) {
+        window.nalarSfx.play(correct ? 'correct' : 'wrong');
+      } else {
+        console.warn('Efek audio NALAR belum siap.');
       }
     }
 

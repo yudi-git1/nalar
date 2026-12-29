@@ -49,6 +49,9 @@ declare global {
 
   interface Window {
     nalarData: NalarDataBridge;
+    nalarSfx?: {
+      play: (name: 'correct' | 'wrong' | 'victory') => void;
+    };
     nalarBrandTagline: string;
     nalarPageTitle: (pageName?: string) => string;
     nalarAsset: (path: string) => string;
