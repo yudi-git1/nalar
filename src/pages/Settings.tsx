@@ -42,6 +42,7 @@ function SettingsSwitch({
 
 export default function Settings() {
   const [panel, setPanel] = useState<SettingsPanel>('home');
+  const [languageOpen, setLanguageOpen] = useState(false);
   const data = useNalarData();
   const locale = data.settings.language;
   const preferences: SettingsPreferences = {
@@ -85,17 +86,42 @@ export default function Settings() {
           <>
             <h2 className="set-title">{t('settings.account', locale)}</h2>
             <div className="set-group">
-              <label className="set-row" htmlFor="settings-language">
+              <div className="set-row set-language-select">
                 <span>{t('settings.language', locale)}</span>
-                <select
-                  id="settings-language"
-                  onChange={(event) => window.nalarI18n.setLocale(event.currentTarget.value === 'en' ? 'en' : 'id')}
-                  value={locale}
-                >
-                  <option value="id">{t('settings.indonesian', locale)}</option>
-                  <option value="en">{t('settings.english', locale)}</option>
-                </select>
-              </label>
+                <div className="set-language-picker">
+                  <button
+                    aria-expanded={languageOpen}
+                    aria-haspopup="listbox"
+                    className="set-language-button"
+                    id="settings-language"
+                    onClick={() => setLanguageOpen((open) => !open)}
+                    type="button"
+                  >
+                    <span>{locale === 'en' ? t('settings.english', locale) : t('settings.indonesian', locale)}</span>
+                    <i aria-hidden="true" />
+                  </button>
+                  {languageOpen && (
+                    <div aria-label={t('settings.language', locale)} className="set-language-menu" role="listbox">
+                      {(['id', 'en'] as const).map((optionLocale) => (
+                        <button
+                          aria-selected={locale === optionLocale}
+                          className={locale === optionLocale ? 'is-selected' : ''}
+                          key={optionLocale}
+                          onClick={() => {
+                            window.nalarI18n.setLocale(optionLocale);
+                            setLanguageOpen(false);
+                          }}
+                          role="option"
+                          type="button"
+                        >
+                          <span>{optionLocale === 'id' ? t('settings.indonesian', locale) : t('settings.english', locale)}</span>
+                          {locale === optionLocale && <b aria-hidden="true">✓</b>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
               <button className="set-row" onClick={() => setPanel('notifications')} type="button">
                 <span>{t('settings.notifications', locale)}</span><b aria-hidden="true">›</b>
               </button>

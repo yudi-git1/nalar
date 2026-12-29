@@ -53,9 +53,10 @@ declare global {
     nalarData: NalarDataBridge;
     nalarI18n: {
       landingText: (key: string, fallback: string, locale: Locale) => string;
-      t: (key: TranslationKey, locale: Locale) => string;
+      t: (key: TranslationKey, locale: Locale, params?: Readonly<Record<string, string | number | Date>>) => string;
+      legacyText: (value: string, locale: Locale) => string;
       setLocale: (locale: Locale) => void;
-      translateLegacyText: (value: string, locale: Locale) => string;
+      translateLeagueRankName: (index: number, locale: Locale) => string;
     };
     nalarSfx?: {
       play: (name: 'correct' | 'wrong' | 'victory') => void;

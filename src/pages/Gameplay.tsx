@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import VictoryMockup from '../components/VictoryMockup';
 import { playSfx } from '../audio/sfx';
-import { BAB1_GAMEPLAY } from '../data/content/gameplay';
+import { getLocalizedNalarDb } from '../data/nalarDb';
+import { useNalarData } from '../data/useNalarData';
 import type { GameplayQuestion } from '../data/types';
+import { t } from '../i18n';
 import '../styles/gameplay.css';
 
 type EnergyStatus = {
@@ -39,15 +41,16 @@ function stableIndices(length: number, seed: string) {
 }
 
 function activityName(question: GameplayQuestion) {
-  if (question.activity === 'trust-check') return 'Percaya atau cek?';
-  if (question.activity === 'read-mark') return 'Baca dan tandai';
-  if (question.chat) return 'Obrolan';
-  if (question.type === 'guess') return 'Tebak dulu';
-  if (question.type === 'multi') return 'Pilih banyak';
-  if (question.type === 'connect') return 'Sambungkan';
-  if (question.type === 'order') return 'Susun urutan';
-  if (question.type === 'group') return 'Kelompokkan';
-  return 'Pilih jawaban';
+  const locale = window.nalarData.getSnapshot().settings.language;
+  if (question.activity === 'trust-check') return t('gameplay.activity.trustCheck', locale);
+  if (question.activity === 'read-mark') return t('gameplay.activity.readMark', locale);
+  if (question.chat) return t('gameplay.activity.conversation', locale);
+  if (question.type === 'guess') return t('gameplay.activity.guess', locale);
+  if (question.type === 'multi') return t('gameplay.activity.multi', locale);
+  if (question.type === 'connect') return t('gameplay.activity.connect', locale);
+  if (question.type === 'order') return t('gameplay.activity.order', locale);
+  if (question.type === 'group') return t('gameplay.activity.group', locale);
+  return t('gameplay.activity.choice', locale);
 }
 
 function BrokenBrain({ idPrefix, className }: { idPrefix: string; className: string }) {
@@ -70,6 +73,8 @@ function BrokenBrain({ idPrefix, className }: { idPrefix: string; className: str
 }
 
 export default function Gameplay() {
+  const data = useNalarData();
+  const locale = data.settings.language;
   const [launch, setLaunch] = useState<NalarGameplayLaunch | null>(null);
   const [phase, setPhase] = useState<'reading' | 'question' | 'result'>('reading');
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -99,9 +104,12 @@ export default function Gameplay() {
   const isBoss = launch?.boss ?? false;
   const level = useMemo(
     () => launch?.chapterId === 1
-      ? BAB1_GAMEPLAY.find((item) => item.number === launch.levelNumber)
+      ? (() => {
+          const target = getLocalizedNalarDb(locale).gameplay.find((item) => item.number === launch.levelNumber);
+          return target;
+        })()
       : undefined,
-    [launch],
+    [launch, locale],
   );
   const question = phase === 'question' ? level?.questions[questionIndex] : undefined;
   const percent = energy.isPlus ? 100 : Math.max(0, Math.min(100, (energy.energy / energy.max) * 100));
@@ -124,7 +132,7 @@ export default function Gameplay() {
 
   const begin = useCallback((nextLaunch: NalarGameplayLaunch) => {
     if (nextLaunch.chapterId !== 1) return;
-    const target = BAB1_GAMEPLAY.find((item) => item.number === nextLaunch.levelNumber);
+    const target = getLocalizedNalarDb(locale).gameplay.find((item) => item.number === nextLaunch.levelNumber);
     if (!target || target.questions.length !== 10) {
       setErrorMessage('Data level Bab 1 tidak lengkap. Muat ulang aplikasi untuk mencoba lagi.');
       return;
@@ -141,7 +149,7 @@ export default function Gameplay() {
     const currentEnergy = readEnergyStatus();
     setEnergy(currentEnergy);
     setEnergyOut(!currentEnergy.isPlus && currentEnergy.energy === 0);
-  }, [clearQuestionState]);
+  }, [clearQuestionState, locale]);
 
   const closeGameplay = useCallback(() => {
     if (wrongTimerRef.current !== null) {
@@ -216,20 +224,18 @@ export default function Gameplay() {
     setBusy(true);
     setBrainHit(true);
     setWrongMarks(marks);
-    setFeedback({ tone: 'bad', text: 'Belum tepat. Coba lagi.' });
-    if (question.type !== 'guess') {
-      if (!window.nalarEnergy) {
-        setErrorMessage('Sistem Energi Otak belum siap. Muat ulang aplikasi untuk melanjutkan.');
-      } else {
-        try {
-          const remaining = window.nalarEnergy.spend();
-          const nextEnergy = readEnergyStatus();
-          setEnergy(nextEnergy);
-          if (!nextEnergy.isPlus && remaining === 0) setEnergyOut(true);
-        } catch (error) {
-          console.error('Energi tidak dapat disimpan.', error);
-          window.showToast('Energi belum dapat disimpan di perangkat ini.');
-        }
+    setFeedback({ tone: 'bad', text: t('gameplay.feedback.wrong', locale) });
+    if (!window.nalarEnergy) {
+      setErrorMessage(t('gameplay.error.energyNotReady', locale));
+    } else {
+      try {
+        const remaining = window.nalarEnergy.spend();
+        const nextEnergy = readEnergyStatus();
+        setEnergy(nextEnergy);
+        if (!nextEnergy.isPlus && remaining === 0) setEnergyOut(true);
+      } catch (error) {
+        console.error('Energi tidak dapat disimpan.', error);
+        window.showToast(t('gameplay.error.energySave', locale));
       }
     }
     if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
@@ -240,12 +246,12 @@ export default function Gameplay() {
       setBrainHit(false);
       wrongTimerRef.current = null;
     }, 650);
-  }, [question]);
+  }, [locale, question]);
 
   const finishLevel = useCallback(() => {
     if (!launch) return;
     if (typeof window.completeGameplayLevel !== 'function') {
-      setErrorMessage('Penyimpanan progres belum siap. Muat ulang aplikasi sebelum menutup level.');
+      setErrorMessage(t('gameplay.error.progressNotReady', locale));
       return;
     }
     try {
@@ -260,9 +266,9 @@ export default function Gameplay() {
       setFeedback(null);
     } catch (error) {
       console.error('Gameplay Bab 1 gagal menyimpan progres.', error);
-      setErrorMessage(error instanceof Error ? error.message : 'Progres level gagal disimpan.');
+      setErrorMessage(t('gameplay.error.progressSave', locale));
     }
-  }, [launch]);
+  }, [launch, locale]);
 
   const nextQuestion = useCallback(() => {
     if (!resolved || !level) return;
@@ -279,7 +285,7 @@ export default function Gameplay() {
     if (question.type === 'choice' || question.type === 'guess') {
       if (selectedAnswer === null) return;
       if (selectedAnswer === question.answer) {
-        succeedQuestion(`Benar! ${question.explanation}`);
+        succeedQuestion(t('gameplay.feedback.correct', locale, { explanation: question.explanation }));
       } else {
         registerWrong([`option-${selectedAnswer}`], () => setSelectedAnswer(null));
       }
@@ -290,12 +296,12 @@ export default function Gameplay() {
       const selected = [...selectedAnswers].sort((a, b) => a - b);
       const answers = [...question.answers].sort((a, b) => a - b);
       if (selected.length === answers.length && selected.every((item, index) => item === answers[index])) {
-        succeedQuestion(`Benar! ${question.explanation}`);
+        succeedQuestion(t('gameplay.feedback.correct', locale, { explanation: question.explanation }));
       } else {
         registerWrong(selected.map((index) => `option-${index}`), () => setSelectedAnswers([]));
       }
     }
-  }, [busy, question, registerWrong, resolved, selectedAnswer, selectedAnswers, succeedQuestion]);
+  }, [busy, locale, question, registerWrong, resolved, selectedAnswer, selectedAnswers, succeedQuestion]);
 
   const chooseConnection = useCallback((side: 'left' | 'right', index: number) => {
     if (!question || question.type !== 'connect' || busy || resolved) return;
@@ -310,7 +316,7 @@ export default function Gameplay() {
       setConnected(nextConnected);
       setSelectedConnection(null);
       if (nextConnected.length === question.pairs.length) {
-        succeedQuestion(`Tepat! ${question.explanation}`);
+        succeedQuestion(t('gameplay.feedback.right', locale, { explanation: question.explanation }));
       }
     } else {
       const left = selectedConnection;
@@ -319,7 +325,7 @@ export default function Gameplay() {
         () => setSelectedConnection(null),
       );
     }
-  }, [busy, connected, question, registerWrong, resolved, selectedConnection, succeedQuestion]);
+  }, [busy, connected, locale, question, registerWrong, resolved, selectedConnection, succeedQuestion]);
 
   const chooseOrderItem = useCallback((index: number) => {
     if (!question || question.type !== 'order' || busy || resolved || ordered.includes(index)) return;
@@ -331,11 +337,11 @@ export default function Gameplay() {
     const nextOrder = [...ordered, index];
     setOrdered(nextOrder);
     if (nextOrder.length === question.sequence.length) {
-      succeedQuestion(`Urutannya tepat. ${question.explanation}`);
+      succeedQuestion(t('gameplay.feedback.orderComplete', locale, { explanation: question.explanation }));
     } else {
-      setFeedback({ tone: 'good', text: 'Tepat, lanjutkan urutannya.' });
+      setFeedback({ tone: 'good', text: t('gameplay.feedback.orderNext', locale) });
     }
-  }, [busy, ordered, question, registerWrong, resolved, succeedQuestion]);
+  }, [busy, locale, ordered, question, registerWrong, resolved, succeedQuestion]);
 
   const assignGroup = useCallback((groupIndex: number) => {
     if (!question || question.type !== 'group' || busy || resolved || selectedGroupItem === null) return;
@@ -348,11 +354,11 @@ export default function Gameplay() {
     setGrouped(nextGrouped);
     setSelectedGroupItem(null);
     if (Object.keys(nextGrouped).length === question.items.length) {
-      succeedQuestion(`Semua kelompok tepat. ${question.explanation}`);
+      succeedQuestion(t('gameplay.feedback.groupComplete', locale, { explanation: question.explanation }));
     } else {
-      setFeedback({ tone: 'good', text: 'Tepat, pilih pernyataan berikutnya.' });
+      setFeedback({ tone: 'good', text: t('gameplay.feedback.groupNext', locale) });
     }
-  }, [busy, grouped, question, registerWrong, resolved, selectedGroupItem, succeedQuestion]);
+  }, [busy, grouped, locale, question, registerWrong, resolved, selectedGroupItem, succeedQuestion]);
 
   if (!launch || !level) return null;
 
@@ -362,24 +368,27 @@ export default function Gameplay() {
   const answerQuestionType = question?.type === 'choice' || question?.type === 'guess' || question?.type === 'multi';
   const questionCount = level.questions.length;
 
+  const energyAmount = energy.isPlus
+    ? t('gameplay.energy.unlimited', locale)
+    : t('gameplay.energy.amount', locale, { current: energy.energy, max: energy.max });
   const header = (
     <header className="gameplay__header">
       <button
-        aria-label="Keluar dari level"
+        aria-label={t('gameplay.exit', locale)}
         className="gameplay__exit"
         onClick={closeGameplay}
         type="button"
       >
         ×
       </button>
-      <div aria-label={`Progres soal ${Math.min(questionIndex + (resolved ? 1 : 0), questionCount)} dari ${questionCount}`} className="gameplay__progress" role="progressbar" aria-valuemax={questionCount} aria-valuenow={phase === 'result' ? questionCount : questionIndex}>
+      <div aria-label={t('gameplay.progress', locale, { current: Math.min(questionIndex + (resolved ? 1 : 0), questionCount), total: questionCount })} className="gameplay__progress" role="progressbar" aria-valuemax={questionCount} aria-valuenow={phase === 'result' ? questionCount : questionIndex}>
         <i style={{ width: `${phase === 'result' ? 100 : phase === 'question' ? questionIndex / questionCount * 100 : 0}%` }} />
       </div>
       <button
-        aria-label={`Energi Otak: ${energy.isPlus ? 'tanpa batas' : `${energy.energy} dari ${energy.max}`}. Tidak dapat dibuka selama level berlangsung.`}
+        aria-label={t('gameplay.energy.aria', locale, { amount: energyAmount })}
         className={`gameplay__energy${energy.energy === 0 && !energy.isPlus ? ' is-empty' : ''}`}
         disabled
-        title="Energi Otak tidak dapat dibuka saat level berlangsung"
+        title={t('gameplay.energy.title', locale)}
         type="button"
       >
         <span className={`gameplay__brain${energy.energy === 0 && !energy.isPlus ? ' is-broken' : ''}${brainHit ? ' is-hit' : ''}`} aria-hidden="true">
@@ -405,7 +414,7 @@ export default function Gameplay() {
   );
 
   return createPortal(
-    <div className="gameplay-overlay" role="dialog" aria-modal="true" aria-label={`Bab 1, ${level.title}`}>
+    <div className="gameplay-overlay" role="dialog" aria-modal="true" aria-label={t('gameplay.dialog.aria', locale, { chapter: 1, title: level.title })}>
       <div className="gameplay">
         <main className="gameplay__main">
           {header}
@@ -415,7 +424,7 @@ export default function Gameplay() {
             </div>
             {isBoss && (
               <button className="gameplay__story-button" onClick={() => setStoryOpen(true)} type="button">
-                Lihat cerita
+                {t('gameplay.story.open', locale)}
               </button>
             )}
           </div>}
@@ -423,8 +432,8 @@ export default function Gameplay() {
           {errorMessage && <p className="gameplay__error" role="alert">{errorMessage}</p>}
 
           {phase === 'reading' && (
-            <section className="gameplay__reading" aria-label="Kartu baca">
-              <small>BACAAN · {level.source}</small>
+            <section className="gameplay__reading" aria-label={t('gameplay.reading.aria', locale)}>
+              <small>{t('gameplay.reading.label', locale, { source: level.source })}</small>
               <p>{level.reading}</p>
             </section>
           )}
@@ -433,7 +442,6 @@ export default function Gameplay() {
             <section aria-live="polite" className="gameplay__question-area">
               {question.chat && (
                 <div className="gameplay__chat" aria-label="Obrolan contoh">
-                  {question.example && <small className="gameplay__fiction-label">Contoh buatan</small>}
                   {question.chat.map((line, index) => (
                     <div className={`gameplay__chat-line${line.speaker === 'Nala' ? ' is-nala' : ''}`} key={`${question.id}-chat-${index}`}>
                       {line.speaker === 'Nala'
@@ -444,11 +452,8 @@ export default function Gameplay() {
                   ))}
                 </div>
               )}
-              {question.example && !question.chat && (
-                <span className="gameplay__fiction-label">Contoh buatan</span>
-              )}
               <div className="gameplay__prompt">
-                <small>{activityName(question)}{question.memory ? ' · Ingat lagi' : ''}</small>
+                <small>{activityName(question)}{question.memory ? ` · ${t('gameplay.memory', locale)}` : ''}</small>
                 <h2>{question.prompt}</h2>
               </div>
 
@@ -518,7 +523,7 @@ export default function Gameplay() {
 
               {question.type === 'order' && (
                 <div className="gameplay__order">
-                  <ol aria-label="Urutan yang sudah disusun">
+                  <ol aria-label={t('gameplay.orderPrompt', locale)}>
                     {ordered.map((index) => <li key={`${question.id}-ordered-${index}`}>{question.items[index]}</li>)}
                   </ol>
                   <div className="gameplay__options">
@@ -556,7 +561,7 @@ export default function Gameplay() {
                   <div className="gameplay__group-targets">
                     {question.groups.map((label, index) => (
                       <button
-                        aria-label={`Kelompokkan pernyataan ke ${label}`}
+                        aria-label={t('gameplay.group.aria', locale, { label })}
                         className="gameplay__group-target"
                         disabled={selectedGroupItem === null || resolved || busy}
                         key={`${question.id}-group-${index}`}
@@ -564,7 +569,7 @@ export default function Gameplay() {
                         type="button"
                       >
                         {label}
-                        <small>{Object.values(grouped).filter((value) => value === index).length} dipasangkan</small>
+                        <small>{t('gameplay.group.matched', locale, { count: Object.values(grouped).filter((value) => value === index).length })}</small>
                       </button>
                     ))}
                   </div>
@@ -578,13 +583,13 @@ export default function Gameplay() {
               className="gameplay__result"
               metrics={[
                 { label: 'XP', value: resultXP, format: (count) => `+${count}`, tone: 'blue' },
-                { label: 'Akurasi', value: Math.round(firstCorrect / questionCount * 100), format: (count) => `${count}%`, tone: 'green' },
-                { label: 'Energi', value: energy.isPlus ? '∞' : energy.energy, format: energy.isPlus ? undefined : (count) => `${count}/${energy.max}`, tone: 'orange' },
+                { label: t('gameplay.result.accuracy', locale), value: Math.round(firstCorrect / questionCount * 100), format: (count) => `${count}%`, tone: 'green' },
+                { label: t('gameplay.result.energy', locale), value: energy.isPlus ? '∞' : energy.energy, format: energy.isPlus ? undefined : (count) => `${count}/${energy.max}`, tone: 'orange' },
               ]}
               subtitle={isBoss && bossUnlockedNext
-                ? 'Bab 2 terbuka! Kamu berhasil menyelesaikan tantangan pertamamu.'
-                : 'Keren! Satu langkah lagi untuk mengasah cara berpikirmu.'}
-              title={isBoss ? 'Kasus terpecahkan!' : 'Level selesai!'}
+                ? t('gameplay.result.subtitle.boss', locale)
+                : t('gameplay.result.subtitle.level', locale)}
+              title={isBoss ? t('gameplay.result.title.boss', locale) : t('gameplay.result.title.level', locale)}
             />
           )}
         </main>
@@ -594,7 +599,7 @@ export default function Gameplay() {
             {feedback && <p aria-live="polite">{feedback.text}</p>}
             {phase === 'reading' && (
               <button className="gameplay__primary" onClick={() => setPhase('question')} type="button">
-                Mulai soal
+                {t('gameplay.startQuestions', locale)}
               </button>
             )}
             {phase === 'question' && answerQuestionType && (
@@ -604,7 +609,7 @@ export default function Gameplay() {
                 onClick={resolved ? nextQuestion : checkSelectedAnswer}
                 type="button"
               >
-                {resolved ? questionIndex === questionCount - 1 ? 'Selesaikan level' : 'Lanjut' : 'Periksa'}
+                {resolved ? questionIndex === questionCount - 1 ? t('gameplay.finishLevel', locale) : t('gameplay.continue', locale) : t('gameplay.check', locale)}
               </button>
             )}
             {phase === 'question' && !answerQuestionType && (
@@ -614,12 +619,12 @@ export default function Gameplay() {
                 onClick={nextQuestion}
                 type="button"
               >
-                {resolved ? questionIndex === questionCount - 1 ? 'Selesaikan level' : 'Lanjut' : question?.type === 'connect' ? 'Sambungkan pasangan' : question?.type === 'order' ? 'Susun urutan' : 'Kelompokkan semua'}
+                {resolved ? questionIndex === questionCount - 1 ? t('gameplay.finishLevel', locale) : t('gameplay.continue', locale) : question?.type === 'connect' ? t('gameplay.connectPrompt', locale) : question?.type === 'order' ? t('gameplay.orderPrompt', locale) : t('gameplay.groupPrompt', locale)}
               </button>
             )}
             {phase === 'result' && (
               <button className="gameplay__primary" onClick={closeGameplay} type="button">
-                Kembali ke jalur
+                {t('gameplay.returnPath', locale)}
               </button>
             )}
           </div>
@@ -627,12 +632,12 @@ export default function Gameplay() {
 
         {energyOut && (
           <div className="gameplay__energy-out-backdrop">
-            <section aria-label="Energi Otak habis" aria-modal="true" className="gameplay__energy-out" role="alertdialog">
+            <section aria-label={t('gameplay.energy.out.title', locale)} aria-modal="true" className="gameplay__energy-out" role="alertdialog">
               <span className="gameplay__broken-brain">
                 <BrokenBrain className="gameplay__brain-break" idPrefix="gameplay-dialog" />
               </span>
-              <h2>Energi Otak habis</h2>
-              <p>Untuk melanjutkan level, buka NALAR Plus. Kamu juga bisa keluar dan kembali ke jalur.</p>
+              <h2>{t('gameplay.energy.out.title', locale)}</h2>
+              <p>{t('gameplay.energy.out.body', locale)}</p>
               <button
                 className="gameplay__primary"
                 onClick={() => {
@@ -641,9 +646,9 @@ export default function Gameplay() {
                 }}
                 type="button"
               >
-                Lanjutkan
+                {t('gameplay.energy.continue', locale)}
               </button>
-              <button className="gameplay__leave" onClick={closeGameplay} type="button">Keluar level</button>
+              <button className="gameplay__leave" onClick={closeGameplay} type="button">{t('gameplay.energy.leave', locale)}</button>
             </section>
           </div>
         )}
@@ -652,10 +657,10 @@ export default function Gameplay() {
           <div className="gameplay__story-backdrop" onClick={(event) => {
             if (event.target === event.currentTarget) setStoryOpen(false);
           }}>
-            <section aria-label="Cerita kasus Bab 1" aria-modal="true" className="gameplay__story" role="dialog">
+            <section aria-label={t('gameplay.story.aria', locale)} aria-modal="true" className="gameplay__story" role="dialog">
               <header>
-                <div><small>Contoh buatan</small><h2>Grup warga · air keruh</h2></div>
-                <button aria-label="Tutup cerita" onClick={() => setStoryOpen(false)} type="button">×</button>
+                <div><h2>{t('gameplay.story.title', locale)}</h2></div>
+                <button aria-label={t('gameplay.story.close', locale)} onClick={() => setStoryOpen(false)} type="button">×</button>
               </header>
               {level.story.map((line, index) => (
                 <div className={`gameplay__chat-line${line.speaker === 'Nala' ? ' is-nala' : ''}`} key={`boss-story-${index}`}>
@@ -665,7 +670,7 @@ export default function Gameplay() {
                   <p><b>{line.speaker}</b>{line.text}</p>
                 </div>
               ))}
-              <button className="gameplay__primary" onClick={() => setStoryOpen(false)} type="button">Kembali ke soal</button>
+              <button className="gameplay__primary" onClick={() => setStoryOpen(false)} type="button">{t('gameplay.story.return', locale)}</button>
             </section>
           </div>
         )}

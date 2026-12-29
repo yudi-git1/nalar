@@ -231,6 +231,71 @@
   font-weight: 800;
 }
 
+#view-liga .liga-season-reset {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #9A6700 !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+#view-liga .liga-season-reset svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+#view-liga .liga-ranking-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 6px 16px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+#view-liga .liga-ranking-divider > span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px;
+}
+
+#view-liga .liga-ranking-divider--promotion {
+  background: transparent;
+  color: #18794E;
+  box-shadow: none;
+}
+
+#view-liga .liga-ranking-divider--demotion {
+  background: transparent;
+  color: #B42332;
+  box-shadow: none;
+}
+
 #view-liga .liga-ranking-list {
   margin: 0 -16px;
   padding: 0;

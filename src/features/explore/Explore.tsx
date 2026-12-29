@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { EXPLORE_ARTICLES } from '../../data/exploreArticles';
+import { getLocalizedNalarDb } from '../../data/nalarDb';
 import { useNalarData } from '../../data/useNalarData';
 import { LAB_MODES, LabGame } from '../lab/NalarLab';
 import type { ExploreArticle } from '../../data/exploreArticles';
@@ -12,6 +13,14 @@ const CATEGORIES = ['Semua', ...Array.from(new Set(EXPLORE_ARTICLES.map((article
 export default function Explore() {
   const data = useNalarData();
   const locale = data.settings.language;
+  const localizedLabModes = useMemo(
+    () => getLocalizedNalarDb(locale).labModes.map((mode) => {
+      const sourceMode = LAB_MODES.find((item) => item.id === mode.id);
+      if (!sourceMode) throw new Error(`Lab mode "${mode.id}" is missing from the source database.`);
+      return { ...mode, soft: sourceMode.soft, accent: sourceMode.accent };
+    }),
+    [locale],
+  );
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
   const [cardsRevision, setCardsRevision] = useState(0);
@@ -163,7 +172,7 @@ export default function Explore() {
 
   function openMappedLab() {
     if (!selectedArticle) return;
-    const mode = LAB_MODES[selectedArticle.labModeIndex];
+    const mode = localizedLabModes[selectedArticle.labModeIndex];
     if (!mode) {
       console.error(`Mode Lab Jelajah tidak ditemukan: ${selectedArticle.labModeIndex}.`);
       window.showToast(t('explore.labUnavailable', locale));
@@ -241,7 +250,7 @@ export default function Explore() {
             )}
             <footer className="jelajah-reader__footer">
               <button onClick={openMappedLab} type="button">
-                {t('explore.trainInLab', locale)} {LAB_MODES[selectedArticle.labModeIndex]?.title || t('explore.openSimulation', locale)}
+                {t('explore.trainInLab', locale)} {localizedLabModes[selectedArticle.labModeIndex]?.title || t('explore.openSimulation', locale)}
               </button>
               <button
                 className="is-primary"

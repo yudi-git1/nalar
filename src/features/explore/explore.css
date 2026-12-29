@@ -380,12 +380,13 @@
   bottom: 0;
   left: 0;
   display: flex;
-  width: 100%;
-  max-width: 460px;
+  width: 100vw;
+  max-width: none;
   flex-direction: column;
   gap: 12px;
-  margin: 0 auto;
-  padding: 12px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  box-shadow: 0 -8px 24px rgba(20, 41, 75, .06);
+  padding: 12px 0 calc(18px + env(safe-area-inset-bottom, 0px));
   border-top: 2px solid #E2E8F3;
   background: #F5F8FE;
 }
@@ -458,13 +459,13 @@
 }
 
 @keyframes jelajah-reader-enter {
-  from { opacity: 0; transform: translateY(100%); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes jelajah-reader-exit {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(100%); }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes jelajah-photo-enter {

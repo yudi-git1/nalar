@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import BottomSheet from '../../components/BottomSheet';
 import VictoryMockup from '../../components/VictoryMockup';
 import { playSfx } from '../../audio/sfx';
-import { LAB_MATERIALS, LAB_MODES as LAB_CONTENT } from '../../data/content/lab';
-import type { LabMaterialPage, LabMode as LabContentMode, LabStep } from '../../data/types';
+import { getLocalizedNalarDb } from '../../data/nalarDb';
+import { useNalarData } from '../../data/useNalarData';
+import type { LabMode as LabContentMode, LabStep } from '../../data/types';
+import { t } from '../../i18n';
 
 export type LabMode = LabContentMode & { soft: string; accent: string };
 
@@ -12,12 +14,12 @@ type Feedback = { kind: 'good' | 'try'; text: string };
 type ResponseHandler = (correct: boolean, text: string) => void;
 
 const PALETTES: Record<string, { soft: string; accent: string }> = {
-  'Misi Detektif': { soft: '#FFF0D6', accent: '#D4860A' },
-  'Bedah Informasi': { soft: '#DCEEFF', accent: '#1769E8' },
-  'Periksa Sumber': { soft: '#E5E2FA', accent: '#7C69EF' },
-  'Uji Bukti': { soft: '#FFF0D6', accent: '#E59B1C' },
-  'Susun Argumen': { soft: '#D4F3E4', accent: '#14A06F' },
-  'Simulasi Kasus': { soft: '#FCE5D2', accent: '#F97316' },
+  'lab-misi-detektif': { soft: '#FFF0D6', accent: '#D4860A' },
+  'lab-bedah-informasi': { soft: '#DCEEFF', accent: '#1769E8' },
+  'lab-periksa-sumber': { soft: '#E5E2FA', accent: '#7C69EF' },
+  'lab-uji-bukti': { soft: '#FFF0D6', accent: '#E59B1C' },
+  'lab-susun-argumen': { soft: '#D4F3E4', accent: '#14A06F' },
+  'lab-simulasi-kasus': { soft: '#FCE5D2', accent: '#F97316' },
 };
 
 const LAB_MODE_ARTWORK: Record<string, string> = {
@@ -28,8 +30,21 @@ const LAB_MODE_ARTWORK: Record<string, string> = {
   'Susun Argumen': 'susun-argumen.svg',
   'Simulasi Kasus': 'simulasi-kasus.svg',
 };
-export const LAB_MODES: LabMode[] = LAB_CONTENT.map((mode) => ({ ...mode, ...PALETTES[mode.title] }));
-const MATERIALS: Record<string, LabMaterialPage[]> = LAB_MATERIALS;
+const LAB_MODE_ARTWORK_BY_ID: Record<string, string> = {
+  'lab-misi-detektif': 'misi-detektif.svg',
+  'lab-bedah-informasi': 'bedah-informasi.svg',
+  'lab-periksa-sumber': 'periksa-sumber.svg',
+  'lab-uji-bukti': 'uji-bukti.svg',
+  'lab-susun-argumen': 'susun-argumen.svg',
+  'lab-simulasi-kasus': 'simulasi-kasus.svg',
+};
+const LAB_CONTENT = getLocalizedNalarDb('id').labModes;
+
+export const LAB_MODES: LabMode[] = LAB_CONTENT.map((mode) => {
+  const palette = PALETTES[mode.id];
+  if (!palette) throw new Error(`Lab mode "${mode.id}" has no color palette.`);
+  return { ...mode, ...palette };
+});
 
 function getPlusState() {
   return window.nalarData.getSnapshot().energy.isPlus;
@@ -41,7 +56,7 @@ function IntroStep({ step, onContinue }: { step: Extract<LabStep, { type: 'r' }>
       <h2>{step.title}</h2>
       {step.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <button className="lab-action lab-action--primary" onClick={onContinue} type="button">
-        Mulai
+        {t('lab.start', window.nalarData.getSnapshot().settings.language)}
       </button>
     </section>
   );
@@ -86,7 +101,7 @@ function ChoiceStep({
       </div>
       {status === 'correct' && (
         <button className="lab-action lab-action--primary" onClick={onContinue} type="button">
-          Lanjut
+        {t('lab.continue', window.nalarData.getSnapshot().settings.language)}
         </button>
       )}
       {status === 'wrong' && (
@@ -157,13 +172,13 @@ function SelectEvidenceStep({
       </div>
       {notice && <p aria-live="polite" className={`lab-feedback${status === 'correct' ? ' is-good' : ''}`}>{notice}</p>}
       {status === 'correct' ? (
-        <button className="lab-action lab-action--primary" onClick={onContinue} type="button">Lanjut</button>
+        <button className="lab-action lab-action--primary" onClick={onContinue} type="button">{t('lab.continue', window.nalarData.getSnapshot().settings.language)}</button>
       ) : status === 'wrong' ? (
         <button className="lab-action lab-action--secondary" onClick={() => { setSelected([]); setStatus(null); setNotice(''); }} type="button">
           Coba lagi
         </button>
       ) : (
-        <button className="lab-action lab-action--primary" onClick={checkSelection} type="button">Periksa pilihan</button>
+        <button className="lab-action lab-action--primary" onClick={checkSelection} type="button">{t('lab.checkChoices', window.nalarData.getSnapshot().settings.language)}</button>
       )}
     </section>
   );
@@ -229,9 +244,9 @@ function ClassificationStep({
         ))}
       </div>
       {status === 'correct' ? (
-        <button className="lab-action lab-action--primary" onClick={onContinue} type="button">Lanjut</button>
+        <button className="lab-action lab-action--primary" onClick={onContinue} type="button">{t('lab.continue', window.nalarData.getSnapshot().settings.language)}</button>
       ) : status === 'wrong' ? (
-        <button className="lab-action lab-action--secondary" onClick={() => setStatus(null)} type="button">Perbaiki jawaban</button>
+        <button className="lab-action lab-action--secondary" onClick={() => setStatus(null)} type="button">{t('lab.fixAnswer', window.nalarData.getSnapshot().settings.language)}</button>
       ) : (
         <button
           className="lab-action lab-action--primary"
@@ -286,7 +301,7 @@ function ArgumentStep({
   return (
     <section className="lab-game-card">
       <h2>{step.title}</h2>
-      <p className="lab-game-card__hint">Pilih satu kartu yang paling sesuai untuk tiap tingkat.</p>
+      <p className="lab-game-card__hint">{t('lab.arrangementHint', window.nalarData.getSnapshot().settings.language)}</p>
       <div className="lab-tower">
         {step.slots.map((slot, slotIndex) => (
           <label className="lab-tower__slot" key={slot}>
@@ -307,7 +322,7 @@ function ArgumentStep({
               }}
               value={assignments[slotIndex] ?? ''}
             >
-              <option value="">Pilih kartu</option>
+              <option value="">{t('lab.chooseCard', window.nalarData.getSnapshot().settings.language)}</option>
               {step.items.map((item, itemIndex) => {
                 const usedInOtherSlot = Object.entries(assignments).some(
                   ([index, assigned]) => Number(index) !== slotIndex && assigned === itemIndex,
@@ -330,9 +345,9 @@ function ArgumentStep({
         ))}
       </div>
       {status === 'correct' ? (
-        <button className="lab-action lab-action--primary" onClick={onContinue} type="button">Lanjut</button>
+        <button className="lab-action lab-action--primary" onClick={onContinue} type="button">{t('lab.continue', window.nalarData.getSnapshot().settings.language)}</button>
       ) : status === 'wrong' ? (
-        <button className="lab-action lab-action--secondary" onClick={() => setStatus(null)} type="button">Perbaiki susunan</button>
+        <button className="lab-action lab-action--secondary" onClick={() => setStatus(null)} type="button">{t('lab.fixArrangement', window.nalarData.getSnapshot().settings.language)}</button>
       ) : (
         <button className="lab-action lab-action--primary" disabled={!isComplete} onClick={checkTower} type="button">
           Periksa susunan
@@ -375,7 +390,7 @@ function ConversationStep({
         ))}
       </div>
       {selected !== null && (
-        <button className="lab-action lab-action--primary" onClick={onContinue} type="button">Lanjut</button>
+        <button className="lab-action lab-action--primary" onClick={onContinue} type="button">{t('lab.continue', window.nalarData.getSnapshot().settings.language)}</button>
       )}
     </section>
   );
@@ -383,6 +398,13 @@ function ConversationStep({
 
 // ===== NALAR · Jelajah — Berbagi simulasi Lab React =====
 export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
+  const data = useNalarData();
+  const locale = data.settings.language;
+  const localizedMode = useMemo(() => {
+    const localized = getLocalizedNalarDb(locale).labModes.find((item) => item.id === mode.id);
+    if (!localized) throw new Error(`Lab mode "${mode.id}" is missing from the localized database.`);
+    return { ...localized, soft: mode.soft, accent: mode.accent };
+  }, [locale, mode]);
   const [stepIndex, setStepIndex] = useState(0);
   const [score, setScore] = useState({ right: 0, total: 0 });
   const [energy, setEnergy] = useState(() => window.nalarData.getEnergyStatus().energy);
@@ -391,7 +413,7 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
   const firstResponseRef = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-  const step = mode.steps[stepIndex];
+  const step = localizedMode.steps[stepIndex];
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -506,7 +528,7 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
   const progressValue = finished ? mode.steps.length : stepIndex;
 
   return createPortal(
-    <div aria-label={`Gameplay ${mode.title}`} aria-modal="true" className="lab-play" role="dialog">
+    <div aria-label={`${t('lab.gameplayLabel', locale)} ${localizedMode.title}`} aria-modal="true" className="lab-play" role="dialog">
       <div className="lab-play__column">
         <header className="lab-play__header">
           <button aria-label="Tutup gameplay" onClick={onClose} ref={closeRef} type="button">
@@ -529,7 +551,7 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
         </header>
         {!finished && step ? (
           <>
-            <h1 className="lab-play__mode-title">{mode.title}</h1>
+            <h1 className="lab-play__mode-title">{localizedMode.title}</h1>
             {completeStep(step)}
             {feedback && (
               <p aria-live="polite" className={`lab-feedback${feedback.kind === 'good' ? ' is-good' : ''}`}>
@@ -544,8 +566,8 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
               { label: 'Langkah', value: mode.steps.length, tone: 'green' },
               { label: 'Energi tersisa', value: getPlusState() ? '∞' : energy, tone: 'orange' },
             ]}
-            subtitle={`Keren! Kamu berhasil menyelesaikan ${mode.title}.`}
-            title="Latihan selesai!"
+            subtitle={t('lab.trainingCompleteDetail', locale, { mode: localizedMode.title })}
+            title={t('lab.trainingComplete', locale)}
           >
             <button className="lab-action lab-action--primary win-result__continue" onClick={onClose} type="button">
               Selesai
@@ -559,6 +581,16 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
 }
 
 export default function NalarLab() {
+  const data = useNalarData();
+  const locale = data.settings.language;
+  const localizedModes = useMemo(
+    () => getLocalizedNalarDb(locale).labModes.map((mode) => {
+      const sourceMode = LAB_MODES.find((item) => item.id === mode.id);
+      if (!sourceMode) throw new Error(`Lab mode "${mode.id}" is missing from the source database.`);
+      return { ...mode, soft: sourceMode.soft, accent: sourceMode.accent };
+    }),
+    [locale],
+  );
   const [activeMode, setActiveMode] = useState<LabMode | null>(null);
   const [readerMode, setReaderMode] = useState<LabMode | null>(null);
   const [readerIndex, setReaderIndex] = useState(0);
@@ -581,7 +613,7 @@ export default function NalarLab() {
 
   useEffect(() => {
     const openReactLabMode = (modeIndex: number) => {
-      const mode = LAB_MODES[modeIndex];
+      const mode = localizedModes[modeIndex];
       if (mode) openMode(mode);
     };
     window.nalarReactLabMode = openReactLabMode;
@@ -593,9 +625,11 @@ export default function NalarLab() {
       window.removeEventListener('focus', refreshPlus);
       window.removeEventListener('nalar:plus-updated', refreshPlus);
     };
-  }, [openMode]);
+  }, [openMode, locale]);
 
-  const materialPages = readerMode ? MATERIALS[readerMode.id] : undefined;
+  const materialPages = readerMode
+    ? getLocalizedNalarDb(locale).labMaterials[readerMode.id] ?? []
+    : undefined;
   const materialPage = materialPages?.[readerIndex];
 
   function beginGameplay() {
@@ -609,11 +643,11 @@ export default function NalarLab() {
       <div className="lab-page">
         <div className="lab-heading">
           <div>
-            <h2>Pilih Mode Latihan</h2>
+            <h2>{t('lab.trainingMode', locale)}</h2>
           </div>
         </div>
         <div className="lab-grid">
-          {LAB_MODES.map((mode) => (
+          {localizedModes.map((mode) => (
             <button
               className={`lab-tile${mode.plus && !plusActive ? ' is-locked' : ''}`}
               key={mode.id}
@@ -622,7 +656,7 @@ export default function NalarLab() {
               type="button"
             >
               <span className="lab-tile__top">
-                <img alt="" loading="lazy" src={`${import.meta.env.BASE_URL}assets/lab/${LAB_MODE_ARTWORK[mode.title]}`} />
+                <img alt="" loading="lazy" src={`${import.meta.env.BASE_URL}assets/lab/${LAB_MODE_ARTWORK_BY_ID[mode.id] ?? LAB_MODE_ARTWORK[mode.title]}`} />
                 <em className={mode.plus ? 'is-plus' : 'is-free'}>
                   {mode.plus && !plusActive ? 'TERKUNCI · PLUS' : mode.plus ? 'PLUS' : 'GRATIS'}
                 </em>
@@ -640,7 +674,6 @@ export default function NalarLab() {
       <BottomSheet onClose={closeReader} open={readerMode !== null} title={readerMode ? `${readerMode.title} · Materi` : ''}>
         {readerMode && materialPage ? (
           <div className="lab-material">
-            <p className="lab-material__progress">Materi {readerIndex + 1} dari {materialPages?.length ?? 0}</p>
             <article>
               <h3>{materialPage.title}</h3>
               <p>{materialPage.body}</p>

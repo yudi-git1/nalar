@@ -34,10 +34,9 @@ const ENERGY_REFILL_MS = 30 * 60 * 1000;
 
 const DEFAULT_SETTINGS: Settings = {
   language: 'id',
-  legalLanguage: 'id',
   notifications: true,
   learningMode: 'guided',
-  audioEnabled: false,
+  audioEnabled: true,
   reminder: true,
   streakReminder: true,
   publicProfile: true,
@@ -58,7 +57,6 @@ function parseSettings(value: unknown): Settings | null {
   const saved = value;
   return {
     language: asLocale(saved.language, DEFAULT_SETTINGS.language),
-    legalLanguage: asLocale(saved.legalLanguage, DEFAULT_SETTINGS.legalLanguage),
     notifications: typeof saved.notifications === 'boolean' ? saved.notifications : DEFAULT_SETTINGS.notifications,
     learningMode: saved.learningMode === 'independent' ? 'independent' : 'guided',
     audioEnabled: typeof saved.audioEnabled === 'boolean' ? saved.audioEnabled : DEFAULT_SETTINGS.audioEnabled,
@@ -102,6 +100,35 @@ function isOnboarding(value: unknown): value is Onboarding {
     && typeof value.completed === 'boolean'
     && typeof value.skipped === 'boolean'
     && typeof value.updatedAt === 'string';
+}
+
+const LEGACY_ONBOARDING_GOALS: Record<string, string> = {
+  'Meningkatkan berpikir kritis': 'critical-thinking',
+  'Menambah wawasan & pengetahuan': 'broaden-knowledge',
+  'Melatih literasi informasi': 'information-literacy',
+  'Meningkatkan keterampilan akademik': 'academic-skills',
+  'Menjelajahi perspektif baru': 'new-perspectives',
+  Lainnya: 'other-goal',
+};
+const LEGACY_ONBOARDING_TOPICS: Record<string, string> = {
+  'Berpikir Kritis': 'critical-thinking',
+  'Literasi Informasi': 'information-literacy',
+  'Sains & Teknologi': 'science-technology',
+  'Sosial & Budaya': 'society-culture',
+  Lingkungan: 'environment',
+  'Ekonomi & Keuangan': 'economics-finance',
+  'Seni & Kreativitas': 'arts-creativity',
+  'Kesehatan & Gaya Hidup': 'health-lifestyle',
+  Lainnya: 'other-topic',
+};
+
+function migrateOnboarding(value: unknown): Onboarding | null {
+  if (!isOnboarding(value)) return null;
+  return {
+    ...value,
+    goal: LEGACY_ONBOARDING_GOALS[value.goal] ?? value.goal,
+    interests: value.interests.map((interest) => LEGACY_ONBOARDING_TOPICS[interest] ?? interest),
+  };
 }
 
 function defaultData(now: number): NalarData {
@@ -181,7 +208,7 @@ function parseCanonical(value: unknown, now: number): NalarData | null {
       isPlus: energy.isPlus,
     },
     settings,
-    onboarding: isOnboarding(value.onboarding) ? value.onboarding : null,
+    onboarding: migrateOnboarding(value.onboarding),
   };
 }
 
@@ -241,10 +268,8 @@ function migrateLegacy(storage: Storage, now: number, current: NalarData | null)
   const notificationPrefs = isRecord(preferences.notifications) ? preferences.notifications : {};
   const profilePrefs = isRecord(profilePreferences) ? profilePreferences : {};
   const legacyLanguage = readText(storage, 'nalar-language');
-  const legalLanguage = readText(storage, 'nalar-legal-lang');
   const migratedSettings = parseSettings({
     language: legacyLanguage || appValues.language || preferences.language,
-    legalLanguage: legalLanguage || DEFAULT_SETTINGS.legalLanguage,
     notifications: typeof appValues.notifications === 'boolean'
       ? appValues.notifications
       : typeof notificationPrefs.learningActivity === 'boolean' ? notificationPrefs.learningActivity : undefined,
@@ -290,7 +315,7 @@ function migrateLegacy(storage: Storage, now: number, current: NalarData | null)
   const settings = current
     ? { ...migratedSettings, ...state.settings }
     : migratedSettings;
-  const onboarding = state.onboarding || (isOnboarding(onboardingValue) ? onboardingValue : null);
+  const onboarding = state.onboarding || migrateOnboarding(onboardingValue);
   return {
     ...state,
     user: state.user || legacySessionUser,

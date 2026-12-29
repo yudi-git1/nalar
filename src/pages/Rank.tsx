@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { getLeagueProgress, getLeagueRankName, getLeagueThreshold, LEAGUE_TIERS, LEAGUE_TRACKS } from '../data/league';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { getLeagueProgress, getLeagueThreshold, LEAGUE_TIERS, LEAGUE_TRACKS } from '../data/league';
 import { useNalarData } from '../data/useNalarData';
 import type { Locale } from '../data/types';
-import { translateLegacyText } from '../i18n';
+import { translateLeagueRankName, translateLeagueTrackName } from '../i18n';
 
 type ModalType = 'roadmap' | 'help' | null;
 const rankLevels = LEAGUE_TRACKS.flatMap((track) =>
@@ -11,17 +11,17 @@ const rankLevels = LEAGUE_TRACKS.flatMap((track) =>
 
 // ===== NALAR · Liga — Pemain contoh untuk daftar peringkat =====
 const sampleLeaders = [
-  { name: 'NalarMaster', xp: 3150 },
-  { name: 'ThinkerPro', xp: 2960 },
-  { name: 'AnalystID', xp: 2770 },
-  { name: 'BuktiDulu', xp: 2580 },
-  { name: 'CekSumber', xp: 2390 },
-  { name: 'RizkyAdit', xp: 2200 },
-  { name: 'DindaPutri', xp: 2010 },
-  { name: 'ArgaWijaya', xp: 1630 },
-  { name: 'SalsaNabila', xp: 1440 },
-  { name: 'FajarIlham', xp: 1250 },
-  { name: 'NadiraAyu', xp: 1060 },
+  { name: 'Raka Pratama', xp: 3150 },
+  { name: 'Citra Azzahra', xp: 2960 },
+  { name: 'Aditya Mahesa', xp: 2770 },
+  { name: 'Bima Nugraha', xp: 2580 },
+  { name: 'Cekyla Putri', xp: 2390 },
+  { name: 'Rizky Aditya', xp: 2200 },
+  { name: 'Dinda Putri', xp: 2010 },
+  { name: 'Arga Wijaya', xp: 1630 },
+  { name: 'Salsa Nabila', xp: 1440 },
+  { name: 'Fajar Ilham', xp: 1250 },
+  { name: 'Nadira Ayu', xp: 1060 },
 ];
 
 const translations = {
@@ -43,6 +43,10 @@ const translations = {
     recorded: 'Tercatat',
     close: 'Tutup',
     content: 'Konten Liga',
+    seasonBoard: 'Peringkat minggu ini',
+    seasonReset: 'Reset season',
+    promotion: 'Naik ke zona promosi',
+    demotion: 'Turun ke zona demosi',
   },
   en: {
     board: 'Ranking',
@@ -62,6 +66,10 @@ const translations = {
     recorded: 'Recorded',
     close: 'Close',
     content: 'League content',
+    seasonBoard: 'This week ranking',
+    seasonReset: 'Season reset',
+    promotion: 'Promotion zone',
+    demotion: 'Demotion zone',
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -69,8 +77,17 @@ function formatXp(xp: number, locale: Locale) {
   return new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'id-ID').format(xp);
 }
 
+function getDaysUntilSeasonReset() {
+  const now = new Date();
+  const reset = new Date(now);
+  const daysUntilMonday = (8 - now.getDay()) % 7 || 7;
+  reset.setDate(now.getDate() + daysUntilMonday);
+  reset.setHours(0, 0, 0, 0);
+  return Math.max(1, Math.ceil((reset.getTime() - now.getTime()) / 86400000));
+}
+
 function getLocalizedRankName(index: number, locale: Locale) {
-  return translateLegacyText(getLeagueRankName(index), locale);
+  return translateLeagueRankName(index, locale);
 }
 
 function RankBadge({ index, size, locked = false }: { index: number; size: number; locked?: boolean }) {
@@ -228,22 +245,45 @@ export default function Rank() {
         </section>
 
         <div className="liga-ranking-meta">
-          <b>{text.sampleBoard}</b>
+          <b>{text.seasonBoard}</b>
+          <span className="liga-season-reset">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span>{locale === 'en'
+              ? `Resets in ${getDaysUntilSeasonReset()} days`
+              : `Reset ${getDaysUntilSeasonReset()} hari lagi`}</span>
+          </span>
         </div>
 
         <section aria-label={text.board} className="liga-ranking-panel" hidden={activeTab !== 'board'} id="ligaBoardPanel">
           <ol className="liga-ranking-list">
             {leaderboard.map((leader) => (
-              <li className={leader.isUser ? 'is-you' : ''} key={`${leader.name}-${leader.place}`}>
-                <span className="liga-ranking-place">{leader.place}</span>
-                <span aria-hidden="true" className="liga-ranking-avatar">
-                  {leader.name.charAt(0).toUpperCase()}
-                </span>
-                <strong className="liga-ranking-name">
-                  {leader.name}{leader.isUser ? ` · ${locale === 'en' ? 'You' : 'Kamu'}` : ''}
-                </strong>
-                <span className="liga-ranking-xp">{formatXp(leader.xp, locale)} XP</span>
-              </li>
+              <Fragment key={`board-${leader.place}`}>
+                {leader.place === 4 && (
+                  <li className="liga-ranking-divider liga-ranking-divider--promotion" key="promotion-divider">
+                    <span aria-hidden="true">↑</span>
+                    <strong>{text.promotion}</strong>
+                  </li>
+                )}
+                {leader.place === 11 && (
+                  <li className="liga-ranking-divider liga-ranking-divider--demotion" key="demotion-divider">
+                    <span aria-hidden="true">↓</span>
+                    <strong>{text.demotion}</strong>
+                  </li>
+                )}
+                <li className={leader.isUser ? 'is-you' : ''} key={`${leader.name}-${leader.place}`}>
+                  <span className="liga-ranking-place">{leader.place}</span>
+                  <span aria-hidden="true" className="liga-ranking-avatar">
+                    {leader.name.charAt(0).toUpperCase()}
+                  </span>
+                  <strong className="liga-ranking-name">
+                    {leader.name}{leader.isUser ? ` · ${locale === 'en' ? 'You' : 'Kamu'}` : ''}
+                  </strong>
+                  <span className="liga-ranking-xp">{formatXp(leader.xp, locale)} XP</span>
+                </li>
+              </Fragment>
             ))}
           </ol>
         </section>
@@ -309,7 +349,7 @@ export default function Rank() {
                   type="button"
                 >
                   <RankBadge index={index} size={index === progress.index ? 120 : 88} locked={index > progress.index} />
-                  <span>{translateLegacyText(rank.track.name, locale)} {rank.tier}</span>
+                  <span>{translateLeagueTrackName(rank.track.id, locale)} {rank.tier}</span>
                   <small>{index === progress.index ? text.currentPosition : `${formatXp(getLeagueThreshold(index), locale)} XP`}</small>
                 </button>
               ))}

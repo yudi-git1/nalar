@@ -159,7 +159,7 @@ a.button.button-primary:active {
 .feature-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
 .feature-card { min-width: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 24px; min-height: 300px; padding: 24px; overflow: hidden; border: 1px solid #DFE9F6; border-radius: 20px; background: #fff; transition: transform .35s var(--ease-out),box-shadow .35s ease,border-color .35s ease; }
 .feature-card:hover { transform: translateY(-5px); border-color: #C5D9F5; box-shadow: 0 22px 48px rgba(20,57,108,.1); }
-.feature-visual { position: relative; min-width: 0; height: 245px; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: #EDF4FE; }
+.feature-visual { position: relative; min-width: 0; aspect-ratio: 13 / 10; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: #EDF4FE; }
 .feature-copy { min-width: 0; }
 .feature-copy h3 { margin: 0 0 11px; color: var(--color-navy); font-size: 25px; font-weight: 800; letter-spacing: -.045em; }
 .feature-copy p { margin: 0 0 22px; color: var(--color-muted); font-size: 15px; line-height: 1.75; }
@@ -390,7 +390,7 @@ a.button.button-primary:active {
 /* NALAR final responsive polish: preserve image proportions and keep mobile hero focused. */
 .hero h1, .section-heading h2, .method-heading h2, .intro-copy h2, .about-copy h2, .closing-layout h2 { font-family: "Plus Jakarta Sans", sans-serif; }
 .hero-visual img, .intro-art img, .about-image img { max-width: 100%; height: auto; object-fit: contain; }
-.feature-visual > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.feature-visual > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: center; }
 @media (max-width: 620px) {
   .hero { padding-bottom: 48px; }
   .hero-copy { max-width: 100%; padding-bottom: 0; }

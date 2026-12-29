@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useNalarData } from '../data/useNalarData';
+import { t } from '../i18n';
 
 import '../styles/energy-popup.css';
 
@@ -22,6 +24,7 @@ function formatRefillTime(milliseconds: number) {
 }
 
 export default function EnergyPopup() {
+  const locale = useNalarData().settings.language;
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [status, setStatus] = useState(readEnergyStatus);
@@ -97,10 +100,10 @@ export default function EnergyPopup() {
     ? 100
     : Math.max(0, Math.min(100, (status.energy / status.max) * 100));
   const refillLabel = status.isPlus
-    ? 'Energi tanpa batas dengan NALAR Plus.'
+    ? t('energy.plusStatus', locale)
     : status.energy >= status.max
-      ? 'Energi penuh.'
-      : `+1 energi dalam ${formatRefillTime(status.nextRefillInMs)}`;
+      ? t('energy.full', locale)
+      : t('energy.refillIn', locale, { time: formatRefillTime(status.nextRefillInMs) });
   return createPortal(
     <div
       className={`energy-popup-backdrop${isClosing ? ' is-closing' : ''}`}
@@ -110,7 +113,7 @@ export default function EnergyPopup() {
       }}
     >
       <section
-        aria-label="Energi Otak"
+        aria-label={t('energy.title', locale)}
         aria-modal="true"
         className="energy-popup"
         id="energyPopup"
@@ -143,7 +146,9 @@ export default function EnergyPopup() {
         </h2>
         <p className="energy-popup__timer">{refillLabel}</p>
         <div
-          aria-label={status.isPlus ? 'Energi tanpa batas' : `Energi ${status.energy} dari ${status.max}`}
+          aria-label={status.isPlus
+            ? t('energy.unlimited', locale)
+            : t('energy.amount', locale, { energy: status.energy, max: status.max })}
           aria-valuemax={status.max}
           aria-valuemin={0}
           aria-valuenow={status.energy}
@@ -168,13 +173,13 @@ export default function EnergyPopup() {
                   window.nalarData.restoreEnergy(1);
                   window.dispatchEvent(new Event('nalar:energy-change'));
                 } catch (error) {
-                  console.error('Energi belum dapat diperbarui.', error);
-                  window.showToast('Energi belum dapat diperbarui di perangkat ini.');
+                  console.error(t('energy.restoreError', locale), error);
+                  window.showToast(t('energy.restoreUnavailable', locale));
                 }
               }}
               type="button"
             >
-              Ulas materi, +1 energi
+              {t('energy.review', locale)}
             </button>
           )}
           <button
@@ -185,7 +190,7 @@ export default function EnergyPopup() {
             }}
             type="button"
           >
-            Energi ∞ dengan Plus
+            {t('energy.plusButton', locale)}
           </button>
         </div>
       </section>

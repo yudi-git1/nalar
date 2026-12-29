@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom';
 import Button3D from '../../components/Button3D';
 import { buildingNames, type BuildingName } from '../../components/BuildingSprite';
 import { LEARNING_PATH_PROPS } from '../../data/learningPathProps';
+import { getLocalizedNalarDb } from '../../data/nalarDb';
+import { useNalarData } from '../../data/useNalarData';
+import { localizeContent, t } from '../../i18n';
 
 const EMPTY_SNAPSHOT: NalarLearningPathSnapshot = {
   activeChapterId: 1,
@@ -41,6 +44,8 @@ function getNodeIconPath(entry: NalarLearningPathEntry, index: number, boss = fa
 }
 
 export default function LearningPath() {
+  const data = useNalarData();
+  const locale = data.settings.language;
   const [snapshot, setSnapshot] = useState<NalarLearningPathSnapshot>(() =>
     typeof window.getLearningPathSnapshot === 'function'
       ? window.getLearningPathSnapshot()
@@ -84,7 +89,24 @@ export default function LearningPath() {
     };
   }, []);
 
-  const activeChapter = snapshot.chapters.find(
+  const localizedChapters = useMemo(() => {
+    const localizedSnapshot = localizeContent<NalarLearningPathChapter[]>(snapshot.chapters, locale);
+    const contentChapters = getLocalizedNalarDb(locale).chapters;
+    return localizedSnapshot.map((chapter) => {
+      const contentChapter = contentChapters.find((item) => item.id === `bab-${chapter.id}`);
+      if (!contentChapter) return chapter;
+      return {
+        ...chapter,
+        entries: chapter.entries.map((entry) => {
+          const contentLevel = contentChapter.levels.find(
+            (level) => level.id === `bab-${chapter.id}-level-${entry.index + 1}`,
+          );
+          return contentLevel ? { ...entry, title: contentLevel.title } : entry;
+        }),
+      };
+    });
+  }, [snapshot.chapters, locale]);
+  const activeChapter = localizedChapters.find(
     (chapter) => chapter.id === snapshot.activeChapterId,
   );
   const points = useMemo(
@@ -223,7 +245,7 @@ export default function LearningPath() {
     mapScreenOpen && typeof document !== 'undefined'
       ? createPortal(
           <div
-            aria-label="Peta Bab"
+            aria-label={t('learningPath.chapterMap', locale)}
             aria-modal="true"
             className="jalur-map-screen"
             id="map"
@@ -231,7 +253,7 @@ export default function LearningPath() {
           >
             <div className="jalur-map-screen__header">
               <button
-                aria-label="Tutup Peta Bab"
+                aria-label={t('learningPath.closeChapterMap', locale)}
                 className="jalur-map-screen__close"
                 onClick={() => setMapScreenOpen(false)}
                 ref={mapCloseButtonRef}
@@ -241,9 +263,9 @@ export default function LearningPath() {
                   <path d="m6 6 12 12M18 6 6 18" />
                 </svg>
               </button>
-              <h2>Peta Bab</h2>
+              <h2>{t('learningPath.chapterMap', locale)}</h2>
             </div>
-            {snapshot.chapters.map((chapter, index) => (
+            {localizedChapters.map((chapter, index) => (
               <button
                 className="jalur-map-chapter"
                 key={chapter.id}
@@ -252,19 +274,21 @@ export default function LearningPath() {
                 type="button"
               >
                 <span className="jalur-map-chapter__info">
-                  <small>BAB {chapter.id}</small>
+                  <small>{t('learningPath.chapterUpper', locale, { number: chapter.id })}</small>
                   <b>{chapter.title}</b>
                   {chapter.completedCount > 0 ? (
                     <>
                       <span className="jalur-map-chapter__bar">
                         <i style={{ width: `${chapter.progressPercent}%` }} />
                       </span>
-                      <small>{chapter.completedCount}/15 level selesai</small>
+                      <small>{t('learningPath.chapterLevelsCompleted', locale, { count: chapter.completedCount })}</small>
                     </>
                   ) : (
                     <small>{chapter.focus}</small>
                   )}
-                  <em>{chapter.id === snapshot.activeChapterId ? 'Lanjutkan' : 'Lihat bab'}</em>
+                  <em>{chapter.id === snapshot.activeChapterId
+                    ? t('learningPath.continue', locale)
+                    : t('learningPath.viewChapter', locale)}</em>
                 </span>
                 <svg aria-hidden="true" viewBox="-90 -165 180 205">
                   <use
@@ -290,8 +314,12 @@ export default function LearningPath() {
             <div className="jalur-chapter-card__title">
               <span className="jalur-chapter-card__text">
                 <small id="learningPathChapterNumber">
-                  Bab {activeChapter?.id ?? snapshot.activeChapterId}
-                  {activeChapter && !activeChapter.unlocked ? ' · Terkunci' : ''}
+                  {t('learningPath.chapterNumber', locale, {
+                    number: activeChapter?.id ?? snapshot.activeChapterId,
+                  })}
+                  {activeChapter && !activeChapter.unlocked
+                    ? ` · ${t('learningPath.state.locked', locale)}`
+                    : ''}
                 </small>
                 <b id="learningPathChapterTitle">{activeChapter?.title ?? 'Memuat jalur belajar'}</b>
                 <span id="learningPathChapterFocus">{activeChapter?.focus ?? 'Memuat materi...'}</span>
@@ -300,19 +328,24 @@ export default function LearningPath() {
             <Button3D
               aria-controls="map"
               aria-haspopup="dialog"
-              aria-label={`Peta Bab, Bab ${activeChapter?.id ?? snapshot.activeChapterId}`}
+              aria-label={t('learningPath.chapterMapNumber', locale, {
+                number: activeChapter?.id ?? snapshot.activeChapterId,
+              })}
               className="jalur-syllabus-button"
               id="learningPathSyllabusButton"
               onClick={() => window.openSyllabusModal()}
-              title="Peta Bab"
+              title={t('learningPath.chapterMap', locale)}
               variant="secondary"
             >
-              <span>Peta Bab</span>
+              <span>{t('learningPath.chapterMap', locale)}</span>
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
               </svg>
             </Button3D>
-            <span className="jalur-chapter-card__progress" aria-label={`${progressPercent}% selesai`}>
+            <span
+              aria-label={t('learningPath.progressPercent', locale, { percent: progressPercent })}
+              className="jalur-chapter-card__progress"
+            >
               <i style={{ width: `${progressPercent}%` }} />
             </span>
           </div>
@@ -320,7 +353,7 @@ export default function LearningPath() {
 
         {activeChapter && points.length > 0 ? (
           <div
-            aria-label={`Peta belajar Bab ${activeChapter.id}`}
+            aria-label={t('learningPath.chapterMapLabel', locale, { number: activeChapter.id })}
             className="jalur-city"
             id="lvPath"
             onClick={(event) => {
@@ -333,7 +366,10 @@ export default function LearningPath() {
             style={{ aspectRatio: `${MAP_WIDTH} / ${mapHeight}` }}
           >
             <svg
-              aria-label={`Jalur kota Bab ${activeChapter.id}, ${activeChapter.entries.length} level`}
+              aria-label={t('learningPath.cityRouteLabel', locale, {
+                chapter: activeChapter.id,
+                count: activeChapter.entries.length,
+              })}
               className="jalur-city__svg"
               role="group"
               viewBox={`0 0 ${MAP_WIDTH} ${mapHeight}`}
@@ -562,8 +598,16 @@ export default function LearningPath() {
                       ? { face: '#1769E8', side: '#0E4CAE', icon: '#FFFFFF' }
                       : { face: '#FFFFFF', side: '#B4C0D6', icon: '#AFBBD1' };
                 const isBoss = activeChapter.id === 1 && entry.exam;
-                const label = isBoss ? 'Boss Bab' : entry.exam ? 'Ujian Bab' : entry.simulated ? 'Simulasi' : `Level ${index + 1}`;
-                const title = entry.simulated ? 'Konten simulasi belum tersedia' : entry.title;
+                const label = isBoss
+                  ? t('learningPath.bossLabel', locale)
+                  : entry.exam
+                    ? t('learningPath.examLabel', locale)
+                    : entry.simulated
+                      ? t('learningPath.simulationLabel', locale)
+                      : t('learningPath.levelLabel', locale, { number: index + 1 });
+                const title = entry.simulated
+                  ? t('learningPath.state.simulationUnavailable', locale)
+                  : entry.title;
                 const selected = index === selectedNodeIndex;
                 return (
                   <g key={`${activeChapter.id}-${index}`}>
@@ -577,7 +621,11 @@ export default function LearningPath() {
                     />
                     <g
                       aria-disabled={status === 'locked' || entry.simulated || !entry.quizKey}
-                      aria-label={`${label}: ${title}. ${status === 'complete' ? 'Selesai' : status === 'current' ? 'Mulai di sini' : 'Terkunci'}`}
+                      aria-label={`${label}: ${title}. ${status === 'complete'
+                        ? t('learningPath.state.complete', locale)
+                        : status === 'current'
+                          ? t('learningPath.state.startHere', locale)
+                          : t('learningPath.state.locked', locale)}`}
                       className={`jalur-node ${status === 'complete' ? 'is-complete' : status === 'current' ? 'is-current' : 'is-locked'}${selected ? ' is-selected' : ''}`}
                       data-node-index={index}
                       onClick={(event) => {
@@ -597,19 +645,6 @@ export default function LearningPath() {
                       role="button"
                       tabIndex={0}
                     >
-                      {status === 'current' && (
-                        <g transform={`translate(${point.x}, ${point.y - 54})`}>
-                          <g className="jalur-node__pin">
-                            <path
-                              d="M0 25s-20-18-20-34a20 20 0 1 1 40 0C20 7 0 25 0 25Z"
-                              fill="#FFAE36"
-                              stroke="#FFFFFF"
-                              strokeWidth="3"
-                            />
-                            <circle cy="-9" fill="#FFFFFF" r="6" />
-                          </g>
-                        </g>
-                      )}
                       <ellipse
                         cx={point.x}
                         cy={point.y + 14}
@@ -659,17 +694,21 @@ export default function LearningPath() {
                   if (node) node.style.top = `${((selectedPoint.y + 30) / mapHeight) * 100}%`;
                 }}
               >
-                <b>{selectedNode.simulated ? 'Konten simulasi belum tersedia' : selectedNode.title}</b>
+                <b>{selectedNode.simulated ? t('learningPath.state.simulationUnavailable', locale) : selectedNode.title}</b>
                 <small>
-                  Bab {activeChapter.id}                   · {selectedNode.exam
-                    ? activeChapter.id === 1 ? 'Boss Bab' : 'Ujian Bab'
-                    : `Level ${(selectedNodeIndex ?? 0) + 1} dari 15`}
+                  {selectedNode.exam
+                    ? t('learningPath.examPosition', locale, { chapter: activeChapter.id })
+                    : t('learningPath.levelPosition', locale, {
+                      chapter: activeChapter.id,
+                      level: (selectedNodeIndex ?? 0) + 1,
+                      count: activeChapter.entries.length,
+                    })}
                 </small>
                 {selectedNode.simulated && (
-                  <p>Slot simulasi; materi pelajaran belum tersedia.</p>
+                  <p>{t('learningPath.state.simulationSlot', locale)}</p>
                 )}
                 {!selectedNode.simulated && !selectedNode.quizKey && (
-                  <p>Tantangan ini belum memiliki materi pelajaran aktif.</p>
+                  <p>{t('learningPath.state.challengeUnavailable', locale)}</p>
                 )}
                 <button
                   aria-disabled={selectedNode.state === 'locked' || selectedNode.simulated || !selectedNode.quizKey}
@@ -678,15 +717,15 @@ export default function LearningPath() {
                   type="button"
                 >
                   {selectedNode.state === 'locked'
-                    ? 'Terkunci'
+                    ? t('learningPath.state.locked', locale)
                     : selectedNode.simulated || !selectedNode.quizKey
-                      ? 'Belum tersedia'
+                      ? t('learningPath.state.unavailable', locale)
                       : selectedNode.state === 'complete'
-                        ? 'Ulangi'
-                        : 'Mulai'}
+                        ? t('learningPath.state.replay', locale)
+                        : t('learningPath.state.start', locale)}
                 </button>
                 <button
-                  aria-label="Tutup detail level"
+                  aria-label={t('learningPath.closeNodeDetails', locale)}
                   className="jalur-node-popover__close"
                   onClick={closeNode}
                   type="button"

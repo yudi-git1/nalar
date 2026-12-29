@@ -287,8 +287,6 @@
       learningMode: storedSettings.learningMode,
       audioEnabled: storedSettings.audioEnabled
     };
-    const localizedTextState = new WeakMap();
-    const localizedAttributeState = new WeakMap();
     let appSettings = loadAppSettings();
     let selectedSettingsLanguage = appSettings.language;
 
@@ -303,43 +301,22 @@
       };
     }
 
+    function visibleProfileName(name) {
+      return name === 'Pengguna NALAR'
+        ? window.nalarI18n.t('profile.defaultName', appSettings.language)
+        : name;
+    }
+
+    function visibleProfileBio(bio) {
+      return typeof bio === 'string' && bio
+        ? bio
+        : window.nalarI18n.t('profile.emptyBio', appSettings.language);
+    }
+
     function applyAppLanguage() {
-      const english = appSettings.language === 'en';
-      document.getElementById('appView').lang = english ? 'en' : 'id';
-      function translate(value) {
-        return window.nalarI18n.translateLegacyText(value, appSettings.language);
-      }
-      const walker = document.createTreeWalker(document.getElementById('appView'), NodeFilter.SHOW_TEXT);
-      let node;
-      while ((node = walker.nextNode())) {
-        if (node.parentElement && node.parentElement.closest('[data-no-translate="true"]')) continue;
-        const current = node.nodeValue || '';
-        let state = localizedTextState.get(node);
-        if (!state) state = { source: current, rendered: current };
-        else if (current !== state.rendered) state.source = current;
-        const rendered = translate(state.source);
-        state.rendered = rendered;
-        localizedTextState.set(node, state);
-        if (current !== rendered) node.nodeValue = rendered;
-      }
-      document.getElementById('appView').querySelectorAll('[placeholder], [aria-label], [title]').forEach(function (element) {
-        let state = localizedAttributeState.get(element);
-        if (!state) {
-          state = new Map();
-          localizedAttributeState.set(element, state);
-        }
-        ['placeholder', 'aria-label', 'title'].forEach(function (attribute) {
-          const current = element.getAttribute(attribute);
-          if (!current) return;
-          let valueState = state.get(attribute);
-          if (!valueState) valueState = { source: current, rendered: current };
-          else if (current !== valueState.rendered) valueState.source = current;
-          const rendered = translate(valueState.source);
-          valueState.rendered = rendered;
-          state.set(attribute, valueState);
-          if (current !== rendered) element.setAttribute(attribute, rendered);
-        });
-      });
+      const appView = document.getElementById('appView');
+      if (appView) appView.lang = appSettings.language;
+      window.nalarI18n.setLocale(appSettings.language);
     }
 
     function persistAppSettings() {
@@ -371,6 +348,7 @@
       if (languageChanged) {
         selectedSettingsLanguage = state.settings.language;
         if (typeof applyAppLanguage === 'function') applyAppLanguage();
+        if (typeof renderLearningPath === 'function') renderLearningPath();
       }
     });
 
@@ -397,10 +375,11 @@
         segment.style.setProperty('--x', appSettings.learningMode === 'independent' ? '100%' : '0%');
       });
       if (audio) audio.setAttribute('aria-pressed', String(appSettings.audioEnabled));
-      if (preview) preview.textContent = appSettings.displayName;
-      if (profileName) profileName.textContent = appSettings.displayName;
-      if (profileFallback) profileFallback.textContent = appSettings.displayName.charAt(0).toUpperCase();
-      if (topProfileFallback) topProfileFallback.textContent = appSettings.displayName.charAt(0).toUpperCase();
+      const visibleName = visibleProfileName(appSettings.displayName);
+      if (preview) preview.textContent = visibleName;
+      if (profileName) profileName.textContent = visibleName;
+      if (profileFallback) profileFallback.textContent = visibleName.charAt(0).toUpperCase();
+      if (topProfileFallback) topProfileFallback.textContent = visibleName.charAt(0).toUpperCase();
       applyAppLanguage();
     }
 
@@ -429,13 +408,14 @@
       });
       persistAppSettings();
       const preview = document.getElementById('settingsDisplayNamePreview');
-      if (preview) preview.textContent = appSettings.displayName;
+      const visibleName = visibleProfileName(appSettings.displayName);
+      if (preview) preview.textContent = visibleName;
       const profileName = document.getElementById('profileDisplayName');
       const profileFallback = document.getElementById('profileAvatarFallback');
       const topProfileFallback = document.getElementById('topProfileAvatarFallback');
-      if (profileName) profileName.textContent = appSettings.displayName;
-      if (profileFallback) profileFallback.textContent = appSettings.displayName.charAt(0).toUpperCase();
-      if (topProfileFallback) topProfileFallback.textContent = appSettings.displayName.charAt(0).toUpperCase();
+      if (profileName) profileName.textContent = visibleName;
+      if (profileFallback) profileFallback.textContent = visibleName.charAt(0).toUpperCase();
+      if (topProfileFallback) topProfileFallback.textContent = visibleName.charAt(0).toUpperCase();
       applyAppLanguage();
       renderLearningPath();
       renderStreakCalendar();
@@ -481,9 +461,19 @@
       renderSettingsLanguageOptions();
     }
 
+    function setModalCloseLabel(locale) {
+      const closeButton = document.querySelector('#appModalContent [data-bottom-sheet-close]');
+      if (closeButton) {
+        closeButton.setAttribute('aria-label', window.nalarI18n.t('common.close', locale));
+      }
+    }
+
     function showSettingsSheet(title, body) {
+      const locale = window.nalarData.getSnapshot().settings.language;
       openModal(title, body +
-        '<button type="button" class="nalar-modal-secondary w-full" onclick="closeSettingsSheet()">Tutup</button>');
+        '<button type="button" class="nalar-modal-secondary w-full" onclick="closeSettingsSheet()">'
+        + window.nalarI18n.t('common.close', locale) + '</button>');
+      setModalCloseLabel(locale);
     }
 
     function closeSettingsSheet() {
@@ -524,8 +514,11 @@
     }
 
     function openSettingsAbout() {
-      showSettingsSheet('Tentang NALAR',
-        '<p><b>' + window.nalarBrandTagline + '.</b></p><p>Platform latihan literasi informasi dan berpikir kritis.</p><p class="mut">Versi 5.0.0</p>');
+      const locale = window.nalarData.getSnapshot().settings.language;
+      showSettingsSheet(window.nalarI18n.t('settings.about', locale),
+        '<p><b>' + window.nalarBrandTagline + '.</b></p><p>'
+          + window.nalarI18n.t('settings.aboutDescription', locale) + '</p><p class="mut">'
+          + window.nalarI18n.t('settings.version', locale, { version: '5.0.0' }) + '</p>');
     }
 
     function setAppLanguage(language) {
@@ -552,14 +545,24 @@
     }
 
     function openAboutModal() {
-      openModal('NALAR · v5.0.0',
-        '<p class="text-main font-extrabold mb-2">' + window.nalarBrandTagline + '.</p><p class="text-sub mb-4">Platform latihan literasi informasi dan berpikir kritis. Versi 5.0.0.</p><button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Tutup</button>');
+      const locale = window.nalarData.getSnapshot().settings.language;
+      openModal(window.nalarI18n.t('settings.about', locale),
+        '<p class="text-main font-extrabold mb-2">' + window.nalarBrandTagline + '.</p><p class="text-sub mb-4">'
+          + window.nalarI18n.t('settings.aboutDescription', locale) + ' '
+          + window.nalarI18n.t('settings.version', locale, { version: '5.0.0' }) + '</p>'
+          + '<button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">'
+          + window.nalarI18n.t('common.close', locale) + '</button>');
+      setModalCloseLabel(locale);
     }
 
     function openHelpModal() {
-      openModal('Ada yang bisa dibantu?',
-        '<p class="text-sub mb-4">Butuh bantuan? Hubungi <a class="text-[#1769E8] font-extrabold underline" href="mailto:bantuan@nalar.id">bantuan@nalar.id</a>.</p>' +
-        '<button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Tutup</button>');
+      const locale = window.nalarData.getSnapshot().settings.language;
+      openModal(window.nalarI18n.t('settings.helpTitle', locale),
+        '<p class="text-sub mb-4">' + window.nalarI18n.t('settings.helpIntro', locale)
+          + ' <a class="text-[#1769E8] font-extrabold underline" href="mailto:bantuan@nalar.id">bantuan@nalar.id</a>.</p>'
+          + '<button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">'
+          + window.nalarI18n.t('common.close', locale) + '</button>');
+      setModalCloseLabel(locale);
     }
 
     async function shareProfile() {
@@ -618,21 +621,20 @@
       });
       if (hasSession) {
         const displayName = profile && profile.display_name ? profile.display_name : appSettings.displayName;
-        if (profileBioNode) profileBioNode.textContent = profile && typeof profile.bio === 'string' && profile.bio
-          ? profile.bio
-          : 'Belum ada bio.';
+        const visibleName = visibleProfileName(displayName);
+        if (profileBioNode) profileBioNode.textContent = visibleProfileBio(profile && profile.bio);
         if (displayName) {
           appSettings.displayName = displayName;
           if (nameField) nameField.value = displayName;
-          if (preview) preview.textContent = displayName;
-          if (profileNameNode) profileNameNode.textContent = displayName;
-          if (profileFallback) profileFallback.textContent = displayName.charAt(0).toUpperCase();
+          if (preview) preview.textContent = visibleName;
+          if (profileNameNode) profileNameNode.textContent = visibleName;
+          if (profileFallback) profileFallback.textContent = visibleName.charAt(0).toUpperCase();
         }
         if (status) status.textContent = session.user.email || 'Akun tersambung';
         if (description) description.textContent = 'Kelola sesi lokal dan data di browser ini.';
         if (syncStatus) syncStatus.textContent = 'Sesi lokal aktif. Preferensi tersimpan di browser ini.';
       } else {
-        if (profileBioNode) profileBioNode.textContent = 'Belum ada bio.';
+        if (profileBioNode) profileBioNode.textContent = visibleProfileBio('');
         if (status) status.textContent = window.nalarCloud && window.nalarCloud.isConfigured()
           ? 'Mode lokal · belum masuk'
           : 'Mode lokal · cloud belum dikonfigurasi';
@@ -643,7 +645,7 @@
           ? 'Preferensi tersimpan di browser ini.'
           : 'Semua preferensi tersimpan di browser ini.';
       }
-      if (topProfileFallback) topProfileFallback.textContent = appSettings.displayName.charAt(0).toUpperCase();
+      if (topProfileFallback) topProfileFallback.textContent = visibleProfileName(appSettings.displayName).charAt(0).toUpperCase();
       syncDefaultProfileAvatarPicker();
       applySavedProfileAvatar();
       applyAppLanguage();
@@ -1033,7 +1035,13 @@
       modal.getBoundingClientRect();
       modal.classList.add('is-open');
       const closeButton = modal.querySelector('#appModalContent [data-bottom-sheet-close]');
-      if (closeButton) closeButton.focus();
+      if (closeButton) {
+        closeButton.setAttribute(
+          'aria-label',
+          window.nalarI18n.t('common.close', window.nalarData.getSnapshot().settings.language),
+        );
+        closeButton.focus();
+      }
     }
 
     function closeModal() {
@@ -1468,10 +1476,18 @@
       const title = document.getElementById('learningPathChapterTitle');
       const focus = document.getElementById('learningPathChapterFocus');
       const syllabusButton = document.getElementById('learningPathSyllabusButton');
-      if (titleNumber) titleNumber.textContent = 'Bab ' + chapter.id + (isChapterUnlocked(chapter.id) ? '' : ' · Terkunci');
-      if (title) title.textContent = chapter.title;
-      if (focus) focus.textContent = chapter.focus;
-      if (syllabusButton) syllabusButton.setAttribute('aria-label', 'Peta Bab ' + chapter.id);
+      if (titleNumber) {
+        titleNumber.textContent = window.nalarI18n.t('learningPath.chapterNumber', appSettings.language, { number: chapter.id })
+          + (isChapterUnlocked(chapter.id) ? '' : ' · ' + window.nalarI18n.t('learningPath.state.locked', appSettings.language));
+      }
+      if (title) title.textContent = window.nalarI18n.legacyText(chapter.title, appSettings.language);
+      if (focus) focus.textContent = window.nalarI18n.legacyText(chapter.focus, appSettings.language);
+      if (syllabusButton) {
+        syllabusButton.setAttribute(
+          'aria-label',
+          window.nalarI18n.t('learningPath.chapterMapNumber', appSettings.language, { number: chapter.id }),
+        );
+      }
       window.dispatchEvent(new CustomEvent('nalar:learning-path-updated', {
         detail: getLearningPathSnapshot()
       }));
@@ -1557,23 +1573,26 @@
 
     function renderProfileRank() {
       const progress = getLigaRankProgress();
+      const locale = window.nalarData.getSnapshot().settings.language;
+      const numberLocale = locale === 'en' ? 'en-US' : 'id-ID';
       const rankName = document.getElementById('profileRankName');
       const xpFill = document.getElementById('profileXpFill');
       const xpStatus = document.getElementById('profileXpStatus');
       const xpNext = document.getElementById('profileXpNext');
-      if (rankName) rankName.textContent = getLigaRankName(progress.index);
+      if (rankName) rankName.textContent = window.nalarI18n.translateLeagueRankName(progress.index, locale);
       if (window.nalarBadges) {
         const badgeMarkup = window.nalarBadges.getRankBadgeMarkup(ligaRankTracks[progress.track].id, progress.tier + 1, 48);
         window.dispatchEvent(new CustomEvent('nalar:profile-rank-updated', { detail: { badgeMarkup: badgeMarkup } }));
       }
       if (xpFill) xpFill.style.width = Math.min(100, progress.have / progress.need * 100) + '%';
       if (xpStatus) {
-        xpStatus.textContent = progress.have.toLocaleString('id-ID') + ' / ' + progress.need.toLocaleString('id-ID') + ' XP';
+        xpStatus.textContent = progress.have.toLocaleString(numberLocale) + ' / ' + progress.need.toLocaleString(numberLocale) + ' XP';
       }
       if (xpNext) {
         xpNext.textContent = progress.index < 24
-          ? (progress.need - progress.have).toLocaleString('id-ID') + ' XP lagi ke ' + getLigaRankName(progress.index + 1)
-          : 'Rank tertinggi';
+          ? (progress.need - progress.have).toLocaleString(numberLocale) + ' ' + window.nalarI18n.t('profile.xpToNext', locale) + ' '
+            + window.nalarI18n.translateLeagueRankName(progress.index + 1, locale)
+          : window.nalarI18n.t('profile.highestRank', locale);
       }
     }
 

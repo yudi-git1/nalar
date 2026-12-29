@@ -2,6 +2,67 @@ import type { Locale } from '../data/types';
 
 // ===== NALAR ? i18n ? Teks runtime lama =====
 export const LEGACY_ENGLISH_MESSAGES = [
+  { id: "Cara menyelidiki", en: "How to investigate" },
+  { id: "Simpulkan secukupnya", en: "Draw a limited conclusion" },
+  { id: "Belum cukup bukti", en: "Not enough evidence" },
+  { id: "adalah kesimpulan yang sah.", en: "is a valid conclusion." },
+  { id: "Misi Detektif", en: "Detective Mission" },
+  { id: "Bedah Informasi", en: "Analyze Information" },
+  { id: "Periksa Sumber", en: "Check Sources" },
+  { id: "Uji Bukti", en: "Test Evidence" },
+  { id: "Susun Argumen", en: "Build an Argument" },
+  { id: "Simulasi Kasus", en: "Case Simulation" },
+  { id: "Materi", en: "Material" },
+  { id: "Kenalan dengan klaim", en: "Getting to Know Claims" },
+  { id: "Klaim adalah pernyataan yang diajukan sebagai benar.", en: "A claim is a statement presented as true." },
+  { id: "Pisahkan ketiganya sebelum menilai sebuah pesan.", en: "Separate the three before evaluating a message." },
+  { id: "Pisahkan apa yang diklaim, apa yang sudah diketahui, dan apa yang belum.", en: "Separate what is claimed, what is known, and what is still unknown." },
+  { id: "Semua orang bilang begitu, jadi pasti benar.", en: "Everyone says it, so it must be true." },
+  { id: "Belum tentu", en: "Not necessarily" },
+  { id: "Setuju", en: "Agree" },
+  { id: "Mana yang menyatakan klaim?", en: "Which statement makes a claim?" },
+  { id: "Baca dan tandai", en: "Read and mark" },
+  { id: "Percaya atau cek?", en: "Trust or check?" },
+  { id: "Obrolan", en: "Conversation" },
+  { id: "Tebak dulu", en: "Guess first" },
+  { id: "Pilih banyak", en: "Select multiple" },
+  { id: "Sambungkan", en: "Connect" },
+  { id: "Susun urutan", en: "Arrange in order" },
+  { id: "Kelompokkan", en: "Group" },
+  { id: "Pilih jawaban", en: "Choose an answer" },
+  { id: "Lanjutkan", en: "Continue" },
+  { id: "Keluar level", en: "Exit level" },
+  { id: "Contoh buatan", en: "Made-up example" },
+  { id: "Grup warga · air keruh", en: "Neighborhood group · cloudy water" },
+  { id: "Kembali ke soal", en: "Back to questions" },
+  { id: "Tutup cerita", en: "Close story" },
+  { id: "Urutan yang sudah disusun", en: "The arranged sequence" },
+  { id: "dipasangkan", en: "matched" },
+  { id: "Energi Otak habis", en: "Brain Energy is depleted" },
+  { id: "Untuk melanjutkan level, buka NALAR Plus. Kamu juga bisa keluar dan kembali ke jalur.", en: "To continue the level, unlock NALAR Plus. You can also exit and return to the path." },
+  { id: "Coba lagi", en: "Try again" },
+  { id: "Lanjut", en: "Continue" },
+  { id: "Periksa pilihan", en: "Check choices" },
+  { id: "Perbaiki jawaban", en: "Fix answer" },
+  { id: "Pilih satu kartu yang paling sesuai untuk tiap tingkat.", en: "Choose the card that best fits each level." },
+  { id: "Pilih kartu", en: "Choose a card" },
+  { id: "Periksa susunan", en: "Check arrangement" },
+  { id: "Perbaiki susunan", en: "Fix arrangement" },
+  { id: "Periksa posisi kartu ini.", en: "Check this card's position." },
+  { id: "Tingkat tersusun.", en: "The levels are arranged." },
+  { id: "Tutup gameplay", en: "Close gameplay" },
+  { id: "Latihan selesai!", en: "Practice complete!" },
+  { id: "Materi untuk mode ini tidak dapat dimuat.", en: "The material for this mode could not be loaded." },
+  { id: "Mulai bermain", en: "Start playing" },
+  { id: "Nanti saja", en: "Maybe later" },
+  { id: "terkunci untuk pengguna gratis.", en: "is locked for free users." },
+  { id: "Aktifkan NALAR Plus untuk membuka mode ini.", en: "Activate NALAR Plus to unlock this mode." },
+  { id: "Lihat NALAR Plus", en: "View NALAR Plus" },
+  { id: "Memuat jalur belajar...", en: "Loading the learning path..." },
+  { id: "Konten simulasi belum tersedia", en: "Simulation content is not available yet" },
+  { id: "Slot simulasi; materi pelajaran belum tersedia.", en: "Simulation slot; lesson material is not available." },
+  { id: "Tantangan ini belum memiliki materi pelajaran aktif.", en: "This challenge does not have active lesson material." },
+  { id: "Tutup detail level", en: "Close level details" },
   { id: "Coba semua 6 mode Lab tanpa batas energi.", en: "Try all 6 Lab modes with unlimited energy." },
   { id: "Jelajahi NALAR Plus", en: "Explore NALAR Plus" },
   { id: "Selamat Datang", en: "Welcome" },
@@ -382,23 +443,12 @@ export const LEGACY_ENGLISH_MESSAGES = [
   { id: "Ujian Akhir Jalur", en: "Final Path Exam" },
 ] as const satisfies readonly { id: string; en: string }[];
 
-const orderedLegacyMessages = [...LEGACY_ENGLISH_MESSAGES]
-  .map((message, index) => ({ ...message, index }))
-  .sort((left, right) => right.id.length - left.id.length);
+const exactLegacyMessages = new Map<string, string>(
+  LEGACY_ENGLISH_MESSAGES.map(({ id, en }) => [id, en]),
+);
 
-export function translateLegacyText(value: string, locale: Locale): string {
+export function translateExactLegacyMessage(value: string, locale: Locale): string {
   if (locale === 'id') return value;
-  let text = value;
-  const pending: Array<[string, string]> = [];
-  orderedLegacyMessages.forEach((message) => {
-    const marker = '__NALAR_I18N_' + message.index + '__';
-    if (text.includes(message.id)) {
-      text = text.split(message.id).join(marker);
-      pending.push([marker, message.en]);
-    }
-  });
-  pending.forEach(([marker, translation]) => {
-    text = text.split(marker).join(translation);
-  });
-  return text;
+  const translation = exactLegacyMessages.get(value);
+  return translation || value;
 }

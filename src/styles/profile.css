@@ -802,12 +802,15 @@
 }
 
 #view-profil .profile-achievement-strip {
-  display: flex;
+  display: grid;
+  grid-auto-columns: 78px;
+  grid-auto-flow: column;
+  grid-template-rows: 78px;
   gap: 10px;
   margin: 0 -16px;
   overflow-x: auto;
-  padding: 2px 16px 10px;
-  scroll-snap-type: x mandatory;
+  padding: 2px 16px 12px;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
 
@@ -819,9 +822,10 @@
   display: grid;
   justify-items: center;
   align-content: center;
-  flex: 0 0 78px;
-  gap: 6px;
-  padding: 4px 2px;
+  width: 78px;
+  min-height: 78px;
+  gap: 3px;
+  padding: 2px;
   border: 0;
   border-radius: 14px;
   background: transparent;
@@ -835,9 +839,9 @@
 #view-profil .profile-achievement-icon,
 #view-profil .profile-achievement-fallback {
   display: block;
-  width: 62px;
-  height: 62px;
-  flex: 0 0 62px;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
 }
 
 #view-profil .profile-achievement-icon .vector-badge,

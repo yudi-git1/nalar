@@ -720,13 +720,6 @@
   gap: 16px;
 }
 
-.lab-material__progress {
-  margin: 0;
-  color: #5B6B88;
-  font-size: 12px;
-  font-weight: 800;
-}
-
 .lab-material article {
   padding: 17px;
   border: 2px solid #E2E8F3;

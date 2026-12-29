@@ -1,6 +1,19 @@
 // ===== NALAR · Data — Entitas lokal akun dan progres =====
 export type Locale = 'id' | 'en';
 
+export type BilingualDataSource<T> =
+  T extends readonly (infer Item)[]
+    ? BilingualDataSource<Item>[]
+    : T extends { id: string; number: number }
+      ? Omit<{ [Key in keyof T]: BilingualDataSource<T[Key]> }, 'id' | 'number'> & { id?: string; number?: number; en?: string }
+      : T extends { id: string }
+      ? Omit<{ [Key in keyof T]: BilingualDataSource<T[Key]> }, 'id'> & { id?: string; en?: string }
+      : T extends { number: number }
+        ? Omit<{ [Key in keyof T]: BilingualDataSource<T[Key]> }, 'number'> & { number?: number; en?: string }
+        : T extends object
+          ? { [Key in keyof T]: BilingualDataSource<T[Key]> }
+          : T;
+
 export interface User {
   id: string;
   email: string;
@@ -45,7 +58,6 @@ export interface Energy {
 
 export interface Settings {
   language: Locale;
-  legalLanguage: Locale;
   notifications: boolean;
   learningMode: 'guided' | 'independent';
   audioEnabled: boolean;
@@ -235,6 +247,7 @@ export type GameplayQuestion =
     });
 
 export interface GameplayLevelData {
+  id: string;
   number: number;
   title: string;
   reading: string;

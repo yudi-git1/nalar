@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import BottomSheet from '../components/BottomSheet';
-import { getLeagueProgress, getLeagueRankName, LEAGUE_TRACKS } from '../data/league';
+import { getLeagueProgress, LEAGUE_TRACKS } from '../data/league';
 import { getCurrentStreak } from '../data/storage';
 import { useNalarData } from '../data/useNalarData';
-import { t, type TranslationKey } from '../i18n';
+import { t, translateLeagueRankName, type TranslationKey } from '../i18n';
 
 type ProfileAchievement = {
   id: string;
@@ -50,6 +50,9 @@ export default function Profile() {
   const data = useNalarData();
   const locale = data.settings.language;
   const bio = data.profile.bio;
+  const displayName = data.profile.displayName === 'Pengguna NALAR'
+    ? t('profile.defaultName', locale)
+    : data.profile.displayName || t('profile.defaultName', locale);
   const currentStreak = getCurrentStreak(data.streak.activityDates);
   const achievements = getProfileAchievements(data, currentStreak);
   const rankProgress = getLeagueProgress(data.xp.total);
@@ -134,7 +137,7 @@ export default function Profile() {
         <section className="profile-card">
           <div className="profile-top">
             <div className="profile-avatar-wrap">
-              <div className="profile-avatar-fallback" id="profileAvatarFallback">{data.profile.displayName.charAt(0).toUpperCase() || 'N'}</div>
+              <div className="profile-avatar-fallback" id="profileAvatarFallback">{displayName.charAt(0).toUpperCase() || 'N'}</div>
               <img alt={t('profile.photoAlt', locale)} className="profile-avatar-image" id="profileAvatarImage" />
               <button aria-label={t('profile.changePhoto', locale)} className="profile-avatar-camera" id="avatarButton" onClick={() => window.openProfileAvatarDialog()} type="button">
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13.5" r="3" /></svg>
@@ -142,7 +145,7 @@ export default function Profile() {
               <input accept="image/*" hidden id="profilePhotoInput" onChange={(event) => window.uploadProfilePhoto?.(event.nativeEvent)} type="file" />
             </div>
             <div className="profile-identity">
-              <h2 id="profileDisplayName">{data.profile.displayName || 'Pengguna NALAR'}</h2>
+              <h2 id="profileDisplayName">{displayName}</h2>
               <button
                 aria-expanded={isBioEditorOpen}
                 aria-haspopup="dialog"
@@ -192,13 +195,13 @@ export default function Profile() {
           />
           <div className="pg-body">
             <div className="pg-row">
-              <strong>{t('profile.league', locale)} <span id="profileRankName">{getLeagueRankName(rankProgress.index)}</span></strong>
+              <strong>{t('profile.league', locale)} <span id="profileRankName">{translateLeagueRankName(rankProgress.index, locale)}</span></strong>
               <b id="profileXpStatus">{formatNumber(data.xp.total)} XP</b>
             </div>
             <div className="profile-xp-track"><i id="profileXpFill" style={{ width: `${Math.min(100, (rankProgress.have / rankProgress.need) * 100)}%` }} /></div>
             <small id="profileXpNext">
               {rankProgress.index < 24
-                ? `${formatNumber(nextRankXp)} ${t('profile.xpToNext', locale)} ${getLeagueRankName(rankProgress.index + 1)}`
+                ? `${formatNumber(nextRankXp)} ${t('profile.xpToNext', locale)} ${translateLeagueRankName(rankProgress.index + 1, locale)}`
                 : t('profile.highestRank', locale)}
             </small>
           </div>

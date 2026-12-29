@@ -1,8 +1,13 @@
 import { getCurrentStreak } from '../data/storage';
 import { useNalarData } from '../data/useNalarData';
+import { t } from '../i18n';
 
 export default function AppHeader() {
   const data = useNalarData();
+  const locale = data.settings.language;
+  const displayName = data.profile.displayName === 'Pengguna NALAR'
+    ? t('profile.defaultName', locale)
+    : data.profile.displayName || t('profile.defaultName', locale);
   const currentStreak = getCurrentStreak(data.streak.activityDates);
   return (
     <header id="topStatusBar" className="nalar-app-header">
@@ -15,7 +20,7 @@ export default function AppHeader() {
         type="button"
       >
         <span className="nalar-app-header__avatar">
-          <span id="topProfileAvatarFallback">{data.profile.displayName.charAt(0).toUpperCase() || 'N'}</span>
+          <span id="topProfileAvatarFallback">{displayName.charAt(0).toUpperCase() || 'N'}</span>
           <img alt="" id="topProfileAvatarImage" />
         </span>
       </button>

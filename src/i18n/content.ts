@@ -1,0 +1,65 @@
+import type { Locale } from '../data/types';
+import type { BilingualDataSource } from '../data/types';
+import { translateExactLegacyMessage } from './legacy';
+
+const NON_TRANSLATABLE_KEYS = new Set(['id', 'en', 'state', 'type', 'activity', 'quizKey']);
+
+type Variant = { locale: Locale; id: string; value: Record<string, unknown> };
+
+function getVariant(value: unknown): Variant | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  if (typeof record.id === 'string' && typeof record.en !== 'string') {
+    return { locale: 'id', id: record.id, value: record };
+  }
+  if (typeof record.en === 'string' && typeof record.id !== 'string') {
+    return { locale: 'en', id: record.en, value: record };
+  }
+  return undefined;
+}
+
+function translateTree(value: unknown, locale: Locale): unknown {
+  if (typeof value === 'string') return translateExactLegacyMessage(value, locale);
+  if (Array.isArray(value)) {
+    const variantsById = new Map<string, Variant[]>();
+    value.forEach((item) => {
+      const variant = getVariant(item);
+      if (!variant) return;
+      const variants = variantsById.get(variant.id) ?? [];
+      variants.push(variant);
+      variantsById.set(variant.id, variants);
+    });
+
+    const emitted = new Set<string>();
+    return value.flatMap((item) => {
+      const variant = getVariant(item);
+      if (!variant) return [translateTree(item, locale)];
+
+      const variants = variantsById.get(variant.id) ?? [];
+      const idVariant = variants.find((candidate) => candidate.locale === 'id');
+      const enVariant = variants.find((candidate) => candidate.locale === 'en');
+      if (!idVariant || !enVariant) return [translateTree(item, locale)];
+      if (emitted.has(variant.id)) return [];
+      emitted.add(variant.id);
+
+      const base = idVariant.value;
+      const localized = (locale === 'en' ? enVariant : idVariant).value;
+      const merged: Record<string, unknown> = { ...base, ...localized, id: variant.id };
+      delete merged.en;
+      return [translateTree(merged, locale)];
+    });
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, child]) => [
+        key,
+        NON_TRANSLATABLE_KEYS.has(key) ? child : translateTree(child, locale),
+      ]),
+    );
+  }
+  return value;
+}
+
+export function localizeContent<T>(content: BilingualDataSource<T>, locale: Locale): T {
+  return translateTree(content, locale) as T;
+}

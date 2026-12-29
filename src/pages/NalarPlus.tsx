@@ -1,30 +1,75 @@
 import { useEffect, useState } from 'react';
+import { useNalarData } from '../data/useNalarData';
+import { t, type TranslationKey } from '../i18n';
 
-const plans = [
-  { name: '1 bulan', duration: '1 Bulan', monthly: 'Rp29.000', total: 'Rp29.000', saving: '' },
-  { name: '3 bulan', duration: '3 Bulan', monthly: 'Rp26.333', total: 'Rp79.000', saving: 'Hemat 9%' },
-  { name: '12 bulan', duration: '12 Bulan', monthly: 'Rp20.750', total: 'Rp249.000', saving: 'Hemat 28%' },
+type PlusPlan = {
+  id: string;
+  nameKey: TranslationKey;
+  durationKey: TranslationKey;
+  monthly: string;
+  total: string;
+  savingKey: TranslationKey | null;
+};
+
+const plans: PlusPlan[] = [
+  {
+    id: 'one-month',
+    nameKey: 'plus.plan.oneMonth',
+    durationKey: 'plus.duration.oneMonth',
+    monthly: 'Rp29.000',
+    total: 'Rp29.000',
+    savingKey: null,
+  },
+  {
+    id: 'three-months',
+    nameKey: 'plus.plan.threeMonths',
+    durationKey: 'plus.duration.threeMonths',
+    monthly: 'Rp26.333',
+    total: 'Rp79.000',
+    savingKey: 'plus.saving.ninePercent',
+  },
+  {
+    id: 'twelve-months',
+    nameKey: 'plus.plan.twelveMonths',
+    durationKey: 'plus.duration.twelveMonths',
+    monthly: 'Rp20.750',
+    total: 'Rp249.000',
+    savingKey: 'plus.saving.twentyEightPercent',
+  },
 ];
 
 const modes = [
-  { title: 'Uji Bukti', copy: 'Cocokkan bukti dengan klaim', image: '/assets/nalar-plus-mode-uji-bukti.svg' },
-  { title: 'Susun Argumen', copy: 'Rangkai alasan jadi kesimpulan', image: '/assets/nalar-plus-mode-susun-argumen.svg' },
-  { title: 'Simulasi Kasus', copy: 'Ambil keputusan, lihat akibatnya', image: '/assets/nalar-plus-mode-simulasi-kasus.svg' },
-];
+  {
+    titleKey: 'plus.mode.evidence.title',
+    copyKey: 'plus.mode.evidence.copy',
+    image: '/assets/nalar-plus-mode-uji-bukti.svg',
+  },
+  {
+    titleKey: 'plus.mode.argument.title',
+    copyKey: 'plus.mode.argument.copy',
+    image: '/assets/nalar-plus-mode-susun-argumen.svg',
+  },
+  {
+    titleKey: 'plus.mode.case.title',
+    copyKey: 'plus.mode.case.copy',
+    image: '/assets/nalar-plus-mode-simulasi-kasus.svg',
+  },
+] as const satisfies readonly { titleKey: TranslationKey; copyKey: TranslationKey; image: string }[];
 
-const features = [
-  ['Energi Otak', '10', '∞'],
-  ['3 mode Lab dasar', '✓', '✓'],
-  ['3 mode Lab lanjutan', '–', '✓'],
-  ['Koleksi kasus lanjutan', '–', '✓'],
-  ['Penjelasan dan pembanding', '–', '✓'],
-  ['Tanpa iklan', '–', '✓'],
-  ['Analisis Nala mendalam', '–', '✓'],
-  ['Statistik dan riwayat rinci', '–', '✓'],
-  ['Bingkai dan banner profil', '–', '✓'],
+const features: { labelKey: TranslationKey; free: string; plus: string; energy?: boolean }[] = [
+  { labelKey: 'plus.features.energy', free: '10', plus: '∞', energy: true },
+  { labelKey: 'plus.features.basicLab', free: '✓', plus: '✓' },
+  { labelKey: 'plus.features.advancedLab', free: '–', plus: '✓' },
+  { labelKey: 'plus.features.cases', free: '–', plus: '✓' },
+  { labelKey: 'plus.features.explanations', free: '–', plus: '✓' },
+  { labelKey: 'plus.features.noAds', free: '–', plus: '✓' },
+  { labelKey: 'plus.features.analysis', free: '–', plus: '✓' },
+  { labelKey: 'plus.features.statistics', free: '–', plus: '✓' },
+  { labelKey: 'plus.features.profile', free: '–', plus: '✓' },
 ];
 
 export default function NalarPlus() {
+  const locale = useNalarData().settings.language;
   const [selectedPlan, setSelectedPlan] = useState(plans[2]);
   const [plusActive, setPlusActive] = useState(false);
 
@@ -34,12 +79,14 @@ export default function NalarPlus() {
     }
   }, []);
 
-  function choosePlan(plan: typeof plans[number], element: HTMLButtonElement) {
+  function choosePlan(plan: PlusPlan, element: HTMLButtonElement) {
     setSelectedPlan(plan);
-    window.selectPlan(plan.duration, plan.total, element);
+    window.selectPlan(t(plan.durationKey, locale), plan.total, element);
   }
 
   function activate() {
+    const selectedCard = document.querySelector<HTMLButtonElement>('.plus-plan[aria-pressed="true"]');
+    if (selectedCard) window.selectPlan(t(selectedPlan.durationKey, locale), selectedPlan.total, selectedCard);
     window.activatePlus();
     setPlusActive(true);
   }
@@ -49,7 +96,7 @@ export default function NalarPlus() {
       <div className="plus-page">
         <section className="plus-sky">
           <div className="plus-top">
-            <button aria-label="Kembali" onClick={() => window.goBackFromPlus()} type="button">
+            <button aria-label={t('plus.back', locale)} onClick={() => window.goBackFromPlus()} type="button">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
             </button>
             <b>NALAR Plus</b>
@@ -62,63 +109,68 @@ export default function NalarPlus() {
               <i />
               <i />
             </div>
-            <img alt="Nala, maskot bermahkota dan berjubah" src="/assets/mascot-champion.svg" />
+            <img alt={t('plus.mascotAlt', locale)} src="/assets/mascot-champion.svg" />
           </div>
-          <h1>Belajar tanpa menunggu energi pulih</h1>
-          <p>Energi Otak jadi tidak terbatas.</p>
+          <h1>{t('plus.heroTitle', locale)}</h1>
+          <p>{t('plus.heroCopy', locale)}</p>
         </section>
 
-        <div aria-label="Energi Otak tanpa batas" className="plus-energy">
+        <div aria-label={t('plus.energyUnlimited', locale)} className="plus-energy">
           <div className="plus-track" />
           <b aria-hidden="true">∞</b>
         </div>
-        <p className="plus-energy-caption">Sekarang energi kamu <b id="myE">{plusActive ? '∞' : '10/10'}</b></p>
+        <p className="plus-energy-caption">
+          {t('plus.energyCurrent', locale)} <b id="myE">{plusActive ? '∞' : '10/10'}</b>
+        </p>
 
-        <h2>Pilih paket</h2>
-        <div aria-label="Paket langganan" className="plus-plans" role="group">
+        <h2>{t('plus.choosePlan', locale)}</h2>
+        <div aria-label={t('plus.planGroup', locale)} className="plus-plans" role="group">
           {plans.map((plan) => (
             <button
-              aria-pressed={selectedPlan.name === plan.name}
+              aria-label={`${t(plan.nameKey, locale)} · ${plan.monthly}${t('plus.monthly', locale)}`}
+              aria-pressed={selectedPlan.id === plan.id}
               className="plus-plan"
-              key={plan.name}
+              key={plan.id}
               onClick={(event) => choosePlan(plan, event.currentTarget)}
               type="button"
             >
-              <em>{plan.saving}</em>
-              <b>{plan.name}</b>
-              <span>{plan.monthly}<small>/bulan</small></span>
+              <em>{plan.savingKey ? t(plan.savingKey, locale) : ''}</em>
+              <b>{t(plan.nameKey, locale)}</b>
+              <span>{plan.monthly}<small>{t('plus.monthly', locale)}</small></span>
             </button>
           ))}
         </div>
         <button className="plus-activate" id="go" onClick={activate} type="button">
           <span id="btnActivatePlusLabel">
-            {plusActive ? `NALAR Plus (${selectedPlan.duration}) Aktif` : `Aktifkan Plus, ${selectedPlan.total}`}
+            {plusActive
+              ? t('plus.active', locale, { duration: t(selectedPlan.durationKey, locale) })
+              : t('plus.activate', locale, { price: selectedPlan.total })}
           </span>
         </button>
 
-        <h2>Gratis atau Plus</h2>
+        <h2>{t('plus.comparison', locale)}</h2>
         <table className="plus-comparison">
           <thead>
-            <tr><th /><th>Gratis</th><th>Plus</th></tr>
+            <tr><th /><th>{t('plus.free', locale)}</th><th>Plus</th></tr>
           </thead>
           <tbody>
-            {features.map(([title, free, plus], index) => (
-              <tr key={title} style={{ animationDelay: `${index * 60}ms` }}>
-                <th scope="row">{title}</th>
-                <td>{index === 0 ? <strong>{free}</strong> : <i className={free === '✓' ? 'is-yes' : 'is-no'}>{free}</i>}</td>
-                <td>{index === 0 ? <strong>{plus}</strong> : <i className="is-yes">{plus}</i>}</td>
+            {features.map((feature, index) => (
+              <tr key={feature.labelKey} style={{ animationDelay: `${index * 60}ms` }}>
+                <th scope="row">{t(feature.labelKey, locale)}</th>
+                <td>{feature.energy ? <strong>{feature.free}</strong> : <i className={feature.free === '✓' ? 'is-yes' : 'is-no'}>{feature.free}</i>}</td>
+                <td>{feature.energy ? <strong>{feature.plus}</strong> : <i className="is-yes">{feature.plus}</i>}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        <h2>Coba dulu, tanpa pakai energi</h2>
+        <h2>{t('plus.tryTitle', locale)}</h2>
         <ul className="plus-modes">
           {modes.map((mode, index) => (
-            <li key={mode.title}>
+            <li key={mode.titleKey}>
               <img alt="" src={mode.image} />
-              <div><b>{mode.title}</b><small>{mode.copy}</small></div>
-              <button className="plus-try" onClick={() => window.tryMode(index)} type="button">Coba</button>
+              <div><b>{t(mode.titleKey, locale)}</b><small>{t(mode.copyKey, locale)}</small></div>
+              <button className="plus-try" onClick={() => window.tryMode(index)} type="button">{t('plus.try', locale)}</button>
             </li>
           ))}
         </ul>

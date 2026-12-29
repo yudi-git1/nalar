@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getNalarPageTitle } from '../config/brand';
+import { useNalarData } from '../data/useNalarData';
+import { setLocale, t } from '../i18n';
 import '../styles/legal.css';
 
 export type LegalDocument = 'privacy' | 'terms';
@@ -307,7 +309,7 @@ const labels: Record<Language, {
 };
 
 function readLanguage(): Language {
-  return window.nalarData.getSnapshot().settings.legalLanguage;
+  return window.nalarData.getSnapshot().settings.language;
 }
 
 export function getLegalDocumentModalContent(document: LegalDocument) {
@@ -371,7 +373,8 @@ function NalarBrand() {
 }
 
 export default function LegalPage({ document: activeDocument }: { document: LegalDocument }) {
-  const [language, setLanguage] = useState<Language>(readLanguage);
+  const data = useNalarData();
+  const language = data.settings.language;
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
@@ -381,7 +384,12 @@ export default function LegalPage({ document: activeDocument }: { document: Lega
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = getNalarPageTitle(currentCopy.title);
-  }, [currentCopy.title, language]);
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = currentCopy.description;
+    return () => {
+      if (description) description.content = t('document.description', language);
+    };
+  }, [currentCopy.description, currentCopy.title, language]);
 
   useEffect(() => {
     const header = document.getElementById('legalSiteHeader');
@@ -399,12 +407,11 @@ export default function LegalPage({ document: activeDocument }: { document: Lega
   }, []);
 
   function chooseLanguage(nextLanguage: Language) {
-    setLanguage(nextLanguage);
     setLanguageMenuOpen(false);
     try {
-      window.nalarData.updateSettings({ legalLanguage: nextLanguage });
+      setLocale(nextLanguage);
     } catch (error) {
-      console.warn('Preferensi bahasa dokumen tidak dapat disimpan.', error);
+      console.error('Preferensi bahasa aplikasi tidak dapat disimpan.', error);
     }
   }
 
