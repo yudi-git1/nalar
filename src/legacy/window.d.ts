@@ -52,6 +52,7 @@ declare global {
   interface Window {
     nalarData: NalarDataBridge;
     nalarI18n: {
+      landingText: (key: string, fallback: string, locale: Locale) => string;
       t: (key: TranslationKey, locale: Locale) => string;
       setLocale: (locale: Locale) => void;
     };

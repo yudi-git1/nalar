@@ -12,76 +12,6 @@
   const languageToggle = document.getElementById('languageToggle');
   const languageMenu = document.getElementById('languageMenu');
   const languageOptions = [...document.querySelectorAll('[data-language]')];
-  const englishCopy = {
-    'accessibility.skip': 'Skip to main content',
-    'nav.home': 'Home',
-    'nav.features': 'Features',
-    'nav.how': 'How to Learn',
-    'nav.about': 'About',
-    'nav.login': 'Sign in',
-    'nav.start': 'Start Learning',
-    'hero.titleA': "Don't just accept information.",
-    'hero.titleB': 'Learn to examine it.',
-    'hero.description': 'Build the habit of reading carefully, weighing evidence, and forming reasoned conclusions through lessons, exercises, and case studies.',
-    'hero.explore': 'Explore features',
-    'intro.titleA': 'Information comes from everywhere.',
-    'intro.titleB': 'Learn how to assess it.',
-    'intro.description': 'NALAR helps you understand context, examine evidence, and consider different perspectives before reaching a conclusion.',
-    'features.titleA': 'Everything you need to',
-    'features.titleB': 'train your thinking.',
-    'features.description': 'The same four spaces you will find in the app. Nala, our owl guide, goes with you every step of the way.',
-    'features.practiceTitle': 'Check Sources',
-    'features.practiceQuestion': 'Which statement is best supported by evidence?',
-    'features.practiceAnswerA': 'The information includes a verifiable source.',
-    'features.practiceAnswerB': 'Many people are sharing it.',
-    'features.practiceBadge': '+1 insight',
-    'features.lab': 'NALAR Lab',
-    'features.labDescription': 'Train the skill you pick, with no chapter order: check sources, test evidence, dissect information, and run case simulations.',
-    'features.labLink': 'Try NALAR Lab',
-    'features.caseTitle': 'Information breakdown',
-    'features.caseQuestion': 'Is all viral information accurate?',
-    'features.claim': 'Claim',
-    'features.evidence': 'Evidence',
-    'features.context': 'Context',
-    'features.explore': 'Explore',
-    'features.exploreDescription': 'Read curated real-world information, then break down its claims, evidence, sources, and context.',
-    'features.exploreLink': 'Start exploring',
-    'features.path': 'Learning Path',
-    'features.pathDescription': 'Learn step by step through Chapters and Levels. Read a Reading Card, answer questions, then prove your understanding in the Chapter Exam.',
-    'features.pathLink': 'Start the Learning Path',
-    'features.start': 'START',
-    'features.league': 'League',
-    'features.leagueDescription': 'An optional weekly competition based on the XP you earn. The League is not a measure of intelligence, just a boost to keep learning.',
-    'features.leagueLink': 'See the League',
-    'features.you': 'You',
-    'method.titleA': 'Learn through steps that are',
-    'method.titleB': 'easy to follow.',
-    'method.description': 'You do not need to know the answer right away. Start by asking questions, then examine your reasoning.',
-    'method.step1': 'Choose a topic',
-    'method.step1Description': 'Choose a Learning Path, a Lab challenge, or a topic to explore.',
-    'method.step2': 'Examine information',
-    'method.step2Description': 'Check the sources, evidence, assumptions, and reasoning behind a claim.',
-    'method.step3': 'Draw a conclusion',
-    'method.step3Description': 'Review your answer and consider what you could improve.',
-    'about.titleA': 'Ask with confidence.',
-    'about.titleB': 'Be ready to question answers.',
-    'about.description': 'Nalar is not about being quick to feel right. It is about building the habit of finding reasons, checking information, and staying open to new evidence.',
-    'about.start': 'Start learning with NALAR',
-    'closing.titleA': 'Start training',
-    'closing.titleB': 'your thinking.',
-    'closing.description': 'Sign up and start learning with NALAR.',
-    'closing.createAccount': 'Create a NALAR account',
-    'closing.haveAccount': 'Already have an account?',
-    'closing.login': 'Sign in here',
-    'footer.description': 'Learn to examine information and build clearer reasoning.',
-    'footer.explore': 'Explore',
-    'footer.about': 'About NALAR',
-    'footer.account': 'Account',
-    'footer.createAccount': 'Create an account',
-    'footer.privacy': 'Privacy Policy',
-    'footer.terms': 'Terms of Use',
-    'footer.tagline': 'Think. Check. Understand.'
-  };
   const closeLanguageMenu = () => {
     if (!languageToggle || !languageMenu) return;
     languageToggle.setAttribute('aria-expanded', 'false');
@@ -100,12 +30,14 @@
       option.setAttribute('aria-pressed', String(option.dataset.language === selectedLanguage));
     });
     document.documentElement.lang = selectedLanguage;
-    window.nalarData.updateSettings({ language: selectedLanguage });
+    window.nalarI18n.setLocale(selectedLanguage);
     document.querySelectorAll('[data-i18n]').forEach((element) => {
       if (!('i18nId' in element.dataset)) element.dataset.i18nId = element.textContent;
-      element.textContent = selectedLanguage === 'en'
-        ? englishCopy[element.dataset.i18n] || element.dataset.i18nId
-        : element.dataset.i18nId;
+      element.textContent = window.nalarI18n.landingText(
+        element.dataset.i18n,
+        element.dataset.i18nId,
+        selectedLanguage,
+      );
     });
     if (languageToggle) languageToggle.setAttribute('aria-label', selectedLanguage === 'en' ? 'Choose language' : 'Pilih bahasa');
     if (languageSwitch) languageSwitch.setAttribute('aria-label', selectedLanguage === 'en' ? 'Language' : 'Bahasa');
