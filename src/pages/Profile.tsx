@@ -138,7 +138,7 @@ export default function Profile() {
             dangerouslySetInnerHTML={{ __html: streakFlameMarkup }}
             id="streakIcon"
           />
-          <strong>{currentStreak ? `${currentStreak} hari streak` : 'Belum ada streak'}</strong>
+          <strong>{currentStreak} hari streak</strong>
         </div>
         <div className="pg-liga">
           <i
@@ -150,7 +150,7 @@ export default function Profile() {
           <div className="pg-body">
             <div className="pg-row">
               <strong>Liga <span id="profileRankName">{getLeagueRankName(rankProgress.index)}</span></strong>
-              <b id="profileXpStatus">{rankProgress.have.toLocaleString('id-ID')} / {rankProgress.need.toLocaleString('id-ID')} XP</b>
+              <b id="profileXpStatus">{data.xp.total.toLocaleString('id-ID')} XP</b>
             </div>
             <div className="profile-xp-track"><i id="profileXpFill" style={{ width: `${Math.min(100, (rankProgress.have / rankProgress.need) * 100)}%` }} /></div>
             <small id="profileXpNext">
