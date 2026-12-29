@@ -208,6 +208,21 @@
   transform: scale(1.02);
 }
 
+.jalur-node__ring {
+  animation: jalur-current-ring-pulse 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.jalur-node__ring--upper {
+  animation-delay: 90ms;
+}
+
+@keyframes jalur-current-ring-pulse {
+  0%, 100% { opacity: .72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.025); }
+}
+
 .jalur-node__pin {
   animation: jalur-pin-bob 1.4s ease-in-out infinite;
   transform-box: fill-box;
@@ -609,9 +624,14 @@
 @media (prefers-reduced-motion: reduce) {
   .jalur-chapter-card__progress i,
   .jalur-node__face,
+  .jalur-node__ring,
   .jalur-node__pin,
   .jalur-map-chapter {
     transition: none;
+  }
+
+  .jalur-node__ring {
+    animation: none;
   }
 
   .jalur-node__pin {

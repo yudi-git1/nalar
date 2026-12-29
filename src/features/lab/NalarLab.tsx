@@ -658,7 +658,11 @@ export default function NalarLab() {
               <span className="lab-tile__top">
                 <img alt="" loading="lazy" src={`${import.meta.env.BASE_URL}assets/lab/${LAB_MODE_ARTWORK_BY_ID[mode.id] ?? LAB_MODE_ARTWORK[mode.title]}`} />
                 <em className={mode.plus ? 'is-plus' : 'is-free'}>
-                  {mode.plus && !plusActive ? 'TERKUNCI · PLUS' : mode.plus ? 'PLUS' : 'GRATIS'}
+                  {mode.plus && !plusActive
+                    ? t('lab.lockedPlus', locale)
+                    : mode.plus
+                      ? t('lab.plus', locale)
+                      : t('lab.free', locale)}
                 </em>
               </span>
               <b>{mode.title}</b>
@@ -700,13 +704,18 @@ export default function NalarLab() {
         ) : null}
       </BottomSheet>
 
-      <BottomSheet onClose={closePlusNotice} open={plusNotice !== null} title="Mode NALAR Plus">
+      <BottomSheet onClose={closePlusNotice} open={plusNotice !== null} title={t('lab.plusModeTitle', locale)}>
         {plusNotice && (
           <div className="lab-plus-content">
-            <p><strong>{plusNotice.title}</strong> terkunci untuk pengguna gratis.</p>
-            <p>Aktifkan NALAR Plus untuk membuka mode ini.</p>
+            <p>
+              <strong>{localizedModes.find((mode) => mode.id === plusNotice.id)?.title ?? plusNotice.title}</strong>
+              {` ${t('lab.plusLockedSuffix', locale)}`}
+            </p>
+            <p>{t('lab.plusUnlock', locale)}</p>
             <div className="lab-sheet-actions">
-              <button className="lab-action lab-action--secondary" onClick={closePlusNotice} type="button">Nanti saja</button>
+              <button className="lab-action lab-action--secondary" onClick={closePlusNotice} type="button">
+                {t('lab.maybeLater', locale)}
+              </button>
               <button
                 className="lab-action lab-action--primary"
                 onClick={() => {
@@ -715,7 +724,7 @@ export default function NalarLab() {
                 }}
                 type="button"
               >
-                Lihat NALAR Plus
+                {t('lab.viewPlus', locale)}
               </button>
             </div>
           </div>

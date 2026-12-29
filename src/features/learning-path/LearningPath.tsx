@@ -645,6 +645,34 @@ export default function LearningPath() {
                       role="button"
                       tabIndex={0}
                     >
+                      {status === 'current' && (
+                        <>
+                          <ellipse
+                            aria-hidden="true"
+                            className="jalur-node__ring jalur-node__ring--lower"
+                            cx={point.x}
+                            cy={point.y + 8}
+                            fill="none"
+                            pointerEvents="none"
+                            rx="46"
+                            ry="37"
+                            stroke="#0E4CAE"
+                            strokeWidth="4"
+                          />
+                          <ellipse
+                            aria-hidden="true"
+                            className="jalur-node__ring jalur-node__ring--upper"
+                            cx={point.x}
+                            cy={point.y + 5}
+                            fill="none"
+                            pointerEvents="none"
+                            rx="46"
+                            ry="37"
+                            stroke="#7FB0F7"
+                            strokeWidth="4"
+                          />
+                        </>
+                      )}
                       <ellipse
                         cx={point.x}
                         cy={point.y + 14}

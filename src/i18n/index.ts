@@ -380,6 +380,20 @@ const messages = {
   'lab.chooseCard': { id: 'Pilih kartu', en: 'Choose a card' },
   'lab.fixArrangement': { id: 'Perbaiki susunan', en: 'Adjust the order' },
   'lab.trainingMode': { id: 'Pilih Mode Latihan', en: 'Choose a practice mode' },
+  'lab.free': { id: 'GRATIS', en: 'FREE' },
+  'lab.plus': { id: 'PLUS', en: 'PLUS' },
+  'lab.lockedPlus': { id: 'TERKUNCI · PLUS', en: 'LOCKED · PLUS' },
+  'lab.plusModeTitle': { id: 'Mode NALAR Plus', en: 'NALAR Plus Mode' },
+  'lab.plusLockedSuffix': {
+    id: 'terkunci untuk pengguna gratis.',
+    en: 'is locked for free users.',
+  },
+  'lab.plusUnlock': {
+    id: 'Aktifkan NALAR Plus untuk membuka mode ini.',
+    en: 'Activate NALAR Plus to unlock this mode.',
+  },
+  'lab.maybeLater': { id: 'Nanti saja', en: 'Maybe later' },
+  'lab.viewPlus': { id: 'Lihat NALAR Plus', en: 'View NALAR Plus' },
   'lab.gameplayLabel': { id: 'Gameplay', en: 'Gameplay' },
   'lab.trainingComplete': { id: 'Latihan selesai!', en: 'Practice complete!' },
   'lab.trainingCompleteDetail': {
