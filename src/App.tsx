@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { initRouteController } from './legacy/routeController';
 import './audio/sfx';
 import LandingPage from './features/landing/LandingPage';
-import AuthContainer from './components/AuthContainer';
+import AuthContainer from './features/auth/AuthContainer';
 import LearningApp from './pages/LearningApp';
 import GlobalOverlays from './components/GlobalOverlays';
 import EnergyPopup from './components/EnergyPopup';

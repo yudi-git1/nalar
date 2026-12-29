@@ -3,8 +3,9 @@
 @import './animation.css';
 @import './dashboard.css';
 @import './base.css';
-@import './auth-onboarding.css';
-@import './auth-login.css';
+@import '../features/auth/auth.css';
+@import '../features/onboarding/onboarding.css';
+@import '../features/auth/auth-login.css';
 @import './lesson-player.css';
 @import './design-layer.css';
 @import './visibility-fix.css';

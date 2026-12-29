@@ -1,5 +1,5 @@
-import AuthPage from '../pages/AuthPage';
-import OnboardingPage from '../pages/OnboardingPage';
+import AuthPage from './AuthPage';
+import OnboardingPage from '../onboarding/OnboardingPage';
 
 export default function AuthContainer() {
   return (
