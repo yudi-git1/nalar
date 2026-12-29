@@ -797,86 +797,85 @@
   box-shadow: none;
 }
 
-#view-profil .profile-section-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-#view-profil .profile-section-row .profile-section-title {
+#view-profil .profile-achievement-card .profile-section-title {
   margin: 0 0 16px;
 }
 
-#view-profil .profile-all-link {
-  min-height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #1769e8;
-  font-size: 13px;
-  font-weight: 800;
+#view-profil .profile-achievement-strip {
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  overflow-x: auto;
+  padding: 2px 16px 10px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
-#view-profil #profileAchievementGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+#view-profil .profile-achievement-strip::-webkit-scrollbar {
+  display: none;
 }
 
 #view-profil .profile-achievement-item {
   display: grid;
   justify-items: center;
-  align-content: start;
-  width: 100%;
-  min-width: 0;
-  min-height: 138px;
-  gap: 8px;
-  padding: 12px 8px;
-  border: 2px solid #dfe7f3;
-  border-bottom-width: 5px;
-  border-radius: 16px;
-  background: #fff;
+  align-content: center;
+  flex: 0 0 78px;
+  gap: 6px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
   color: #14294b;
   text-align: center;
-  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+  scroll-snap-align: start;
 }
 
-#view-profil .profile-achievement-item .vector-badge {
+#view-profil .profile-achievement-icon,
+#view-profil .profile-achievement-fallback {
   display: block;
-  width: 52px !important;
-  height: 52px !important;
+  width: 62px;
+  height: 62px;
+  flex: 0 0 62px;
 }
 
-#view-profil .profile-achievement-item svg {
+#view-profil .profile-achievement-icon .vector-badge,
+#view-profil .profile-achievement-icon svg {
   display: block;
   width: 100%;
   height: 100%;
   stroke: none;
 }
 
-#view-profil .profile-achievement-copy {
-  min-width: 0;
-  width: 100%;
+#view-profil .profile-achievement-item.is-locked .profile-achievement-icon {
+  filter: grayscale(1) brightness(.62);
 }
 
-#view-profil .profile-achievement-copy strong,
-#view-profil .profile-achievement-copy small {
-  display: block;
+#view-profil .profile-achievement-fallback {
+  display: grid;
+  place-items: center;
+  border: 3px solid #dfe7f3;
+  border-radius: 50%;
+  background: #eef1f6;
+  color: #66748a;
+  font-size: 22px;
 }
 
-#view-profil .profile-achievement-copy small {
+#view-profil .profile-achievement-item small {
   display: -webkit-box;
-  margin-top: 4px;
+  width: 100%;
   overflow: hidden;
   color: #5b6b88;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+#view-profil .profile-achievement-item:active {
+  transform: scale(.96);
 }
 
 #view-profil .profile-plus-card {
@@ -930,14 +929,6 @@
   background: #1769e8;
   color: #fff;
   font-weight: 800;
-}
-
-#view-profil .profile-achievement-item:hover {
-  background: #f5f8fe;
-}
-
-#view-profil .profile-achievement-item:active {
-  transform: translateY(2px);
 }
 
 #view-profil .profile-plus-card:focus-within {
@@ -1011,6 +1002,26 @@
   line-height: 1.55;
 }
 
+#view-profil .profile-achievement-progress {
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f3;
+}
+
+#view-profil .profile-achievement-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #1769e8;
+}
+
+#view-profil .profile-achievement-detail > small {
+  color: #5b6b88;
+  font-weight: 800;
+}
+
 #appModal #modalBody .profile-achievement-detail__continue {
   width: 100%;
   margin-top: 4px;
@@ -1048,8 +1059,7 @@ html.dark #view-profil .profile-plus-card {
 
 html.dark #view-profil .profile-mockup-header button:last-child,
 html.dark #view-profil .profile-avatar-camera,
-html.dark #view-profil .profile-action-chip,
-html.dark #view-profil #profileAchievementGrid {
+html.dark #view-profil .profile-action-chip {
   border-color: #2c4066;
   background: #172742;
   color: #eef3fc;
@@ -1057,7 +1067,7 @@ html.dark #view-profil #profileAchievementGrid {
 
 html.dark #view-profil .profile-bio,
 html.dark #view-profil .pg-body small,
-html.dark #view-profil .profile-achievement-copy small,
+html.dark #view-profil .profile-achievement-item small,
 html.dark #view-profil .profile-plus-copy p,
 html.dark #view-profil .profile-plus-chip {
   color: #a9b8d4;
@@ -1065,10 +1075,6 @@ html.dark #view-profil .profile-plus-chip {
 
 html.dark #view-profil .profile-achievement-item {
   color: #eef3fc;
-}
-
-html.dark #view-profil .profile-achievement-item + .profile-achievement-item {
-  border-color: #2c4066;
 }
 
 html.dark #view-profil .pg-row b {
@@ -1079,20 +1085,9 @@ html.dark #view-profil .pg-body .profile-xp-track {
   background: #2c4066;
 }
 
-@media (min-width: 720px) {
-  #view-profil #profileAchievementGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 360px) {
-  #view-profil #profileAchievementGrid {
-    gap: 8px;
-  }
-
   #view-profil .profile-achievement-item {
-    min-height: 132px;
-    padding: 10px 6px;
+    flex-basis: 74px;
   }
 
   #view-profil .profile-plus-card {

@@ -90,7 +90,6 @@ declare global {
     openProfileAvatarDialog: () => void;
     copyHandle: () => void;
     shareProfile: () => void;
-    openAllAchievements: () => void;
     openHelpModal: () => void;
     openAboutModal: () => void;
     openSettingsAbout: () => void;

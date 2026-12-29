@@ -5,6 +5,38 @@ import { getLeagueProgress, getLeagueRankName, LEAGUE_TRACKS } from '../data/lea
 import { getCurrentStreak } from '../data/storage';
 import { useNalarData } from '../data/useNalarData';
 
+type ProfileAchievement = {
+  id: string;
+  icon: string;
+  name: string;
+  requirement: string;
+  value: number;
+  target: number;
+  progressLabel: string;
+  unlocked: boolean;
+};
+
+// ===== NALAR · Pencapaian — Delapan badge dari progres pengguna =====
+function getProfileAchievements(data: ReturnType<typeof useNalarData>, streak: number): ProfileAchievement[] {
+  const completedLessons = data.progress.completedLevels.filter((key) => !/:exam/.test(key)).length;
+  const definitions = [
+    { id: 'first-lesson', icon: 'peta', name: 'Langkah Pertama', requirement: 'Selesaikan satu pelajaran.', value: completedLessons, target: 1, unit: 'pelajaran' },
+    { id: 'ten-lessons', icon: 'wawasan', name: 'Pembelajar Tekun', requirement: 'Selesaikan 10 pelajaran.', value: completedLessons, target: 10, unit: 'pelajaran' },
+    { id: 'chapter-one', icon: 'pencarian', name: 'Tamat Bab 1', requirement: 'Lulus ujian Bab 1.', value: Number(data.progress.passedExams.includes(1)), target: 1, unit: 'ujian' },
+    { id: 'xp-500', icon: 'progres', name: 'Kolektor XP', requirement: 'Kumpulkan 500 XP.', value: data.xp.total, target: 500, unit: 'XP' },
+    { id: 'streak-seven', icon: 'stopwatch', name: 'Konsisten', requirement: 'Belajar 7 hari berturut-turut.', value: streak, target: 7, unit: 'hari' },
+    { id: 'lab-three', icon: 'puzzle', name: 'Penjelajah Lab', requirement: 'Selesaikan 3 mode Lab.', value: data.progress.completedLabModes.length, target: 3, unit: 'mode Lab' },
+    { id: 'read-one', icon: 'misteri', name: 'Pembaca Kritis', requirement: 'Selesaikan satu bacaan Jelajah.', value: data.progress.completedArticles.length, target: 1, unit: 'bacaan' },
+    { id: 'read-five', icon: 'mahkota', name: 'Pustakawan Kritis', requirement: 'Selesaikan 5 bacaan Jelajah.', value: data.progress.completedArticles.length, target: 5, unit: 'bacaan' },
+  ];
+
+  return definitions.map((achievement) => ({
+    ...achievement,
+    progressLabel: `${Math.min(achievement.value, achievement.target)} / ${achievement.target} ${achievement.unit}`,
+    unlocked: achievement.value >= achievement.target,
+  }));
+}
+
 function ProfileSettingsIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -18,6 +50,7 @@ export default function Profile() {
   const data = useNalarData();
   const bio = data.profile.bio;
   const currentStreak = getCurrentStreak(data.streak.activityDates);
+  const achievements = getProfileAchievements(data, currentStreak);
   const rankProgress = getLeagueProgress(data.xp.total);
   const nextRankXp = Math.max(0, rankProgress.need - rankProgress.have);
   const [bioDraft, setBioDraft] = useState('');
@@ -26,6 +59,8 @@ export default function Profile() {
   const [isBioEditorOpen, setIsBioEditorOpen] = useState(false);
   const [isBioSaving, setIsBioSaving] = useState(false);
   const [bioError, setBioError] = useState('');
+  const [selectedAchievement, setSelectedAchievement] = useState<ProfileAchievement | null>(null);
+  const [, setAchievementRevision] = useState(0);
 
   useEffect(() => {
     function handleProfileRankUpdated(event: Event) {
@@ -34,6 +69,7 @@ export default function Profile() {
       if (typeof detail?.badgeMarkup === 'string') setProfileRankBadge(detail.badgeMarkup);
       const flameMarkup = window.nalarBadges?.getStreakFlameMarkup?.(currentStreak > 0);
       if (typeof flameMarkup === 'string') setStreakFlameMarkup(flameMarkup);
+      setAchievementRevision((revision) => revision + 1);
     }
 
     window.addEventListener('nalar:profile-rank-updated', handleProfileRankUpdated);
@@ -162,13 +198,30 @@ export default function Profile() {
         </div>
 
         <section className="profile-achievement-card">
-          <div className="profile-section-row">
-            <h2 className="profile-section-title">Pencapaian</h2>
-            <button className="profile-all-link" id="allAchievementsButton" onClick={() => window.openAllAchievements()} type="button">
-              Lihat semua
-            </button>
+          <h2 className="profile-section-title">Pencapaian</h2>
+          <div aria-label="Pencapaian" className="profile-achievement-strip" id="profileAchievementGrid">
+            {achievements.map((achievement, index) => {
+              const badgeMarkup = window.nalarBadges?.getAchievementBadgeMarkup(
+                achievement.icon,
+                58,
+                achievement.unlocked ? '' : 'profile-achievement-badge is-locked',
+              );
+              return (
+                <button
+                  aria-label={`${achievement.name}${achievement.unlocked ? ', tercapai' : ', terkunci'}`}
+                  className={`profile-achievement-item${achievement.unlocked ? ' is-unlocked' : ' is-locked'}`}
+                  key={achievement.id}
+                  onClick={() => setSelectedAchievement(achievement)}
+                  type="button"
+                >
+                  {badgeMarkup
+                    ? <span aria-hidden="true" className="profile-achievement-icon" dangerouslySetInnerHTML={{ __html: badgeMarkup }} />
+                    : <span aria-hidden="true" className="profile-achievement-fallback">{index + 1}</span>}
+                  <small>{achievement.name}</small>
+                </button>
+              );
+            })}
           </div>
-          <div id="profileAchievementGrid" />
         </section>
 
         <section className="profile-plus-card">
@@ -200,6 +253,44 @@ export default function Profile() {
           </div>
         </BottomSheet>,
         document.body,
+      )}
+      {selectedAchievement && (
+        <BottomSheet
+          onClose={() => setSelectedAchievement(null)}
+          open
+          title={selectedAchievement.name}
+        >
+          <div className="profile-achievement-detail">
+            <div
+              aria-hidden="true"
+              className={`profile-achievement-detail__badge${selectedAchievement.unlocked ? '' : ' is-locked'}`}
+              dangerouslySetInnerHTML={{
+                __html: window.nalarBadges?.getAchievementBadgeMarkup(
+                  selectedAchievement.icon,
+                  112,
+                  selectedAchievement.unlocked ? '' : 'profile-achievement-badge is-locked',
+                ) || '',
+              }}
+            />
+            <p className="profile-achievement-detail__state">
+              {selectedAchievement.unlocked ? 'Tercapai' : 'Terkunci'}
+            </p>
+            <p className="profile-achievement-detail__description">
+              <strong>Syarat:</strong> {selectedAchievement.requirement}
+            </p>
+            <div
+              aria-label={`Progres ${selectedAchievement.progressLabel}`}
+              aria-valuemax={selectedAchievement.target}
+              aria-valuemin={0}
+              aria-valuenow={Math.min(selectedAchievement.value, selectedAchievement.target)}
+              className="profile-achievement-progress"
+              role="progressbar"
+            >
+              <i style={{ width: `${Math.min(100, (selectedAchievement.value / selectedAchievement.target) * 100)}%` }} />
+            </div>
+            <small>{selectedAchievement.progressLabel}</small>
+          </div>
+        </BottomSheet>
       )}
     </section>
   );

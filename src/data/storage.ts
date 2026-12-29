@@ -77,6 +77,10 @@ function isValidDateKey(value: string): boolean {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 }
 
+function getLocalDateKey(date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function parseXpEvents(value: unknown): XpEvent[] {
   if (!Array.isArray(value)) return [];
   return value.filter((item): item is XpEvent =>
@@ -103,7 +107,7 @@ function defaultData(now: number): NalarData {
     schemaVersion: 1,
     user: null,
     profile: { displayName: 'Pengguna NALAR', bio: '', avatar: '', photoData: '' },
-    progress: { completedLevels: [], passedExams: [] },
+    progress: { completedLevels: [], passedExams: [], completedLabModes: [], completedArticles: [] },
     xp: { total: 0, events: [] },
     streak: { activityDates: [] },
     energy: { current: ENERGY_MAX, max: ENERGY_MAX, lastRefillAt: now, isPlus: false },
@@ -132,6 +136,8 @@ function parseCanonical(value: unknown, now: number): NalarData | null {
     || !isStringArray(progress.completedLevels)
     || !Array.isArray(progress.passedExams)
     || !progress.passedExams.every((id) => Number.isInteger(id) && id > 0)
+    || (progress.completedLabModes !== undefined && !isStringArray(progress.completedLabModes))
+    || (progress.completedArticles !== undefined && !isStringArray(progress.completedArticles))
     || !isRecord(xp)
     || typeof xp.total !== 'number'
     || !Number.isFinite(xp.total)
@@ -161,6 +167,8 @@ function parseCanonical(value: unknown, now: number): NalarData | null {
     progress: {
       completedLevels: Array.from(new Set(progress.completedLevels)),
       passedExams: Array.from(new Set(progress.passedExams as number[])),
+      completedLabModes: Array.from(new Set(isStringArray(progress.completedLabModes) ? progress.completedLabModes : [])),
+      completedArticles: Array.from(new Set(isStringArray(progress.completedArticles) ? progress.completedArticles : [])),
     },
     xp: { total: Math.floor(xp.total), events: parseXpEvents(xp.events) },
     streak: { activityDates: Array.from(new Set(streak.activityDates)) },
@@ -288,6 +296,8 @@ function migrateLegacy(storage: Storage, now: number, current: NalarData | null)
     progress: {
       completedLevels: Array.from(new Set([...migratedCompleted, ...state.progress.completedLevels])),
       passedExams: Array.from(new Set([...migratedExams, ...state.progress.passedExams])),
+      completedLabModes: state.progress.completedLabModes,
+      completedArticles: state.progress.completedArticles,
     },
     streak: { activityDates: Array.from(new Set([...migratedDates, ...state.streak.activityDates])) },
     energy: savedEnergy,
@@ -374,7 +384,7 @@ export function createNalarDataStore(storage: Storage, now = Date.now()): NalarD
     updateSettings(updates) {
       replace({ settings: { ...state.settings, ...updates } });
     },
-    updateLearningProgress(progress: Progress & { activityDates: string[] }) {
+    updateLearningProgress(progress: Pick<Progress, 'completedLevels' | 'passedExams'> & { activityDates: string[] }) {
       if (!isStringArray(progress.completedLevels)
         || !Array.isArray(progress.passedExams)
         || !progress.passedExams.every((id) => Number.isInteger(id) && id > 0)
@@ -384,16 +394,59 @@ export function createNalarDataStore(storage: Storage, now = Date.now()): NalarD
       }
       replace({
         progress: {
+          ...state.progress,
           completedLevels: Array.from(new Set(progress.completedLevels)),
           passedExams: Array.from(new Set(progress.passedExams)),
         },
         streak: { activityDates: Array.from(new Set(progress.activityDates)).sort() },
       });
     },
-    recordActivity(dateKey = new Date().toISOString().slice(0, 10)) {
+    recordActivity(dateKey = getLocalDateKey()) {
       if (!isValidDateKey(dateKey)) throw new Error('Tanggal aktivitas tidak valid.');
       if (state.streak.activityDates.includes(dateKey)) return false;
       replace({ streak: { activityDates: [...state.streak.activityDates, dateKey].sort() } });
+      return true;
+    },
+    recordLabCompletion(modeId) {
+      const id = modeId.trim();
+      if (!id) throw new Error('ID mode Lab tidak boleh kosong.');
+      if (state.progress.completedLabModes.includes(id)) return false;
+      const today = getLocalDateKey();
+      replace({
+        progress: { ...state.progress, completedLabModes: [...state.progress.completedLabModes, id] },
+        streak: {
+          activityDates: state.streak.activityDates.includes(today)
+            ? state.streak.activityDates
+            : [...state.streak.activityDates, today].sort(),
+        },
+      });
+      return true;
+    },
+    completeArticleRead(articleId, xpAmount = 10) {
+      const id = articleId.trim();
+      if (!id) throw new Error('ID bacaan tidak boleh kosong.');
+      if (!Number.isInteger(xpAmount) || xpAmount <= 0) throw new Error('XP bacaan harus berupa bilangan bulat positif.');
+      if (state.progress.completedArticles.includes(id)) return false;
+      const today = getLocalDateKey();
+      const event: XpEvent = {
+        id: `${Date.now()}-${state.xp.events.length}`,
+        source: 'Jelajah',
+        amount: xpAmount,
+        occurredAt: new Date().toISOString(),
+      };
+      commit({
+        ...state,
+        progress: { ...state.progress, completedArticles: [...state.progress.completedArticles, id] },
+        xp: {
+          total: state.xp.total + xpAmount,
+          events: [...state.xp.events, event].slice(-MAX_XP_EVENTS),
+        },
+        streak: {
+          activityDates: state.streak.activityDates.includes(today)
+            ? state.streak.activityDates
+            : [...state.streak.activityDates, today].sort(),
+        },
+      });
       return true;
     },
     awardXp(amount, source = 'Aktivitas') {

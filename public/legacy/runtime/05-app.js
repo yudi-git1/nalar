@@ -630,7 +630,6 @@
         selectedSettingsLanguage = state.settings.language;
         if (typeof applyAppLanguage === 'function') applyAppLanguage();
       }
-      if (typeof renderProfileAchievements === 'function') renderProfileAchievements();
     });
 
     function hydrateSettingsControls() {
@@ -1245,7 +1244,6 @@
       if (target) {
         target.classList.add('active');
       }
-      if (viewName === 'profil') renderProfileAchievements();
 
       const topBar = document.getElementById('topStatusBar');
       if (topBar) {
@@ -1855,121 +1853,6 @@
       }
     }
 
-    const profileAchievements = [
-      { id: 'first-level', icon: 'peta', name: 'Langkah Pertama', description: 'Selesaikan satu level.' },
-      { id: 'clean-level', icon: 'otak', name: 'Otak Tajam', description: 'Selesaikan satu level tanpa salah.' },
-      { id: 'chapter-one', icon: 'wawasan', name: 'Tamat Bab 1', description: 'Lulus Ujian Bab 1.' },
-      { id: 'source-detective', icon: 'pencarian', name: 'Detektif Sumber', description: 'Selesaikan 5 Bedah Informasi.' },
-      { id: 'argument-builder', icon: 'puzzle', name: 'Perangkai Alasan', description: 'Selesaikan 5 latihan Susun Argumen.' },
-      { id: 'accuracy', icon: 'target', name: 'Tepat Sasaran', description: 'Jawab 10 soal benar berturut-turut.' },
-      { id: 'streak', icon: 'stopwatch', name: 'Konsisten', description: 'Belajar 7 hari berturut-turut.' },
-      { id: 'perspective', icon: 'pikiran', name: 'Pikiran Terbuka', description: 'Bandingkan 10 perspektif.' },
-      { id: 'case-expert', icon: 'strategi', name: 'Ahli Kasus', description: 'Selesaikan 3 Simulasi Kasus.' },
-      { id: 'rank-up', icon: 'progres', name: 'Naik Tingkat', description: 'Naik ke tier rank berikutnya.' },
-      { id: 'master', icon: 'mahkota', name: 'Mahir', description: 'Tamatkan 10 Bab.' },
-      { id: 'mystery', icon: 'misteri', name: 'Rahasia', description: 'Syaratnya belum terungkap.' }
-    ];
-
-    function getProfileAchievements() {
-      const state = window.nalarData.getSnapshot();
-      const completedLevels = state.progress.completedLevels.filter(function (key) { return !/:exam/.test(key); });
-      const streak = getLearningStreak().count;
-      const unlockedById = {
-        'first-level': completedLevels.length > 0,
-        'chapter-one': state.progress.passedExams.includes(1),
-        streak: streak >= 7,
-        'rank-up': state.xp.total >= 1000
-      };
-      return profileAchievements.map(function (achievement) {
-        return { ...achievement, unlocked: Boolean(unlockedById[achievement.id]) };
-      });
-    }
-
-    function renderProfileAchievements() {
-      const grid = document.getElementById('profileAchievementGrid');
-      if (!grid || !window.nalarBadges) return;
-
-      const achievements = getProfileAchievements();
-      const unlocked = achievements.filter(function (achievement) {
-        return achievement.unlocked;
-      });
-      grid.innerHTML = unlocked.length ? unlocked.map(function (achievement) {
-        const index = profileAchievements.findIndex(function (item) { return item.id === achievement.id; });
-        return '<button type="button" class="profile-achievement-item" aria-label="Lihat pencapaian ' + achievement.name + '" onclick="showAchievementDetail(' + index + ')">' +
-          window.nalarBadges.getAchievementBadgeMarkup(achievement.icon, 52, 'profile-achievement-badge') +
-          '<span class="profile-achievement-copy"><strong>' + achievement.name + '</strong><small>' + achievement.description + '</small></span>' +
-        '</button>';
-      }).join('') : '<p class="profile-achievement-empty">Belum ada pencapaian tercatat.</p>';
-    }
-
-    function showAchievementDetail(index) {
-      const achievement = getProfileAchievements()[index];
-      if (!achievement) return;
-      openModal(achievement.name,
-        '<div id="dialogContent" class="profile-dialog__content">' +
-          '<div class="profile-achievement-detail">' +
-            '<div class="profile-achievement-detail__actions">' +
-              '<span aria-hidden="true"></span>' +
-              '<button type="button" class="profile-achievement-detail__share" data-achievement-share>Bagikan</button>' +
-            '</div>' +
-            '<div class="profile-achievement-detail__badge">' +
-              window.nalarBadges.getAchievementBadgeMarkup(achievement.icon, 112, achievement.unlocked ? '' : 'profile-achievement-badge is-locked') +
-            '</div>' +
-            '<p class="profile-achievement-detail__state' + (achievement.unlocked ? ' is-unlocked' : '') + '">' +
-              (achievement.unlocked ? 'Sudah didapat' : 'Belum didapat') +
-            '</p>' +
-            '<p class="profile-achievement-detail__description">' + achievement.description + '</p>' +
-            '<button type="button" class="profile-achievement-detail__continue" data-achievement-continue>Lanjut</button>' +
-          '</div>' +
-        '</div>');
-      const shareButton = document.querySelector('#dialogContent [data-achievement-share]');
-      const continueButton = document.querySelector('#dialogContent [data-achievement-continue]');
-      if (shareButton) {
-        shareButton.addEventListener('click', async function () {
-          const shareData = {
-            title: 'Pencapaian NALAR: ' + achievement.name,
-            text: achievement.name + ' — ' + achievement.description
-          };
-          if (navigator.share) {
-            try {
-              await navigator.share(shareData);
-              return;
-            } catch (error) {
-              if (error && error.name === 'AbortError') return;
-              console.error('Pencapaian tidak dapat dibagikan.', error);
-            }
-          }
-          try {
-            await navigator.clipboard.writeText(shareData.text);
-            showToast('Teks pencapaian berhasil disalin.');
-          } catch (error) {
-            console.error('Teks pencapaian tidak dapat disalin.', error);
-            showToast('Tidak dapat membagikan pencapaian dari browser ini.');
-          }
-        });
-      }
-      if (continueButton) continueButton.addEventListener('click', closeModal);
-    }
-
-    function openAllAchievements() {
-      const achievements = getProfileAchievements();
-      const unlockedCount = achievements.filter(function (achievement) { return achievement.unlocked; }).length;
-      const rows = achievements.map(function (achievement, index) {
-        return { achievement: achievement, index: index };
-      }).sort(function (left, right) {
-        return Number(right.achievement.unlocked) - Number(left.achievement.unlocked);
-      }).map(function (item) {
-        const achievement = item.achievement;
-        const index = item.index;
-        return '<button type="button" class="achievement-list-item" aria-label="' + (achievement.unlocked ? 'Sudah didapat: ' : 'Belum didapat: ') + achievement.name + '" onclick="showAchievementDetail(' + index + ')">' +
-          window.nalarBadges.getAchievementBadgeMarkup(achievement.icon, 48, achievement.unlocked ? '' : 'profile-achievement-badge is-locked') +
-          '<span class="achievement-list-copy"><strong>' + achievement.name + '</strong><small>' + achievement.description + '</small></span>' +
-        '</button>';
-      }).join('');
-      openModal('Semua pencapaian (' + unlockedCount + ' dari ' + achievements.length + ')',
-        '<div class="achievement-list">' + rows + '</div>');
-    }
-
     function renderLigaRank() {
       renderProfileRank();
       const rankBox = document.getElementById('rankBox');
@@ -2434,7 +2317,6 @@
       openAboutLabModal: openAboutLabModal,
       openArticle: openArticle,
       openAccountSettings: openAccountSettings,
-      openAllAchievements: openAllAchievements,
       openHelpModal: openHelpModal,
       openChapterPicker: openChapterPicker,
       openLanguage: openLanguage,
@@ -2459,7 +2341,6 @@
       setLearningMode: setLearningMode,
       shareProfile: shareProfile,
       showAccountForm: showAccountForm,
-      showAchievementDetail: showAchievementDetail,
       showToast: showToast,
       submitAccountForm: submitAccountForm,
       tryMode: tryMode,

@@ -16,6 +16,8 @@ export interface Profile {
 export interface Progress {
   completedLevels: string[];
   passedExams: number[];
+  completedLabModes: string[];
+  completedArticles: string[];
 }
 
 export interface XpEvent {
@@ -95,8 +97,10 @@ export interface NalarDataBridge {
   setSessionUser: (email: string, name?: string) => void;
   updateProfile: (updates: Partial<Profile>) => void;
   updateSettings: (updates: Partial<Settings>) => void;
-  updateLearningProgress: (progress: Progress & { activityDates: string[] }) => void;
+  updateLearningProgress: (progress: Pick<Progress, 'completedLevels' | 'passedExams'> & { activityDates: string[] }) => void;
   recordActivity: (dateKey?: string) => boolean;
+  recordLabCompletion: (modeId: string) => boolean;
+  completeArticleRead: (articleId: string, xpAmount?: number) => boolean;
   awardXp: (amount: number, source?: string) => void;
   getLeagueProgress: () => LeagueProgress;
   getEnergyStatus: (now?: number) => EnergyStatus;

@@ -436,6 +436,13 @@ function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void }) {
     firstResponseRef.current = false;
     setFeedback(null);
     if (stepIndex + 1 >= mode.steps.length) {
+      try {
+        window.nalarData.recordLabCompletion(mode.id);
+      } catch (error) {
+        console.error('Progres Lab belum dapat disimpan.', error);
+        window.showToast('Progres Lab belum dapat disimpan di perangkat ini.');
+        return;
+      }
       setFinished(true);
       return;
     }

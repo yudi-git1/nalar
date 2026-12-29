@@ -374,12 +374,6 @@
   font-weight: 800;
 }
 
-#view-profil #profileAchievementGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
 #view-profil .profile-achievement-item {
   min-width: 0;
   padding: 0;
