@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { getLegalDocumentModalContent } from './LegalPage';
 import { useNalarData } from '../data/useNalarData';
+import { t } from '../i18n';
 
 type SettingsPanel = 'home' | 'notifications' | 'privacy';
 type PreferenceKey = 'reminder' | 'streakReminder' | 'publicProfile';
 type SettingsPreferences = Pick<import('../data/types').Settings, PreferenceKey>;
 
-function reportPreferenceError(message: string, error: unknown) {
+function reportPreferenceError(message: string, error: unknown, locale: 'id' | 'en') {
   console.error(message, error);
-  if (typeof window.showToast === 'function') window.showToast('Pengaturan belum dapat disimpan di browser ini.');
+  if (typeof window.showToast === 'function') window.showToast(t('settings.saveError', locale));
 }
 
 function openLegalDocument(document: 'privacy' | 'terms') {
@@ -42,6 +43,7 @@ function SettingsSwitch({
 export default function Settings() {
   const [panel, setPanel] = useState<SettingsPanel>('home');
   const data = useNalarData();
+  const locale = data.settings.language;
   const preferences: SettingsPreferences = {
     reminder: data.settings.reminder,
     streakReminder: data.settings.streakReminder,
@@ -61,7 +63,7 @@ export default function Settings() {
     try {
       window.nalarData.updateSettings({ [key]: !preferences[key] });
     } catch (error) {
-      reportPreferenceError('Preferensi profil gagal disimpan.', error);
+      reportPreferenceError('Preferensi profil gagal disimpan.', error, locale);
     }
   }
 
@@ -74,40 +76,51 @@ export default function Settings() {
     <section className="view-section" id="view-pengaturan">
       <div aria-modal="true" className="settings-mockup-panel" role="dialog">
         <header className="settings-mockup-header">
-          <h1>{panel === 'home' ? 'Pengaturan' : panel === 'notifications' ? 'Notifikasi' : 'Privasi'}</h1>
-          <button aria-label="Selesai" onClick={closeSettings} type="button">Selesai</button>
+          <h1>{panel === 'home' ? t('settings.title', locale) : panel === 'notifications' ? t('settings.notifications', locale) : t('settings.privacy', locale)}</h1>
+          <button aria-label={t('settings.done', locale)} onClick={closeSettings} type="button">{t('settings.done', locale)}</button>
         </header>
 
         <div className="settings-content" key={panel}>
         {panel === 'home' ? (
           <>
-            <h2 className="set-title">Akun</h2>
+            <h2 className="set-title">{t('settings.account', locale)}</h2>
             <div className="set-group">
+              <label className="set-row" htmlFor="settings-language">
+                <span>{t('settings.language', locale)}</span>
+                <select
+                  id="settings-language"
+                  onChange={(event) => window.nalarI18n.setLocale(event.currentTarget.value === 'en' ? 'en' : 'id')}
+                  value={locale}
+                >
+                  <option value="id">{t('settings.indonesian', locale)}</option>
+                  <option value="en">{t('settings.english', locale)}</option>
+                </select>
+              </label>
               <button className="set-row" onClick={() => setPanel('notifications')} type="button">
-                <span>Notifikasi</span><b aria-hidden="true">›</b>
+                <span>{t('settings.notifications', locale)}</span><b aria-hidden="true">›</b>
               </button>
               <button className="set-row" onClick={() => setPanel('privacy')} type="button">
-                <span>Privasi</span><b aria-hidden="true">›</b>
+                <span>{t('settings.privacy', locale)}</span><b aria-hidden="true">›</b>
               </button>
             </div>
 
-            <h2 className="set-title">Bantuan</h2>
+            <h2 className="set-title">{t('settings.help', locale)}</h2>
             <div className="set-group">
               <button className="set-row" onClick={() => window.openHelpModal()} type="button">
-                <span>Pusat Bantuan</span><b aria-hidden="true">›</b>
+                <span>{t('settings.helpCenter', locale)}</span><b aria-hidden="true">›</b>
               </button>
               <button className="set-row" onClick={() => window.openSettingsAbout()} type="button">
-                <span>Tentang NALAR</span><b aria-hidden="true">›</b>
+                <span>{t('settings.about', locale)}</span><b aria-hidden="true">›</b>
               </button>
               <button className="set-row" onClick={() => openLegalDocument('terms')} type="button">
-                <span>Syarat dan Ketentuan</span><b aria-hidden="true">›</b>
+                <span>{t('settings.terms', locale)}</span><b aria-hidden="true">›</b>
               </button>
               <button className="set-row" onClick={() => openLegalDocument('privacy')} type="button">
-                <span>Kebijakan Privasi</span><b aria-hidden="true">›</b>
+                <span>{t('settings.privacyPolicy', locale)}</span><b aria-hidden="true">›</b>
               </button>
             </div>
             <button className="set-out" data-account-logout onClick={() => window.confirmLogoutAccount()} type="button">
-              Keluar
+              {t('settings.signOut', locale)}
             </button>
           </>
         ) : (
@@ -115,14 +128,14 @@ export default function Settings() {
             <div className="set-group">
               {panel === 'notifications' ? (
                 <>
-                  <SettingsSwitch checked={preferences.reminder} label="Pengingat belajar" onChange={() => updatePreference('reminder')} />
-                  <SettingsSwitch checked={preferences.streakReminder} label="Pengingat streak" onChange={() => updatePreference('streakReminder')} />
+                  <SettingsSwitch checked={preferences.reminder} label={t('settings.learningReminder', locale)} onChange={() => updatePreference('reminder')} />
+                  <SettingsSwitch checked={preferences.streakReminder} label={t('settings.streakReminder', locale)} onChange={() => updatePreference('streakReminder')} />
                 </>
               ) : (
-                <SettingsSwitch checked={preferences.publicProfile} label="Tampilkan profil di Liga" onChange={() => updatePreference('publicProfile')} />
+                <SettingsSwitch checked={preferences.publicProfile} label={t('settings.publicProfile', locale)} onChange={() => updatePreference('publicProfile')} />
               )}
             </div>
-            <button className="set-out" onClick={() => setPanel('home')} type="button">Kembali</button>
+            <button className="set-out" onClick={() => setPanel('home')} type="button">{t('settings.back', locale)}</button>
           </>
         )}
         </div>

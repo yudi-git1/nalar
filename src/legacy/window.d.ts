@@ -1,5 +1,7 @@
 export {};
 import type { NalarDataBridge } from '../data/types';
+import type { Locale } from '../data/types';
+import type { TranslationKey } from '../i18n';
 declare global {
   type NalarLearningStepState = 'complete' | 'current' | 'locked';
   interface NalarLearningPathEntry {
@@ -49,6 +51,10 @@ declare global {
 
   interface Window {
     nalarData: NalarDataBridge;
+    nalarI18n: {
+      t: (key: TranslationKey, locale: Locale) => string;
+      setLocale: (locale: Locale) => void;
+    };
     nalarSfx?: {
       play: (name: 'correct' | 'wrong' | 'victory') => void;
     };
