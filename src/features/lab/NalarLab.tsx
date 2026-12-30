@@ -73,6 +73,7 @@ function ChoiceStep({
 }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [status, setStatus] = useState<'wrong' | 'correct' | null>(null);
+  const locale = window.nalarData.getSnapshot().settings.language;
 
   function choose(index: number) {
     if (status === 'correct') return;
@@ -106,7 +107,7 @@ function ChoiceStep({
       )}
       {status === 'wrong' && (
         <button className="lab-action lab-action--secondary" onClick={() => { setSelected(null); setStatus(null); }} type="button">
-          Coba lagi
+          {t('lab.retry', locale)}
         </button>
       )}
     </section>
@@ -125,6 +126,7 @@ function SelectEvidenceStep({
   const [selected, setSelected] = useState<number[]>([]);
   const [status, setStatus] = useState<'wrong' | 'correct' | null>(null);
   const [notice, setNotice] = useState('');
+  const locale = window.nalarData.getSnapshot().settings.language;
 
   function toggle(index: number) {
     if (status === 'correct') return;
@@ -136,15 +138,15 @@ function SelectEvidenceStep({
 
   function checkSelection() {
     if (selected.length !== step.required) {
-      setNotice(`Pilih tepat ${step.required} petunjuk untuk melanjutkan.`);
+      setNotice(t('lab.selectEvidenceCount', locale, { count: step.required }));
       return;
     }
     const correct = selected.every((index) => step.items[index].correct);
     setStatus(correct ? 'correct' : 'wrong');
     setNotice(
       correct
-        ? 'Pilihanmu paling layak diperiksa.'
-        : 'Ada petunjuk yang belum cukup kuat. Periksa kembali sumber dan konteksnya.',
+        ? t('lab.correctEvidence', locale)
+        : t('lab.incorrectEvidence', locale),
     );
     onResponse(
       correct,
@@ -155,7 +157,7 @@ function SelectEvidenceStep({
   return (
     <section className="lab-game-card">
       <h2>{step.title}</h2>
-      <p className="lab-game-card__hint">Pilih {step.required} petunjuk.</p>
+      <p className="lab-game-card__hint">{t('lab.selectEvidenceCount', locale, { count: step.required })}</p>
       <div className="lab-evidence-grid">
         {step.items.map((item, index) => (
           <button
@@ -175,7 +177,7 @@ function SelectEvidenceStep({
         <button className="lab-action lab-action--primary" onClick={onContinue} type="button">{t('lab.continue', window.nalarData.getSnapshot().settings.language)}</button>
       ) : status === 'wrong' ? (
         <button className="lab-action lab-action--secondary" onClick={() => { setSelected([]); setStatus(null); setNotice(''); }} type="button">
-          Coba lagi
+          {t('lab.retry', locale)}
         </button>
       ) : (
         <button className="lab-action lab-action--primary" onClick={checkSelection} type="button">{t('lab.checkChoices', window.nalarData.getSnapshot().settings.language)}</button>
@@ -195,6 +197,7 @@ function ClassificationStep({
 }) {
   const [assignments, setAssignments] = useState<Record<number, number>>({});
   const [status, setStatus] = useState<'wrong' | 'correct' | null>(null);
+  const locale = window.nalarData.getSnapshot().settings.language;
 
   function checkAnswers() {
     if (step.items.some((_, index) => assignments[index] === undefined)) return;
@@ -203,8 +206,8 @@ function ClassificationStep({
     onResponse(
       correct,
       correct
-        ? 'Tepat. Tiap temuan sudah ditempatkan pada kategori yang sesuai.'
-        : 'Periksa kembali kalimat dan kategori yang kamu pilih.',
+        ? t('lab.correctClassification', locale)
+        : t('lab.incorrectClassification', locale),
     );
   }
 
@@ -215,7 +218,7 @@ function ClassificationStep({
         {step.items.map((item, itemIndex) => (
           <article className="lab-classification-item" key={item.id}>
             <p>{item.label}</p>
-            <div aria-label={`Kategori untuk ${item.label}`} className="lab-category-list" role="group">
+            <div aria-label={t('lab.categoryFor', locale, { item: item.label })} className="lab-category-list" role="group">
               {step.categories.map((category, categoryIndex) => (
                 <button
                   aria-pressed={assignments[itemIndex] === categoryIndex}
@@ -235,7 +238,7 @@ function ClassificationStep({
             {status && (
               <small className={assignments[itemIndex] === item.target ? 'is-good' : 'is-wrong'}>
                 {status === 'wrong' && assignments[itemIndex] !== item.target
-                  ? `Jawaban yang sesuai: ${step.categories[item.target]}. `
+                  ? `${t('lab.correctAnswer', locale, { answer: step.categories[item.target] })} `
                   : ''}
                 {item.feedback}
               </small>
@@ -254,7 +257,7 @@ function ClassificationStep({
           onClick={checkAnswers}
           type="button"
         >
-          Periksa jawaban
+          {t('lab.checkAnswers', locale)}
         </button>
       )}
     </section>
@@ -272,6 +275,7 @@ function ArgumentStep({
 }) {
   const [assignments, setAssignments] = useState<Record<number, number>>({});
   const [status, setStatus] = useState<'wrong' | 'correct' | null>(null);
+  const locale = window.nalarData.getSnapshot().settings.language;
   const isComplete = step.slots.every((_, index) => assignments[index] !== undefined);
 
   function assign(slotIndex: number, itemIndex: number) {
@@ -293,8 +297,8 @@ function ArgumentStep({
     onResponse(
       correct,
       correct
-        ? 'Argumen tersusun dari alasan, bukti, hubungan, lalu kesimpulan.'
-        : 'Susun kembali alasan dan bukti sebelum menempatkan kesimpulan.',
+        ? t('lab.correctArgument', locale)
+        : t('lab.incorrectArgument', locale),
     );
   }
 
@@ -307,7 +311,7 @@ function ArgumentStep({
           <label className="lab-tower__slot" key={slot}>
             <b>{slotIndex + 1}. {slot}</b>
             <select
-              aria-label={`Kartu untuk ${slot}`}
+              aria-label={t('lab.cardFor', locale, { slot })}
               onChange={(event) => {
                 if (event.target.value === '') {
                   setAssignments((current) => {
@@ -337,8 +341,8 @@ function ArgumentStep({
             {status && assignments[slotIndex] !== undefined && (
               <small className={step.items[assignments[slotIndex]].target === slotIndex ? 'is-good' : 'is-wrong'}>
                 {status === 'wrong' && step.items[assignments[slotIndex]].target !== slotIndex
-                  ? 'Periksa posisi kartu ini.'
-                  : 'Tingkat tersusun.'}
+                  ? t('lab.checkCardPosition', locale)
+                  : t('lab.correctArrangement', locale)}
               </small>
             )}
           </label>
@@ -350,7 +354,7 @@ function ArgumentStep({
         <button className="lab-action lab-action--secondary" onClick={() => setStatus(null)} type="button">{t('lab.fixArrangement', window.nalarData.getSnapshot().settings.language)}</button>
       ) : (
         <button className="lab-action lab-action--primary" disabled={!isComplete} onClick={checkTower} type="button">
-          Periksa susunan
+          {t('lab.checkArrangement', locale)}
         </button>
       )}
     </section>
@@ -411,6 +415,7 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [finished, setFinished] = useState(false);
   const firstResponseRef = useRef(false);
+  const victoryPlayedRef = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const step = localizedMode.steps[stepIndex];
@@ -467,6 +472,10 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
         console.error('Progres Lab belum dapat disimpan.', error);
         window.showToast('Progres Lab belum dapat disimpan di perangkat ini.');
         return;
+      }
+      if (!victoryPlayedRef.current) {
+        victoryPlayedRef.current = true;
+        playSfx('victory');
       }
       setFinished(true);
       return;
@@ -531,11 +540,11 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
     <div aria-label={`${t('lab.gameplayLabel', locale)} ${localizedMode.title}`} aria-modal="true" className="lab-play" role="dialog">
       <div className="lab-play__column">
         <header className="lab-play__header">
-          <button aria-label="Tutup gameplay" onClick={onClose} ref={closeRef} type="button">
+          <button aria-label={t('lab.closeGameplay', locale)} onClick={onClose} ref={closeRef} type="button">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
           <div
-            aria-label={`Langkah ${Math.min(stepIndex + 1, mode.steps.length)} dari ${mode.steps.length}`}
+            aria-label={t('lab.stepProgress', locale, { current: Math.min(stepIndex + 1, mode.steps.length), total: mode.steps.length })}
             aria-valuemax={mode.steps.length}
             aria-valuemin={0}
             aria-valuenow={progressValue}
@@ -544,7 +553,7 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
           >
             <i style={{ width: `${(progressValue / mode.steps.length) * 100}%` }} />
           </div>
-          <span aria-label={`Energi ${energyLabel}`} className="lab-play__energy">
+          <span aria-label={t('lab.energyLabel', locale, { energy: energyLabel })} className="lab-play__energy">
             <svg aria-hidden="true" viewBox="70 10 1160 1160"><use href="#nb-utuh" /></svg>
             <b>{energyLabel}</b>
           </span>
@@ -562,15 +571,15 @@ export function LabGame({ mode, onClose }: { mode: LabMode; onClose: () => void 
         ) : (
           <VictoryMockup
             metrics={[
-              { label: 'Benar pertama', value: score.total ? score.right : '—', format: (count) => `${count}/${score.total}`, tone: 'blue' },
-              { label: 'Langkah', value: mode.steps.length, tone: 'green' },
-              { label: 'Energi tersisa', value: getPlusState() ? '∞' : energy, tone: 'orange' },
+              { label: t('lab.firstTryCorrect', locale), value: score.total ? score.right : '—', format: (count) => `${count}/${score.total}`, tone: 'blue' },
+              { label: t('lab.steps', locale), value: mode.steps.length, tone: 'green' },
+              { label: t('lab.energyRemaining', locale), value: getPlusState() ? '∞' : energy, tone: 'orange' },
             ]}
             subtitle={t('lab.trainingCompleteDetail', locale, { mode: localizedMode.title })}
             title={t('lab.trainingComplete', locale)}
           >
             <button className="lab-action lab-action--primary win-result__continue" onClick={onClose} type="button">
-              Selesai
+              {t('lab.finish', locale)}
             </button>
           </VictoryMockup>
         )}
@@ -675,7 +684,7 @@ export default function NalarLab() {
         </div>
       </div>
 
-      <BottomSheet onClose={closeReader} open={readerMode !== null} title={readerMode ? `${readerMode.title} · Materi` : ''}>
+      <BottomSheet onClose={closeReader} open={readerMode !== null} title={readerMode ? `${readerMode.title} · ${t('lab.materialSuffix', locale)}` : ''}>
         {readerMode && materialPage ? (
           <div className="lab-material">
             <article>
@@ -685,22 +694,22 @@ export default function NalarLab() {
             <div className="lab-sheet-actions">
               {readerIndex > 0 && (
                 <button className="lab-action lab-action--secondary" onClick={() => setReaderIndex((index) => index - 1)} type="button">
-                  Sebelumnya
+                  {t('lab.previous', locale)}
                 </button>
               )}
               {readerIndex + 1 < (materialPages?.length ?? 0) ? (
                 <button className="lab-action lab-action--primary" onClick={() => setReaderIndex((index) => index + 1)} type="button">
-                  Lanjut
+                  {t('lab.continue', locale)}
                 </button>
               ) : (
                 <button className="lab-action lab-action--primary" onClick={beginGameplay} type="button">
-                  Mulai bermain
+                  {t('lab.startPlaying', locale)}
                 </button>
               )}
             </div>
           </div>
         ) : readerMode ? (
-          <p aria-live="assertive">Materi untuk mode ini tidak dapat dimuat.</p>
+          <p aria-live="assertive">{t('lab.materialUnavailable', locale)}</p>
         ) : null}
       </BottomSheet>
 

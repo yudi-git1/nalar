@@ -1,3 +1,8 @@
+/*
+ * Fungsi: merender kebijakan privasi atau ketentuan penggunaan dalam locale pilihan.
+ * Dipakai oleh: LandingPage.tsx ketika route legal aktif.
+ * Data: membaca settings.language dan copy legal; menulis metadata dokumen serta status scroll/menu, tanpa menyimpan isi dokumen.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { getNalarPageTitle } from '../config/brand';
 import { useNalarData } from '../data/useNalarData';
@@ -22,6 +27,7 @@ type LegalCopy = {
   sections: LegalSection[];
 };
 
+// Isi dokumen tetap mengikuti locale; judul tab browser ditetapkan terpisah dari judul tampak.
 const copy: Record<Language, Record<LegalDocument, LegalCopy>> = {
   id: {
     privacy: {
@@ -267,6 +273,10 @@ const labels: Record<Language, {
   languageMenu: string;
   selectLanguage: string;
   documents: string;
+  brandHome: string;
+  mainNavigation: string;
+  openNavigation: string;
+  closeNavigation: string;
 }> = {
   id: {
     skip: 'Lewati ke konten utama',
@@ -282,10 +292,14 @@ const labels: Record<Language, {
     privacy: 'Kebijakan Privasi',
     terms: 'Ketentuan Penggunaan',
     description: 'Belajar memeriksa informasi dan menyusun alasan dengan lebih jernih.',
-    tagline: 'Asah Pikiran, Pahami Perspektif.',
+    tagline: 'Think Before You Believe',
     languageMenu: 'Bahasa Indonesia',
     selectLanguage: 'Pilih bahasa',
     documents: 'Dokumen',
+    brandHome: 'NALAR, kembali ke atas',
+    mainNavigation: 'Navigasi utama',
+    openNavigation: 'Buka navigasi',
+    closeNavigation: 'Tutup navigasi',
   },
   en: {
     skip: 'Skip to main content',
@@ -301,17 +315,25 @@ const labels: Record<Language, {
     privacy: 'Privacy Policy',
     terms: 'Terms of Use',
     description: 'Learn to check information and build your reasoning more clearly.',
-    tagline: 'Sharpen your mind, understand perspectives.',
+    tagline: 'Think Before You Believe',
     languageMenu: 'English',
     selectLanguage: 'Choose language',
     documents: 'Documents',
+    brandHome: 'NALAR, back to top',
+    mainNavigation: 'Main navigation',
+    openNavigation: 'Open navigation',
+    closeNavigation: 'Close navigation',
   },
 };
 
+// Input: tidak ada. Proses: baca locale dari snapshot data aplikasi.
+// Hasil: locale yang tersimpan untuk pembuatan modal legal.
 function readLanguage(): Language {
   return window.nalarData.getSnapshot().settings.language;
 }
 
+// Input: jenis dokumen. Proses: pilih copy aktif, escape isi, lalu bentuk markup bagian legal.
+// Hasil: judul dan body modal; tidak menulis data atau memasang markup sendiri.
 export function getLegalDocumentModalContent(document: LegalDocument) {
   const legal = copy[readLanguage()][document];
   const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
@@ -372,6 +394,8 @@ function NalarBrand() {
   );
 }
 
+// Input: jenis dokumen aktif. Proses: render copy lokal dan kontrol bahasa, serta sinkronkan metadata/scroll.
+// Hasil: halaman legal; efek samping: judul/deskripsi dokumen, listener scroll, dan settings.language dapat berubah.
 export default function LegalPage({ document: activeDocument }: { document: LegalDocument }) {
   const data = useNalarData();
   const language = data.settings.language;
@@ -381,16 +405,18 @@ export default function LegalPage({ document: activeDocument }: { document: Lega
   const currentCopy = copy[language][activeDocument];
   const currentLabels = labels[language];
 
+  // Judul tab tetap memakai nama dokumen Inggris, sedangkan judul dan isi halaman mengikuti locale.
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = getNalarPageTitle(currentCopy.title);
+    document.title = getNalarPageTitle(activeDocument === 'terms' ? 'Terms of Use' : 'Privacy Policy');
     const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (description) description.content = currentCopy.description;
     return () => {
       if (description) description.content = t('document.description', language);
     };
-  }, [currentCopy.description, currentCopy.title, language]);
+  }, [activeDocument, currentCopy.description, language]);
 
+  // Pantau progres gulir untuk header dan indikator; listener dilepas saat halaman unmount.
   useEffect(() => {
     const header = document.getElementById('legalSiteHeader');
     const updateScrollState = () => {
@@ -406,6 +432,8 @@ export default function LegalPage({ document: activeDocument }: { document: Lega
     return () => window.removeEventListener('scroll', updateScrollState);
   }, []);
 
+  // Input: locale pilihan. Proses: tutup menu lalu simpan lewat satu-satunya setter bahasa.
+  // Hasil: halaman merender ulang sesuai locale; kegagalan simpan dicatat di console.
   function chooseLanguage(nextLanguage: Language) {
     setLanguageMenuOpen(false);
     try {
@@ -424,13 +452,13 @@ export default function LegalPage({ document: activeDocument }: { document: Lega
 
       <header className="site-header" id="legalSiteHeader">
         <div className="container nav-shell legal-nav-shell">
-          <a aria-label="NALAR, kembali ke atas" className="brand" href="#top">
+          <a aria-label={currentLabels.brandHome} className="brand" href="#top">
             <NalarBrand />
           </a>
           <button
             aria-controls="legalPrimaryNav"
             aria-expanded={menuOpen}
-            aria-label={menuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+            aria-label={menuOpen ? currentLabels.closeNavigation : currentLabels.openNavigation}
             className="mobile-menu-toggle"
             onClick={() => setMenuOpen((open) => !open)}
             type="button"
@@ -439,7 +467,7 @@ export default function LegalPage({ document: activeDocument }: { document: Lega
             <span />
           </button>
 
-          <nav aria-label="Navigasi utama" className={`primary-nav${menuOpen ? ' is-open' : ''}`} id="legalPrimaryNav">
+          <nav aria-label={currentLabels.mainNavigation} className={`primary-nav${menuOpen ? ' is-open' : ''}`} id="legalPrimaryNav">
             <a className="nav-link" href="#top" onClick={() => setMenuOpen(false)}>{currentLabels.home}</a>
             <a className="nav-link" href="#fitur" onClick={() => setMenuOpen(false)}>{currentLabels.features}</a>
             <a className="nav-link" href="#alur" onClick={() => setMenuOpen(false)}>{currentLabels.how}</a>
@@ -534,7 +562,7 @@ export default function LegalPage({ document: activeDocument }: { document: Lega
       <footer className="site-footer">
         <div className="container footer-main">
           <div className="footer-brand-block">
-            <a aria-label="NALAR, kembali ke atas" className="footer-brand" href="#top">
+            <a aria-label={currentLabels.brandHome} className="footer-brand" href="#top">
               <NalarBrand />
             </a>
             <p>{currentLabels.description}</p>

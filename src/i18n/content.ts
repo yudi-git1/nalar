@@ -1,3 +1,8 @@
+/*
+ * Fungsi: melokalkan pohon data bilingual tanpa mengubah sumbernya.
+ * Dipakai oleh: i18n/index.ts dan pemanggil localizeContent pada lapisan konten.
+ * Data: membaca objek/array konten dan locale; menghasilkan salinan terlokalisasi tanpa menulis storage.
+ */
 import type { Locale } from '../data/types';
 import type { BilingualDataSource } from '../data/types';
 import { translateExactLegacyMessage } from './legacy';
@@ -6,6 +11,8 @@ const NON_TRANSLATABLE_KEYS = new Set(['id', 'en', 'state', 'type', 'activity', 
 
 type Variant = { locale: Locale; id: string; value: Record<string, unknown> };
 
+// Input: nilai sembarang. Proses: kenali record yang hanya memiliki teks ID atau EN.
+// Hasil: metadata varian yang dapat dipasangkan, atau undefined; tidak mengubah record.
 function getVariant(value: unknown): Variant | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const record = value as Record<string, unknown>;
@@ -18,6 +25,8 @@ function getVariant(value: unknown): Variant | undefined {
   return undefined;
 }
 
+// Input: node data dan locale. Proses: telusuri rekursif, gabungkan pasangan ID/EN, lalu terjemahkan string.
+// Hasil: pohon baru; key non-translatable dipertahankan, tanpa efek samping pada sumber.
 function translateTree(value: unknown, locale: Locale): unknown {
   if (typeof value === 'string') return translateExactLegacyMessage(value, locale);
   if (Array.isArray(value)) {
@@ -60,6 +69,8 @@ function translateTree(value: unknown, locale: Locale): unknown {
   return value;
 }
 
+// Input: sumber konten bilingual dan locale. Proses: delegasikan traversal ke translateTree.
+// Hasil: konten dengan tipe sumber; tidak menyimpan atau memutasi data.
 export function localizeContent<T>(content: BilingualDataSource<T>, locale: Locale): T {
   return translateTree(content, locale) as T;
 }

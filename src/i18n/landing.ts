@@ -1,15 +1,20 @@
 // ===== NALAR ? i18n ? Salinan Inggris landing =====
 export const LANDING_ENGLISH_COPY = {
     'accessibility.skip': 'Skip to main content',
+    'brand.backToTop': 'NALAR, back to top',
     'nav.home': 'Home',
     'nav.features': 'Features',
     'nav.how': 'How to Learn',
     'nav.about': 'About',
-    'nav.login': 'Sign in',
+    'nav.mainLabel': 'Main navigation',
+    'nav.login': 'Log in',
     'nav.start': 'Start Learning',
     'hero.titleA': "Don't just accept information.",
     'hero.titleB': 'Learn to examine it.',
     'hero.description': 'Build the habit of reading carefully, weighing evidence, and forming reasoned conclusions through lessons, exercises, and case studies.',
+    'mascot.interactive': "Nala, NALAR's interactive owl mascot",
+    'mascot.owl': "Nala, NALAR's blue owl mascot",
+    'mascot.learning': 'Illustration of Nala learning',
     'hero.explore': 'Explore features',
     'intro.titleA': 'Information comes from everywhere.',
     'intro.titleB': 'Learn how to assess it.',
@@ -59,7 +64,7 @@ export const LANDING_ENGLISH_COPY = {
     'closing.description': 'Sign up and start learning with NALAR.',
     'closing.createAccount': 'Create a NALAR account',
     'closing.haveAccount': 'Already have an account?',
-    'closing.login': 'Sign in here',
+    'closing.login': 'Log in here',
     'footer.description': 'Learn to examine information and build clearer reasoning.',
     'footer.explore': 'Explore',
     'footer.about': 'About NALAR',
@@ -67,7 +72,7 @@ export const LANDING_ENGLISH_COPY = {
     'footer.createAccount': 'Create an account',
     'footer.privacy': 'Privacy Policy',
     'footer.terms': 'Terms of Use',
-    'footer.tagline': 'Think. Check. Understand.'
+    'footer.tagline': 'Think Before You Believe'
   } as const;
 
 export type LandingMessageKey = keyof typeof LANDING_ENGLISH_COPY;

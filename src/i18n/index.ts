@@ -1,9 +1,13 @@
+/*
+ * Fungsi: menyediakan katalog teks UI dan helper untuk bahasa Indonesia/Inggris.
+ * Dipakai oleh: komponen/fitur React serta runtime legacy melalui jembatan i18n.
+ * Data: membaca locale dan katalog; setLocale menulis settings.language, sedangkan updateDocumentLanguage menulis lang, judul, dan deskripsi dokumen.
+ */
 import type { Locale } from '../data/types';
 import { LEAGUE_TIERS, LEAGUE_TRACKS } from '../data/league';
 import { LANDING_ENGLISH_COPY, type LandingMessageKey } from './landing';
 export { localizeContent } from './content';
 
-// ===== NALAR · i18n — Teks halaman Pengaturan =====
 const messages = {
   'settings.title': { id: 'Pengaturan', en: 'Settings' },
   'settings.done': { id: 'Selesai', en: 'Done' },
@@ -34,6 +38,54 @@ const messages = {
   'settings.saveError': {
     id: 'Pengaturan belum dapat disimpan di browser ini.',
     en: 'Settings could not be saved in this browser.',
+  },
+  'auth.title.login': { id: 'Log in', en: 'Log in' },
+  'auth.title.register': { id: 'Create Account', en: 'Create Account' },
+  'auth.title.forgot': { id: 'Forgot Password', en: 'Forgot Password' },
+  'auth.heroLabel': { id: 'Tentang NALAR', en: 'About NALAR' },
+  'auth.homeLabel': { id: 'NALAR, kembali ke beranda', en: 'NALAR, back to home' },
+  'auth.mascotAlt': { id: 'Nala, maskot burung hantu NALAR', en: 'Nala, NALAR’s owl mascot' },
+  'auth.form.loginTitle': { id: 'Selamat datang lagi', en: 'Welcome back' },
+  'auth.form.loginDescription': { id: 'Masuk untuk lanjut jalur belajarmu.', en: 'Log in to continue your learning path.' },
+  'auth.form.registerTitle': { id: 'Buat akun NALAR', en: 'Create your NALAR account' },
+  'auth.form.registerDescription': { id: 'Mulai perjalanan belajarmu.', en: 'Start your learning journey.' },
+  'auth.form.forgotTitle': { id: 'Lupa kata sandi?', en: 'Forgot your password?' },
+  'auth.form.forgotDescription': { id: 'Pulihkan akses ke akun NALAR kamu.', en: 'Recover access to your NALAR account.' },
+  'auth.formLabel.login': { id: 'Form masuk', en: 'Sign-in form' },
+  'auth.formLabel.register': { id: 'Form pendaftaran', en: 'Sign-up form' },
+  'auth.formLabel.forgot': { id: 'Form reset kata sandi', en: 'Password reset form' },
+  'auth.fullName': { id: 'Nama lengkap', en: 'Full name' },
+  'auth.email': { id: 'Email', en: 'Email' },
+  'auth.recoveryEmail': { id: 'Email pemulihan', en: 'Recovery email' },
+  'auth.emailPlaceholder': { id: 'nama@email.com', en: 'name@email.com' },
+  'auth.password': { id: 'Kata sandi', en: 'Password' },
+  'auth.passwordPlaceholder': { id: 'Kata sandimu', en: 'Your password' },
+  'auth.passwordMinimum': { id: 'Minimal 8 karakter', en: 'At least 8 characters' },
+  'auth.passwordShow': { id: 'Lihat', en: 'Show' },
+  'auth.passwordHide': { id: 'Sembunyikan', en: 'Hide' },
+  'auth.passwordShowAria': { id: 'Tampilkan kata sandi', en: 'Show password' },
+  'auth.passwordHideAria': { id: 'Sembunyikan kata sandi', en: 'Hide password' },
+  'auth.termsPrefix': { id: 'Aku setuju dengan', en: 'I agree to the' },
+  'auth.termsLink': { id: 'Syarat Layanan', en: 'Terms of Service' },
+  'auth.termsJoin': { id: 'dan', en: 'and' },
+  'auth.privacyLink': { id: 'Kebijakan Privasi', en: 'Privacy Policy' },
+  'auth.termsSuffix': { id: '.', en: '.' },
+  'auth.rememberMe': { id: 'Ingat aku', en: 'Remember me' },
+  'auth.forgotLink': { id: 'Lupa kata sandi?', en: 'Forgot password?' },
+  'auth.resetButton': { id: 'Reset kata sandi', en: 'Reset password' },
+  'auth.submitLogin': { id: 'Masuk', en: 'Log in' },
+  'auth.submitRegister': { id: 'Daftar', en: 'Sign up' },
+  'auth.divider': { id: 'ATAU', en: 'OR' },
+  'auth.continueGoogle': { id: 'Lanjut dengan Google', en: 'Continue with Google' },
+  'auth.continueFacebook': { id: 'Lanjut dengan Facebook', en: 'Continue with Facebook' },
+  'auth.noAccount': { id: 'Belum punya akun?', en: 'Don’t have an account?' },
+  'auth.haveAccount': { id: 'Sudah punya akun?', en: 'Already have an account?' },
+  'auth.registerLink': { id: 'Daftar', en: 'Sign up' },
+  'auth.loginLink': { id: 'Masuk', en: 'Log in' },
+  'auth.backToLogin': { id: 'Kembali ke halaman masuk', en: 'Back to log in' },
+  'auth.forgotUnavailable': {
+    id: 'Reset kata sandi belum tersedia. Silakan hubungi pengelola NALAR.',
+    en: 'Password reset is not available yet. Please contact the NALAR team.',
   },
   'explore.searchPlaceholder': {
     id: 'Cari topik, berita, atau fakta...',
@@ -84,11 +136,27 @@ const messages = {
   'profile.saveBio': { id: 'Simpan bio', en: 'Save bio' },
   'profile.bioSaveError': { id: 'Bio belum tersimpan. Coba lagi.', en: 'Bio was not saved. Try again.' },
   'profile.bioSaveFailure': { id: 'Bio profil gagal disimpan.', en: 'Profile bio could not be saved.' },
+  'profile.avatarDialogTitle': { id: 'Ganti foto profil', en: 'Change profile photo' },
+  'profile.avatarDialogDescription': { id: 'Pilih avatar yang mewakili kamu.', en: 'Choose an avatar that represents you.' },
+  'profile.avatarPreview': { id: 'Pratinjau foto profil', en: 'Profile photo preview' },
+  'profile.chooseAvatar': { id: 'Pilih avatar', en: 'Choose an avatar' },
+  'profile.defaultAvatar': { id: 'Pilih avatar bawaan', en: 'Choose the default avatar' },
+  'profile.avatarNumber': { id: 'Pilih avatar {number}', en: 'Choose avatar {number}' },
+  'profile.uploadPhoto': { id: 'Unggah foto dari perangkat', en: 'Upload a photo from your device' },
+  'profile.avatarCancel': { id: 'Batal', en: 'Cancel' },
+  'profile.usePhoto': { id: 'Gunakan foto ini', en: 'Use this photo' },
   'nav.mainLabel': { id: 'Navigasi utama', en: 'Main navigation' },
   'nav.path': { id: 'Jalur', en: 'Path' },
   'nav.lab': { id: 'Lab', en: 'Lab' },
   'nav.explore': { id: 'Jelajah', en: 'Explore' },
   'nav.league': { id: 'Liga', en: 'League' },
+  'appHeader.openProfile': { id: 'Buka Profil', en: 'Open Profile' },
+  'appHeader.openStreak': { id: 'Buka kalender streak', en: 'Open streak calendar' },
+  'appHeader.openStreakTitle': { id: 'Buka kalender aktivitas belajar', en: 'Open learning activity calendar' },
+  'appHeader.openEnergy': { id: 'Buka Energi Otak', en: 'Open Brain Energy' },
+  'appHeader.plusDescription': { id: 'Coba semua 6 mode Lab tanpa batas energi.', en: 'Try all 6 Lab modes with unlimited energy.' },
+  'appHeader.explorePlus': { id: 'Jelajahi NALAR Plus', en: 'Explore NALAR Plus' },
+  'app.toastLabel': { id: 'Notifikasi NALAR', en: 'NALAR notification' },
   'learningPath.chapterNumber': { id: 'Bab {number}', en: 'Chapter {number}' },
   'learningPath.chapterMapNumber': { id: 'Peta Bab {number}', en: 'Chapter {number} map' },
   'learningPath.chapterUpper': { id: 'BAB {number}', en: 'CHAPTER {number}' },
@@ -310,7 +378,7 @@ const messages = {
   'learningPath.state.unavailable': { id: 'Belum tersedia', en: 'Not available yet' },
   'learningPath.state.replay': { id: 'Ulangi', en: 'Replay' },
   'learningPath.state.start': { id: 'Mulai', en: 'Start' },
-  'onboarding.title': { id: 'Mulai Belajar', en: 'Start Learning' },
+  'onboarding.title': { id: 'Start Learning', en: 'Start Learning' },
   'onboarding.step.welcome': { id: 'Selamat Datang', en: 'Welcome' },
   'onboarding.step.goal': { id: 'Pertanyaan', en: 'Your Goal' },
   'onboarding.step.interests': { id: 'Minat', en: 'Interests' },
@@ -379,6 +447,32 @@ const messages = {
   'lab.arrangementHint': { id: 'Pilih satu kartu yang paling sesuai untuk tiap tingkat.', en: 'Choose the best card for each level.' },
   'lab.chooseCard': { id: 'Pilih kartu', en: 'Choose a card' },
   'lab.fixArrangement': { id: 'Perbaiki susunan', en: 'Adjust the order' },
+  'lab.retry': { id: 'Coba lagi', en: 'Try again' },
+  'lab.selectEvidenceCount': { id: 'Pilih {count} petunjuk.', en: 'Select {count} clues.' },
+  'lab.checkAnswers': { id: 'Periksa jawaban', en: 'Check answers' },
+  'lab.categoryFor': { id: 'Kategori untuk {item}', en: 'Category for {item}' },
+  'lab.correctAnswer': { id: 'Jawaban yang sesuai: {answer}.', en: 'Best answer: {answer}.' },
+  'lab.correctEvidence': { id: 'Pilihanmu paling layak diperiksa.', en: 'Your selections are the strongest leads to investigate.' },
+  'lab.incorrectEvidence': { id: 'Ada petunjuk yang belum cukup kuat. Periksa kembali sumber dan konteksnya.', en: 'Some clues are not strong enough yet. Recheck the sources and context.' },
+  'lab.correctClassification': { id: 'Tepat. Tiap temuan sudah ditempatkan pada kategori yang sesuai.', en: 'Correct. Each finding is in the appropriate category.' },
+  'lab.incorrectClassification': { id: 'Periksa kembali kalimat dan kategori yang kamu pilih.', en: 'Review the statements and categories you selected.' },
+  'lab.correctArrangement': { id: 'Tingkat tersusun.', en: 'The levels are in order.' },
+  'lab.checkCardPosition': { id: 'Periksa posisi kartu ini.', en: 'Check this card’s position.' },
+  'lab.checkArrangement': { id: 'Periksa susunan', en: 'Check arrangement' },
+  'lab.correctArgument': { id: 'Argumen tersusun dari alasan, bukti, hubungan, lalu kesimpulan.', en: 'The argument is arranged as reason, evidence, connection, then conclusion.' },
+  'lab.incorrectArgument': { id: 'Susun kembali alasan dan bukti sebelum menempatkan kesimpulan.', en: 'Rearrange the reasons and evidence before placing the conclusion.' },
+  'lab.cardFor': { id: 'Kartu untuk {slot}', en: 'Card for {slot}' },
+  'lab.closeGameplay': { id: 'Tutup gameplay', en: 'Close gameplay' },
+  'lab.stepProgress': { id: 'Langkah {current} dari {total}', en: 'Step {current} of {total}' },
+  'lab.energyLabel': { id: 'Energi {energy}', en: 'Energy {energy}' },
+  'lab.firstTryCorrect': { id: 'Benar pertama', en: 'Correct on first try' },
+  'lab.steps': { id: 'Langkah', en: 'Steps' },
+  'lab.energyRemaining': { id: 'Energi tersisa', en: 'Energy remaining' },
+  'lab.finish': { id: 'Selesai', en: 'Finish' },
+  'lab.previous': { id: 'Sebelumnya', en: 'Previous' },
+  'lab.startPlaying': { id: 'Mulai bermain', en: 'Start playing' },
+  'lab.materialSuffix': { id: 'Materi', en: 'Material' },
+  'lab.materialUnavailable': { id: 'Materi untuk mode ini tidak dapat dimuat.', en: 'Material for this mode could not be loaded.' },
   'lab.trainingMode': { id: 'Pilih Mode Latihan', en: 'Choose a practice mode' },
   'lab.free': { id: 'GRATIS', en: 'FREE' },
   'lab.plus': { id: 'PLUS', en: 'PLUS' },
@@ -413,6 +507,8 @@ const leagueTrackTranslationKeys = {
   pemikir: 'league.rank.thinker',
 } as const satisfies Record<(typeof LEAGUE_TRACKS)[number]['id'], TranslationKey>;
 
+// Input: tidak ada. Proses: baca locale dari snapshot bila layanan tersedia.
+// Hasil: locale aktif atau Indonesia sebagai fallback di luar aplikasi; tidak menulis data.
 function getCurrentLocale(): Locale {
   if (typeof window !== 'undefined' && window.nalarData) {
     return window.nalarData.getSnapshot().settings.language;
@@ -420,6 +516,8 @@ function getCurrentLocale(): Locale {
   return 'id';
 }
 
+// Input: nilai parameter dan locale. Proses: format tanggal/angka sesuai locale.
+// Hasil: string siap disisipkan ke pesan; tidak mengubah nilai sumber.
 function formatParameter(value: string | number | Date, locale: Locale): string {
   if (value instanceof Date) {
     return new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'id-ID').format(value);
@@ -430,6 +528,8 @@ function formatParameter(value: string | number | Date, locale: Locale): string 
   return value;
 }
 
+// Input: template, parameter, dan locale. Proses: pilih bentuk jamak lalu ganti placeholder.
+// Hasil: teks terisi; parameter yang wajib tetapi tidak tersedia menghasilkan error.
 function interpolate(template: string, params: TranslationParams, locale: Locale): string {
   const withPlurals = template.replace(
     /\{(\w+),\s*plural,\s*one\{([^{}]*)\}\s*other\{([^{}]*)\}\}/g,
@@ -447,6 +547,8 @@ function interpolate(template: string, params: TranslationParams, locale: Locale
   });
 }
 
+// Input: key dan locale atau parameter opsional. Proses: ambil pesan katalog dan interpolasikan.
+// Hasil: teks pada locale yang diminta; key yang tidak ada menghasilkan error.
 export function t(
   key: TranslationKey,
   localeOrParams?: Locale | TranslationParams,
@@ -459,6 +561,8 @@ export function t(
   return interpolate(message[locale], params, locale);
 }
 
+// Input: ID track liga dan locale. Proses: cari key terjemahan track lalu gunakan t.
+// Hasil: nama track terlokalisasi; tidak menulis progres liga.
 export function translateLeagueTrackName(
   trackId: (typeof LEAGUE_TRACKS)[number]['id'],
   locale: Locale,
@@ -466,6 +570,8 @@ export function translateLeagueTrackName(
   return t(leagueTrackTranslationKeys[trackId], locale);
 }
 
+// Input: indeks rank dan locale. Proses: batasi indeks ke rentang track/tier yang tersedia.
+// Hasil: gabungan nama track dan tier; tidak mengubah rank pengguna.
 export function translateLeagueRankName(index: number, locale: Locale): string {
   const boundedIndex = Math.max(0, Math.min(24, Math.floor(index)));
   const track = LEAGUE_TRACKS[Math.floor(boundedIndex / LEAGUE_TIERS.length)];
@@ -473,11 +579,15 @@ export function translateLeagueRankName(index: number, locale: Locale): string {
   return `${translateLeagueTrackName(track.id, locale)} ${tier}`;
 }
 
+// Input: key landing, teks fallback, dan locale. Proses: gunakan katalog Inggris atau fallback ID.
+// Hasil: teks untuk elemen landing; tidak mengubah bahasa tersimpan.
 export function translateLanding(key: string, fallback: string, locale: Locale): string {
   if (locale === 'id') return fallback;
   return LANDING_ENGLISH_COPY[key as LandingMessageKey] ?? fallback;
 }
 
+// Input: locale pilihan pengguna. Proses: simpan hanya jika berubah, lalu sinkronkan metadata dokumen.
+// Hasil: tidak mengembalikan nilai; efek samping: memperbarui settings.language dan elemen dokumen.
 export function setLocale(locale: Locale): void {
   if (window.nalarData.getSnapshot().settings.language !== locale) {
     window.nalarData.updateSettings({ language: locale });
@@ -485,6 +595,8 @@ export function setLocale(locale: Locale): void {
   updateDocumentLanguage(locale);
 }
 
+// Input: locale atau locale aktif. Proses: set lang, judul brand, dan deskripsi meta.
+// Hasil: metadata dokumen sesuai locale; tidak mengubah isi halaman.
 export function updateDocumentLanguage(locale = getCurrentLocale()): void {
   document.documentElement.lang = locale;
   document.title = t('document.title', locale);

@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { getNalarPageTitle } from '../../config/brand';
+import { useNalarData } from '../../data/useNalarData';
+import { t, type TranslationKey } from '../../i18n';
 
 type AuthView = 'login' | 'register' | 'forgot';
 
 export default function AuthPage() {
   const [type, setType] = useState<AuthView>('login');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<TranslationKey | ''>('');
   const [busy, setBusy] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const { settings: { language: locale } } = useNalarData();
   const mascotStageRef = useRef<HTMLDivElement>(null);
   const mascotRigRef = useRef<NalarMascotRig | null>(null);
 
@@ -17,6 +22,7 @@ export default function AuthPage() {
         setType(nextType);
         setMessage('');
         setBusy(false);
+        setPasswordVisible(false);
 
         if (!mascotRigRef.current && window.nalarCreateMascotRig && mascotStageRef.current) {
           const source = document.getElementById('nalaOwl');
@@ -66,7 +72,7 @@ export default function AuthPage() {
           owl.classList.remove('nala-owl-svg');
           owl.classList.add('nalar-auth-owl');
           owl.setAttribute('id', prefix + 'owl-svg');
-          owl.setAttribute('aria-label', 'Nala, maskot burung hantu NALAR');
+          owl.setAttribute('aria-label', window.nalarI18n.t('auth.mascotAlt', window.nalarData.getSnapshot().settings.language));
           const placement = mascotStageRef.current.querySelector<HTMLElement>('.nalar-auth-owl-placement');
           if (!placement) throw new Error('Tempat maskot halaman login tidak tersedia.');
           placement.appendChild(owl);
@@ -81,27 +87,40 @@ export default function AuthPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const owl = mascotStageRef.current?.querySelector<SVGSVGElement>('.nalar-auth-owl');
+    owl?.setAttribute('aria-label', t('auth.mascotAlt', locale));
+  }, [locale]);
+
+  useEffect(() => {
+    const authView = document.getElementById('authView');
+    const authScreen = document.getElementById('authScreenView');
+    if (!authView || authView.hidden || !authScreen || authScreen.hidden) return;
+    const titleKey = type === 'register' ? 'auth.title.register' : type === 'forgot' ? 'auth.title.forgot' : 'auth.title.login';
+    document.title = getNalarPageTitle(t(titleKey, locale));
+  }, [locale, type]);
+
   const login = type === 'login';
   const register = type === 'register';
   const forgot = type === 'forgot';
 
   function handleSubmit() {
     if (forgot) {
-      setMessage('Reset kata sandi belum tersedia. Silakan hubungi pengelola NALAR.');
+      setMessage('auth.forgotUnavailable');
     }
   }
 
   return (
     <main className="nalar-auth-screen" id="authScreenView">
       <header className="nalar-auth-top">
-        <a aria-label="NALAR, kembali ke beranda" className="nalar-auth-brand" href="#top" data-auth-home>
+        <a aria-label={t('auth.homeLabel', locale)} className="nalar-auth-brand" href="#top" data-auth-home>
           <svg aria-hidden="true" viewBox="0 0 466 371"><use href="#nl-owl" /></svg>
           <span>NALAR</span>
         </a>
       </header>
 
       <div className="nalar-auth-layout">
-        <section className="nalar-auth-hero" aria-label="Tentang NALAR">
+        <section className="nalar-auth-hero" aria-label={t('auth.heroLabel', locale)}>
           <div className="nalar-auth-mascot" aria-hidden="true" ref={mascotStageRef}>
             <div className="nalar-auth-owl-placement" />
           </div>
@@ -110,20 +129,20 @@ export default function AuthPage() {
         <section className="nalar-auth-card" aria-labelledby="auth-card-title">
           {login && (
             <>
-              <h1 id="auth-card-title">Selamat datang lagi</h1>
-              <p className="nalar-auth-subtitle">Masuk untuk lanjut jalur belajarmu.</p>
+              <h1 id="auth-card-title">{t('auth.form.loginTitle', locale)}</h1>
+              <p className="nalar-auth-subtitle">{t('auth.form.loginDescription', locale)}</p>
             </>
           )}
           {register && (
             <>
-              <h1 id="auth-card-title">Buat akun NALAR</h1>
-              <p className="nalar-auth-subtitle">Mulai perjalanan belajarmu.</p>
+              <h1 id="auth-card-title">{t('auth.form.registerTitle', locale)}</h1>
+              <p className="nalar-auth-subtitle">{t('auth.form.registerDescription', locale)}</p>
             </>
           )}
           {forgot && (
             <>
-              <h1 id="auth-card-title">Lupa kata sandi?</h1>
-              <p className="nalar-auth-subtitle">Pulihkan akses ke akun NALAR kamu.</p>
+              <h1 id="auth-card-title">{t('auth.form.forgotTitle', locale)}</h1>
+              <p className="nalar-auth-subtitle">{t('auth.form.forgotDescription', locale)}</p>
             </>
           )}
 
@@ -131,6 +150,7 @@ export default function AuthPage() {
             className="nalar-auth-form"
             data-form={type}
             id="authForm"
+            aria-label={t(login ? 'auth.formLabel.login' : register ? 'auth.formLabel.register' : 'auth.formLabel.forgot', locale)}
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
@@ -139,73 +159,72 @@ export default function AuthPage() {
           >
             {register && (
               <label>
-                Nama lengkap
-                <input aria-label="Nama lengkap" autoComplete="name" name="name" placeholder="Nama lengkap" type="text" />
+                {t('auth.fullName', locale)}
+                <input aria-label={t('auth.fullName', locale)} autoComplete="name" name="name" placeholder={t('auth.fullName', locale)} type="text" />
               </label>
             )}
             {!forgot && (
               <label>
-                Email
-                <input aria-label="Email" autoComplete="username" name="identity" placeholder="nama@email.com" type="email" />
+                {t('auth.email', locale)}
+                <input aria-label={t('auth.email', locale)} autoComplete="username" name="identity" placeholder={t('auth.emailPlaceholder', locale)} type="email" />
               </label>
             )}
             {!forgot && (
               <label>
-                Kata sandi
+                {t('auth.password', locale)}
                 <div className="nalar-auth-password">
                   <input
-                    aria-label="Kata sandi"
+                    aria-label={t('auth.password', locale)}
                     autoComplete={register ? 'new-password' : 'current-password'}
                     name="password"
-                    placeholder={register ? 'Minimal 8 karakter' : 'Kata sandimu'}
-                    type="password"
+                    placeholder={register ? t('auth.passwordMinimum', locale) : t('auth.passwordPlaceholder', locale)}
+                    type={passwordVisible ? 'text' : 'password'}
                   />
                   <button
+                    aria-label={t(passwordVisible ? 'auth.passwordHideAria' : 'auth.passwordShowAria', locale)}
                     className="nalar-auth-eye"
                     onClick={(event) => {
-                      const input = event.currentTarget.parentElement?.querySelector('input');
-                      if (!input) return;
-                      input.type = input.type === 'password' ? 'text' : 'password';
-                      event.currentTarget.textContent = input.type === 'password' ? 'Lihat' : 'Sembunyikan';
+                      event.preventDefault();
+                      setPasswordVisible((visible) => !visible);
                     }}
                     type="button"
                   >
-                    Lihat
+                    {t(passwordVisible ? 'auth.passwordHide' : 'auth.passwordShow', locale)}
                   </button>
                 </div>
               </label>
             )}
             {forgot && (
               <label>
-                Email
-                <input aria-label="Email pemulihan" autoComplete="email" name="identity" placeholder="nama@email.com" type="email" />
+                {t('auth.email', locale)}
+                <input aria-label={t('auth.recoveryEmail', locale)} autoComplete="email" name="identity" placeholder={t('auth.emailPlaceholder', locale)} type="email" />
               </label>
             )}
             {register && (
               <label className="nalar-auth-agreement">
                 <input name="terms" type="checkbox" />
-                <span>Aku setuju dengan <a href="#/legal/terms">Syarat Layanan</a> dan <a href="#/legal/privacy">Kebijakan Privasi</a>.</span>
+                <span>{t('auth.termsPrefix', locale)} <a href="#/legal/terms">{t('auth.termsLink', locale)}</a> {t('auth.termsJoin', locale)} <a href="#/legal/privacy">{t('auth.privacyLink', locale)}</a>{t('auth.termsSuffix', locale)}</span>
               </label>
             )}
             {login && (
               <div className="nalar-auth-row">
-                <label className="nalar-auth-remember"><input name="ingat" type="checkbox" /> Ingat aku</label>
-                <a href="#/forgot">Lupa kata sandi?</a>
+                <label className="nalar-auth-remember"><input name="ingat" type="checkbox" /> {t('auth.rememberMe', locale)}</label>
+                <a href="#/forgot">{t('auth.forgotLink', locale)}</a>
               </div>
             )}
 
-            {message && <p className="nalar-auth-message" role="status">{message}</p>}
+            {message && <p className="nalar-auth-message" role="status">{t(message, locale)}</p>}
 
             {forgot ? (
-              <button className="nalar-auth-primary" disabled={busy} type="submit">Reset kata sandi</button>
+              <button className="nalar-auth-primary" disabled={busy} type="submit">{t('auth.resetButton', locale)}</button>
             ) : (
-              <button className="nalar-auth-primary" disabled={busy} type="submit">{register ? 'Daftar' : 'Masuk'}</button>
+              <button className="nalar-auth-primary" disabled={busy} type="submit">{t(register ? 'auth.submitRegister' : 'auth.submitLogin', locale)}</button>
             )}
           </form>
 
           {!forgot && (
             <>
-              <div className="nalar-auth-divider"><span>ATAU</span></div>
+              <div className="nalar-auth-divider"><span>{t('auth.divider', locale)}</span></div>
               <div className="nalar-auth-social">
                 <button type="button" onClick={() => setMessage('')}>
                   <svg aria-hidden="true" viewBox="0 0 48 48">
@@ -214,19 +233,19 @@ export default function AuthPage() {
                     <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
                     <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
                   </svg>
-                  Lanjut dengan Google
+                  {t('auth.continueGoogle', locale)}
                 </button>
                 <button type="button" onClick={() => setMessage('')}>
                   <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
-                  Lanjut dengan Facebook
+                  {t('auth.continueFacebook', locale)}
                 </button>
               </div>
             </>
           )}
 
-          {login && <p className="nalar-auth-footer">Belum punya akun? <a href="#/register">Daftar</a></p>}
-          {register && <p className="nalar-auth-footer">Sudah punya akun? <a href="#/login">Masuk</a></p>}
-          {forgot && <p className="nalar-auth-footer"><a href="#/login">Kembali ke halaman masuk</a></p>}
+          {login && <p className="nalar-auth-footer">{t('auth.noAccount', locale)} <a href="#/register">{t('auth.registerLink', locale)}</a></p>}
+          {register && <p className="nalar-auth-footer">{t('auth.haveAccount', locale)} <a href="#/login">{t('auth.loginLink', locale)}</a></p>}
+          {forgot && <p className="nalar-auth-footer"><a href="#/login">{t('auth.backToLogin', locale)}</a></p>}
         </section>
       </div>
     </main>

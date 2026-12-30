@@ -1,3 +1,8 @@
+/*
+ * Fungsi: menampilkan sesi level, soal, umpan balik, energi, dan hasil penyelesaian.
+ * Dipakai oleh: LearningApp.tsx; sesi dibuka lewat event nalar:open-gameplay.
+ * Data: membaca soal/locale dan status energi; pilihan jawaban hanya state sesi, progres/XP dikirim saat level selesai dan energi dikelola layanan energi.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import VictoryMockup from '../components/VictoryMockup';
@@ -21,11 +26,15 @@ type Feedback = {
 
 const OWL_MASCOT = '/assets/blue-owl-mascot.svg';
 
+// Input: tidak ada. Proses: ambil status energi dari layanan data.
+// Hasil: salinan nilai energi untuk state UI; tidak mengubah saldo.
 function readEnergyStatus(): EnergyStatus {
   const status = window.nalarData.getEnergyStatus();
   return { energy: status.energy, max: status.max, isPlus: status.isPlus };
 }
 
+// Input: jumlah indeks dan seed. Proses: buat permutasi deterministik tanpa memakai generator acak global.
+// Hasil: urutan indeks yang stabil untuk susunan opsi/pasangan.
 function stableIndices(length: number, seed: string) {
   let value = 2166136261;
   for (const character of seed) {
@@ -40,6 +49,8 @@ function stableIndices(length: number, seed: string) {
   return result;
 }
 
+// Input: soal aktif. Proses: pilih key terjemahan dari aktivitas atau tipe soal.
+// Hasil: nama aktivitas sesuai locale aktif; data soal tidak diubah.
 function activityName(question: GameplayQuestion) {
   const locale = window.nalarData.getSnapshot().settings.language;
   if (question.activity === 'trust-check') return t('gameplay.activity.trustCheck', locale);
@@ -53,6 +64,8 @@ function activityName(question: GameplayQuestion) {
   return t('gameplay.activity.choice', locale);
 }
 
+// Input: prefix ID dan class SVG. Proses: gambar otak dalam dua clip terpisah agar ID tidak bertabrakan.
+// Hasil: ilustrasi dekoratif; tidak mengubah state atau data.
 function BrokenBrain({ idPrefix, className }: { idPrefix: string; className: string }) {
   const leftClip = `${idPrefix}-brain-left`;
   const rightClip = `${idPrefix}-brain-right`;
@@ -72,6 +85,9 @@ function BrokenBrain({ idPrefix, className }: { idPrefix: string; className: str
   );
 }
 
+// Input: tidak menerima props; menerima detail sesi melalui event global.
+// Proses: memvalidasi level, mengelola state soal/energi, lalu menyimpan hasil melalui layanan runtime.
+// Hasil: dialog gameplay; efek sampingnya dapat mengurangi energi dan mencatat progres/XP.
 export default function Gameplay() {
   const data = useNalarData();
   const locale = data.settings.language;
@@ -98,6 +114,7 @@ export default function Gameplay() {
   const [bossUnlockedNext, setBossUnlockedNext] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const attemptsRef = useRef(0);
+  const victoryPlayedRef = useRef(false);
   const wrongTimerRef = useRef<number | null>(null);
   const launchTriggerRef = useRef<HTMLElement | null>(null);
 
@@ -114,6 +131,7 @@ export default function Gameplay() {
   const question = phase === 'question' ? level?.questions[questionIndex] : undefined;
   const percent = energy.isPlus ? 100 : Math.max(0, Math.min(100, (energy.energy / energy.max) * 100));
 
+  // Bersihkan pilihan dan umpan balik ketika sesi dimulai atau berpindah soal; hanya mengubah state UI.
   const clearQuestionState = useCallback(() => {
     setSelectedAnswer(null);
     setSelectedAnswers([]);
@@ -130,6 +148,8 @@ export default function Gameplay() {
     attemptsRef.current = 0;
   }, []);
 
+  // Input: detail peluncuran. Proses: ambil level Bab 1, validasi jumlah soal, dan siapkan state awal.
+  // Hasil: sesi siap pada materi atau soal boss; level yang tidak lengkap menghasilkan pesan error tanpa memulai sesi.
   const begin = useCallback((nextLaunch: NalarGameplayLaunch) => {
     if (nextLaunch.chapterId !== 1) return;
     const target = getLocalizedNalarDb(locale).gameplay.find((item) => item.number === nextLaunch.levelNumber);
@@ -138,6 +158,7 @@ export default function Gameplay() {
       return;
     }
     setErrorMessage('');
+    victoryPlayedRef.current = false;
     setLaunch(nextLaunch);
     setPhase(nextLaunch.boss ? 'question' : 'reading');
     setQuestionIndex(0);
@@ -151,6 +172,8 @@ export default function Gameplay() {
     setEnergyOut(!currentEnergy.isPlus && currentEnergy.energy === 0);
   }, [clearQuestionState, locale]);
 
+  // Input: tidak ada. Proses: hentikan timer dan kosongkan overlay.
+  // Hasil: gameplay tertutup; efek samping: fokus dikembalikan ke pemicu pembuka.
   const closeGameplay = useCallback(() => {
     if (wrongTimerRef.current !== null) {
       window.clearTimeout(wrongTimerRef.current);
@@ -163,6 +186,7 @@ export default function Gameplay() {
     window.setTimeout(() => launchTriggerRef.current?.focus(), 0);
   }, []);
 
+  // Sinkronkan pembukaan sesi dan perubahan energi dari runtime; lepaskan listener saat komponen dilepas.
   useEffect(() => {
     const onLaunch = (event: Event) => {
       const detail = (event as CustomEvent<NalarGameplayLaunch>).detail;
@@ -185,6 +209,8 @@ export default function Gameplay() {
     };
   }, [begin, closeGameplay]);
 
+  // Saat dialog terbuka, perbarui energi berkala, tangani Escape, dan kunci scroll halaman.
+  // Cleanup wajib melepas timer/listener serta memulihkan scroll.
   useEffect(() => {
     if (!launch) return undefined;
     const timer = window.setInterval(() => setEnergy(readEnergyStatus()), 1000);
@@ -204,10 +230,13 @@ export default function Gameplay() {
     };
   }, [closeGameplay, launch, storyOpen]);
 
+  // Pastikan timer penanda jawaban salah tidak tertinggal setelah komponen dilepas.
   useEffect(() => () => {
     if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
   }, []);
 
+  // Input: pesan keberhasilan. Proses: catat benar pada percobaan pertama dan kunci soal selesai.
+  // Hasil: umpan balik positif; efek samping: bunyi benar dan perubahan state sesi.
   const succeedQuestion = useCallback((message: string) => {
     playSfx('correct');
     if (attemptsRef.current === 0) setFirstCorrect((count) => count + 1);
@@ -217,6 +246,8 @@ export default function Gameplay() {
     setWrongMarks([]);
   }, []);
 
+  // Input: penanda pilihan salah dan callback reset. Proses: tampilkan umpan balik, lalu kurangi energi dan pulihkan pilihan.
+  // Hasil: percobaan dapat diulang; efek samping: energi tersimpan, bunyi, toast/error, dan timer animasi.
   const registerWrong = useCallback((marks: string[], reset: () => void) => {
     if (!question) return;
     playSfx('wrong');
@@ -248,6 +279,8 @@ export default function Gameplay() {
     }, 650);
   }, [locale, question]);
 
+  // Input: state sesi aktif. Proses: minta runtime menyelesaikan level dan mengembalikan XP/unlock.
+  // Hasil: layar hasil atau pesan error; efek samping: runtime menyimpan progres level.
   const finishLevel = useCallback(() => {
     if (!launch) return;
     if (typeof window.completeGameplayLevel !== 'function') {
@@ -260,6 +293,10 @@ export default function Gameplay() {
         launch.quizKey,
         launch.boss ? 50 : 20,
       );
+      if (!victoryPlayedRef.current) {
+        victoryPlayedRef.current = true;
+        playSfx('victory');
+      }
       setResultXP(completion.xpAwarded);
       setBossUnlockedNext(completion.nextChapterUnlocked);
       setPhase('result');
@@ -270,6 +307,8 @@ export default function Gameplay() {
     }
   }, [launch, locale]);
 
+  // Input: state soal saat ini. Proses: lanjut ke soal berikut atau selesaikan level terakhir.
+  // Hasil: soal berikut siap atau fase hasil dimulai; pilihan lama dibersihkan.
   const nextQuestion = useCallback(() => {
     if (!resolved || !level) return;
     if (questionIndex === level.questions.length - 1) {
@@ -280,6 +319,8 @@ export default function Gameplay() {
     clearQuestionState();
   }, [clearQuestionState, finishLevel, level, questionIndex, resolved]);
 
+  // Input: pilihan jawaban saat ini. Proses: cek pilihan tunggal/ganda terhadap kunci pada soal.
+  // Hasil: soal ditandai benar atau salah; jawaban benar dan konten penjelasan tetap bersumber dari data.
   const checkSelectedAnswer = useCallback(() => {
     if (!question || busy || resolved) return;
     if (question.type === 'choice' || question.type === 'guess') {
@@ -303,6 +344,8 @@ export default function Gameplay() {
     }
   }, [busy, locale, question, registerWrong, resolved, selectedAnswer, selectedAnswers, succeedQuestion]);
 
+  // Input: sisi dan indeks pasangan yang dipilih. Proses: simpan sisi kiri, lalu cocokkan pilihan kanan.
+  // Hasil: pasangan ditandai benar atau salah; energi hanya berkurang pada pasangan yang keliru.
   const chooseConnection = useCallback((side: 'left' | 'right', index: number) => {
     if (!question || question.type !== 'connect' || busy || resolved) return;
     if (side === 'left') {
@@ -327,6 +370,8 @@ export default function Gameplay() {
     }
   }, [busy, connected, locale, question, registerWrong, resolved, selectedConnection, succeedQuestion]);
 
+  // Input: indeks item urutan. Proses: bandingkan dengan indeks berikut pada sequence.
+  // Hasil: item diterima atau ditandai salah; soal selesai setelah seluruh urutan cocok.
   const chooseOrderItem = useCallback((index: number) => {
     if (!question || question.type !== 'order' || busy || resolved || ordered.includes(index)) return;
     const expected = question.sequence[ordered.length];
@@ -343,6 +388,8 @@ export default function Gameplay() {
     }
   }, [busy, locale, ordered, question, registerWrong, resolved, succeedQuestion]);
 
+  // Input: indeks kelompok tujuan. Proses: cocokkan kelompok dengan item terpilih.
+  // Hasil: item masuk kelompok atau ditandai salah; seluruh item cocok menyelesaikan soal.
   const assignGroup = useCallback((groupIndex: number) => {
     if (!question || question.type !== 'group' || busy || resolved || selectedGroupItem === null) return;
     const itemIndex = selectedGroupItem;

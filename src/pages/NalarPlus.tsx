@@ -1,3 +1,8 @@
+/*
+ * Fungsi: menampilkan paket, perbandingan, dan mode latihan NALAR Plus.
+ * Dipakai oleh: LearningApp.tsx pada view Plus.
+ * Data: membaca locale dan status Plus; meneruskan pilihan paket/aktivasi ke runtime tanpa menyimpan data paket di halaman ini.
+ */
 import { useEffect, useState } from 'react';
 import { useNalarData } from '../data/useNalarData';
 import { t, type TranslationKey } from '../i18n';
@@ -11,6 +16,7 @@ type PlusPlan = {
   savingKey: TranslationKey | null;
 };
 
+// Harga dan ID paket menjadi data pilihan; teks yang terlihat tetap berasal dari key i18n.
 const plans: PlusPlan[] = [
   {
     id: 'one-month',
@@ -68,22 +74,29 @@ const features: { labelKey: TranslationKey; free: string; plus: string; energy?:
   { labelKey: 'plus.features.profile', free: '–', plus: '✓' },
 ];
 
+// Input: tidak menerima props. Proses: baca locale/status Plus dan render pilihan paket serta mode.
+// Hasil: halaman Plus; efek samping: handler runtime memilih/aktivasi paket dan percobaan mode.
 export default function NalarPlus() {
   const locale = useNalarData().settings.language;
   const [selectedPlan, setSelectedPlan] = useState(plans[2]);
   const [plusActive, setPlusActive] = useState(false);
 
+  // Ambil status Plus awal dari runtime hanya saat halaman dipasang.
   useEffect(() => {
     if (typeof window.nalarPlusActive === 'function') {
       setPlusActive(window.nalarPlusActive());
     }
   }, []);
 
+  // Input: paket dan tombolnya. Proses: perbarui pilihan UI lalu sinkronkan detail paket ke runtime.
+  // Hasil: paket terpilih; efek samping: pilihan dan harga diteruskan ke runtime untuk sinkronisasi tampilan.
   function choosePlan(plan: PlusPlan, element: HTMLButtonElement) {
     setSelectedPlan(plan);
     window.selectPlan(t(plan.durationKey, locale), plan.total, element);
   }
 
+  // Input: pilihan paket pada state. Proses: sinkronkan kartu aktif lalu minta runtime mengaktifkan Plus.
+  // Hasil: status lokal berubah aktif; efek samping: operasi aktivasi dijalankan oleh runtime.
   function activate() {
     const selectedCard = document.querySelector<HTMLButtonElement>('.plus-plan[aria-pressed="true"]');
     if (selectedCard) window.selectPlan(t(selectedPlan.durationKey, locale), selectedPlan.total, selectedCard);

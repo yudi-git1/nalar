@@ -1,3 +1,8 @@
+/*
+ * Fungsi: menyusun seluruh view aplikasi, navigasi, overlay, dan sesi gameplay.
+ * Dipakai oleh: App.tsx sebagai shell halaman aplikasi.
+ * Data: tidak membaca/menulis data langsung; memasang komponen yang memakai layanan NALAR dan memasukkan markup legacy ke DOM.
+ */
 import LegacyElement from '../components/LegacyElement';
 import AppHeader from '../components/AppHeader';
 import AppNav from '../components/AppNav';
@@ -16,6 +21,8 @@ import NalarPlus from './NalarPlus';
 import Streak from './Streak';
 import Gameplay from './Gameplay';
 
+// Input: tidak menerima props. Proses: mount semua view sekaligus lalu runtime mengatur view yang terlihat.
+// Hasil: kerangka aplikasi; efek samping: LegacyElement memasang markup statis untuk toast, modal, dan simbol.
 export default function LearningApp() {
   return (
     <div id="appView" className="flat-view" hidden>

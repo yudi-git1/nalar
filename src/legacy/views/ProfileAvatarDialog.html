@@ -2,10 +2,10 @@
 <div class="avatar-picker-panel">
 <div class="avatar-picker-heading">
 <div>
-<h2 id="avatarPickerTitle">Ganti foto profil</h2>
-<p>Pilih avatar yang mewakili kamu.</p>
+<h2 data-i18n-key="profile.avatarDialogTitle" id="avatarPickerTitle">Ganti foto profil</h2>
+<p data-i18n-key="profile.avatarDialogDescription">Pilih avatar yang mewakili kamu.</p>
 </div>
-<button aria-label="Tutup" class="avatar-picker-close" data-bottom-sheet-close onclick="closeProfileAvatarDialog()" type="button">✕</button>
+<button aria-label="Tutup" class="avatar-picker-close" data-bottom-sheet-close data-i18n-aria-label="common.close" onclick="closeProfileAvatarDialog()" type="button">✕</button>
 </div>
 <div class="avatar-picker-preview-area">
 <div class="avatar-picker-preview">
@@ -17,10 +17,10 @@
 </div>
 <img alt="" id="avatarPickerPreviewImage" style="display:none"/>
 </div>
-<span class="avatar-picker-preview-label">Pratinjau foto profil</span>
+<span class="avatar-picker-preview-label" data-i18n-key="profile.avatarPreview">Pratinjau foto profil</span>
 </div>
-<div aria-label="Pilih avatar" class="avatar-picker-grid" role="group">
-<button aria-label="Pilih avatar bawaan" aria-pressed="false" class="avatar-picker-choice" data-avatar="" id="avatarChoiceDefault" onclick="selectProfileAvatar('')" type="button">
+<div aria-label="Pilih avatar" class="avatar-picker-grid" data-i18n-aria-label="profile.chooseAvatar" role="group">
+<button aria-label="Pilih avatar bawaan" aria-pressed="false" class="avatar-picker-choice" data-avatar="" data-i18n-aria-label="profile.defaultAvatar" id="avatarChoiceDefault" onclick="selectProfileAvatar('')" type="button">
 <span class="avatar-picker-default">
 <svg aria-hidden="true" class="w-8 h-8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24">
 <circle cx="12" cy="8" r="4"></circle>
@@ -28,20 +28,20 @@
 </svg>
 </span>
 </button>
-<button aria-label="Pilih avatar 1" aria-pressed="false" class="avatar-picker-choice" data-avatar="01_wizard_hat.svg" onclick="selectProfileAvatar('01_wizard_hat.svg')" type="button"><img alt="" data-asset="/assets/profile/01_wizard_hat.svg" loading="lazy"/></button>
-<button aria-label="Pilih avatar 2" aria-pressed="false" class="avatar-picker-choice" data-avatar="02_headphones_hoodie.svg" onclick="selectProfileAvatar('02_headphones_hoodie.svg')" type="button"><img alt="" data-asset="/assets/profile/02_headphones_hoodie.svg" loading="lazy"/></button>
-<button aria-label="Pilih avatar 3" aria-pressed="false" class="avatar-picker-choice" data-avatar="03_ninja_mask.svg" onclick="selectProfileAvatar('03_ninja_mask.svg')" type="button"><img alt="" data-asset="/assets/profile/03_ninja_mask.svg" loading="lazy"/></button>
-<button aria-label="Pilih avatar 4" aria-pressed="false" class="avatar-picker-choice" data-avatar="04_animal_hood.svg" onclick="selectProfileAvatar('04_animal_hood.svg')" type="button"><img alt="" data-asset="/assets/profile/04_animal_hood.svg" loading="lazy"/></button>
-<button aria-label="Pilih avatar 5" aria-pressed="false" class="avatar-picker-choice" data-avatar="05_sunglasses.svg" onclick="selectProfileAvatar('05_sunglasses.svg')" type="button"><img alt="" data-asset="/assets/profile/05_sunglasses.svg" loading="lazy"/></button>
-<button aria-label="Pilih avatar 6" aria-pressed="false" class="avatar-picker-choice" data-avatar="06_baseball_cap.svg" onclick="selectProfileAvatar('06_baseball_cap.svg')" type="button"><img alt="" data-asset="/assets/profile/06_baseball_cap.svg" loading="lazy"/></button>
-<button aria-label="Pilih avatar 7" aria-pressed="false" class="avatar-picker-choice" data-avatar="07_scarf_book.svg" onclick="selectProfileAvatar('07_scarf_book.svg')" type="button"><img alt="" data-asset="/assets/profile/07_scarf_book.svg" loading="lazy"/></button>
-<button aria-label="Pilih avatar 8" aria-pressed="false" class="avatar-picker-choice" data-avatar="08_headphones_companion.svg" onclick="selectProfileAvatar('08_headphones_companion.svg')" type="button"><img alt="" data-asset="/assets/profile/08_headphones_companion.svg" loading="lazy"/></button>
-<button aria-label="Pilih avatar 9" aria-pressed="false" class="avatar-picker-choice" data-avatar="09_hooded_mask.svg" onclick="selectProfileAvatar('09_hooded_mask.svg')" type="button"><img alt="" data-asset="/assets/profile/09_hooded_mask.svg" loading="lazy"/></button>
+<button aria-label="Pilih avatar 1" aria-pressed="false" class="avatar-picker-choice" data-avatar="01_wizard_hat.svg" data-avatar-number="1" data-i18n-aria-label="profile.avatarNumber" onclick="selectProfileAvatar('01_wizard_hat.svg')" type="button"><img alt="" data-asset="/assets/profile/01_wizard_hat.svg" loading="lazy"/></button>
+<button aria-label="Pilih avatar 2" aria-pressed="false" class="avatar-picker-choice" data-avatar="02_headphones_hoodie.svg" data-avatar-number="2" data-i18n-aria-label="profile.avatarNumber" onclick="selectProfileAvatar('02_headphones_hoodie.svg')" type="button"><img alt="" data-asset="/assets/profile/02_headphones_hoodie.svg" loading="lazy"/></button>
+<button aria-label="Pilih avatar 3" aria-pressed="false" class="avatar-picker-choice" data-avatar="03_ninja_mask.svg" data-avatar-number="3" data-i18n-aria-label="profile.avatarNumber" onclick="selectProfileAvatar('03_ninja_mask.svg')" type="button"><img alt="" data-asset="/assets/profile/03_ninja_mask.svg" loading="lazy"/></button>
+<button aria-label="Pilih avatar 4" aria-pressed="false" class="avatar-picker-choice" data-avatar="04_animal_hood.svg" data-avatar-number="4" data-i18n-aria-label="profile.avatarNumber" onclick="selectProfileAvatar('04_animal_hood.svg')" type="button"><img alt="" data-asset="/assets/profile/04_animal_hood.svg" loading="lazy"/></button>
+<button aria-label="Pilih avatar 5" aria-pressed="false" class="avatar-picker-choice" data-avatar="05_sunglasses.svg" data-avatar-number="5" data-i18n-aria-label="profile.avatarNumber" onclick="selectProfileAvatar('05_sunglasses.svg')" type="button"><img alt="" data-asset="/assets/profile/05_sunglasses.svg" loading="lazy"/></button>
+<button aria-label="Pilih avatar 6" aria-pressed="false" class="avatar-picker-choice" data-avatar="06_baseball_cap.svg" data-avatar-number="6" data-i18n-aria-label="profile.avatarNumber" onclick="selectProfileAvatar('06_baseball_cap.svg')" type="button"><img alt="" data-asset="/assets/profile/06_baseball_cap.svg" loading="lazy"/></button>
+<button aria-label="Pilih avatar 7" aria-pressed="false" class="avatar-picker-choice" data-avatar="07_scarf_book.svg" data-avatar-number="7" data-i18n-aria-label="profile.avatarNumber" onclick="selectProfileAvatar('07_scarf_book.svg')" type="button"><img alt="" data-asset="/assets/profile/07_scarf_book.svg" loading="lazy"/></button>
+<button aria-label="Pilih avatar 8" aria-pressed="false" class="avatar-picker-choice" data-avatar="08_headphones_companion.svg" data-avatar-number="8" data-i18n-aria-label="profile.avatarNumber" onclick="selectProfileAvatar('08_headphones_companion.svg')" type="button"><img alt="" data-asset="/assets/profile/08_headphones_companion.svg" loading="lazy"/></button>
+<button aria-label="Pilih avatar 9" aria-pressed="false" class="avatar-picker-choice" data-avatar="09_hooded_mask.svg" data-avatar-number="9" data-i18n-aria-label="profile.avatarNumber" onclick="selectProfileAvatar('09_hooded_mask.svg')" type="button"><img alt="" data-asset="/assets/profile/09_hooded_mask.svg" loading="lazy"/></button>
 </div>
-<button class="avatar-picker-upload" onclick="openProfilePhotoFilePicker()" type="button">Unggah foto dari perangkat</button>
+<button class="avatar-picker-upload" data-i18n-key="profile.uploadPhoto" onclick="openProfilePhotoFilePicker()" type="button">Unggah foto dari perangkat</button>
 <p aria-live="polite" class="avatar-picker-status" id="avatarPickerStatus" role="status"></p>
 <div class="avatar-picker-actions">
-<button class="avatar-picker-cancel" onclick="closeProfileAvatarDialog()" type="button">Batal</button>
-<button class="avatar-picker-save" onclick="saveProfileAvatar()" type="button">Gunakan foto ini</button>
+<button class="avatar-picker-cancel" data-i18n-key="profile.avatarCancel" onclick="closeProfileAvatarDialog()" type="button">Batal</button>
+<button class="avatar-picker-save" data-i18n-key="profile.usePhoto" onclick="saveProfileAvatar()" type="button">Gunakan foto ini</button>
 </div>
 </div>

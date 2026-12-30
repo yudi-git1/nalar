@@ -1,3 +1,6 @@
+// Fungsi: menyusun shell React dan memulai runtime legacy sebelum pengendali rute.
+// Dipakai oleh: main.tsx sebagai komponen akar aplikasi.
+// Data: memakai BASE_URL dan layanan global NALAR; menulis elemen script, tampilan React, serta status error runtime.
 import { useEffect, useState } from 'react';
 import { initRouteController } from './legacy/routeController';
 import './audio/sfx';
@@ -8,6 +11,7 @@ import GlobalOverlays from './components/GlobalOverlays';
 import EnergyPopup from './components/EnergyPopup';
 import './styles/index.css';
 
+// Urutan wajib dipertahankan karena setiap runtime berikutnya memakai global dari runtime sebelumnya.
 const runtimeScripts = [
   '01-assets.js',
   '02-landing.js',
@@ -17,6 +21,8 @@ const runtimeScripts = [
   '06-lesson-player.js',
 ].map((file) => `${import.meta.env.BASE_URL}legacy/runtime/${file}`);
 
+// Input: URL satu skrip klasik. Proses: sisipkan ke dokumen lalu tunggu event load/error.
+// Hasil: Promise selesai saat skrip siap; efek samping: menambahkan elemen script ke body.
 function loadClassicScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -28,6 +34,8 @@ function loadClassicScript(src: string): Promise<void> {
   });
 }
 
+// Input: tidak menerima props. Proses: muat runtime berurutan, lalu pasang router dan shell React.
+// Hasil: antarmuka aplikasi; efek samping: listener/runtime global dan pesan error bila pemuatan gagal.
 export default function App() {
   const [runtimeError, setRuntimeError] = useState('');
 

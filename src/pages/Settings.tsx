@@ -1,3 +1,8 @@
+/*
+ * Fungsi: mengatur bahasa, pengingat, privasi profil, dan tautan bantuan/legal.
+ * Dipakai oleh: LearningApp.tsx pada view Pengaturan.
+ * Data: membaca settings.language dan tiga preferensi; bahasa diubah lewat nalarI18n.setLocale, preferensi lewat nalarData.updateSettings.
+ */
 import { useEffect, useState } from 'react';
 import { getLegalDocumentModalContent } from './LegalPage';
 import { useNalarData } from '../data/useNalarData';
@@ -7,16 +12,21 @@ type SettingsPanel = 'home' | 'notifications' | 'privacy';
 type PreferenceKey = 'reminder' | 'streakReminder' | 'publicProfile';
 type SettingsPreferences = Pick<import('../data/types').Settings, PreferenceKey>;
 
+// Input: pesan log, error penyimpanan, dan locale. Proses: catat error lalu tampilkan toast bila tersedia.
+// Hasil: tidak mengubah preferensi; kegagalan tetap terlihat pengguna.
 function reportPreferenceError(message: string, error: unknown, locale: 'id' | 'en') {
   console.error(message, error);
   if (typeof window.showToast === 'function') window.showToast(t('settings.saveError', locale));
 }
 
+// Input: jenis dokumen legal. Proses: ambil copy sesuai locale dan teruskan ke modal global.
+// Hasil: modal legal terbuka; isi dokumen tidak disimpan.
 function openLegalDocument(document: 'privacy' | 'terms') {
   const content = getLegalDocumentModalContent(document);
   window.openModal(content.title, content.body);
 }
 
+// Input: status, label, dan callback. Hasil: kontrol switch yang hanya memanggil callback saat ditekan.
 function SettingsSwitch({
   checked,
   label,
@@ -40,6 +50,8 @@ function SettingsSwitch({
   );
 }
 
+// Input: tidak menerima props. Proses: render panel sesuai state dan hubungkan kontrol ke data/settings global.
+// Hasil: view pengaturan; efek samping: locale/preferensi tersimpan melalui layanan data dan global modal dipasang sementara.
 export default function Settings() {
   const [panel, setPanel] = useState<SettingsPanel>('home');
   const [languageOpen, setLanguageOpen] = useState(false);
@@ -51,15 +63,19 @@ export default function Settings() {
     publicProfile: data.settings.publicProfile,
   };
 
+  // Daftarkan pembuka modal legal untuk runtime lama dan hapus saat view dilepas.
   useEffect(() => {
     window.openLegalDocumentModal = openLegalDocument;
     return () => { delete window.openLegalDocumentModal; };
   }, []);
 
+  // Terapkan ulang terjemahan markup legacy ketika panel atau preferensi berubah.
   useEffect(() => {
     window.applyAppLanguage?.();
   }, [panel, data.settings]);
 
+  // Input: key preferensi yang diizinkan. Proses: toggle nilainya dan laporkan kegagalan penyimpanan.
+  // Hasil: data settings berubah bila berhasil; error dicatat dan diberi toast bila gagal.
   function updatePreference(key: PreferenceKey) {
     try {
       window.nalarData.updateSettings({ [key]: !preferences[key] });
@@ -68,6 +84,7 @@ export default function Settings() {
     }
   }
 
+  // Kembali ke profil dan reset panel agar kunjungan berikutnya dimulai dari halaman utama pengaturan.
   function closeSettings() {
     setPanel('home');
     window.navigateTo('profil');

@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { useNalarData } from '../data/useNalarData';
+import { t } from '../i18n';
 
 type BottomSheetProps = {
   open: boolean;
@@ -9,6 +11,7 @@ type BottomSheetProps = {
 };
 
 export default function BottomSheet({ open, onClose, title, children }: BottomSheetProps) {
+  const { settings: { language: locale } } = useNalarData();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -79,7 +82,7 @@ export default function BottomSheet({ open, onClose, title, children }: BottomSh
         <div className="nalar-bottom-sheet__heading">
           <h2 id={titleId}>{title}</h2>
           <button
-            aria-label="Tutup"
+            aria-label={t('common.close', locale)}
             className="nalar-bottom-sheet__close"
             data-bottom-sheet-close
             onClick={onClose}

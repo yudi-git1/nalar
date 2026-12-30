@@ -3,13 +3,13 @@
 <div aria-hidden="true" class="scroll-progress"><span id="scrollProgress"></span></div>
 <header class="site-header" id="siteHeader">
 <div class="container nav-shell">
-<a aria-label="NALAR, kembali ke atas" class="brand" href="#top">
+<a aria-label="NALAR, kembali ke atas" class="brand" data-i18n-aria-label="brand.backToTop" href="#top">
 <span aria-label="NALAR" class="nl" role="img"><svg aria-hidden="true" focusable="false" viewbox="0 0 466 371"><use href="#nl-owl"></use></svg><span aria-hidden="true">NALAR</span></span>
 </a>
 <button aria-controls="primaryNav" aria-expanded="false" aria-label="Buka navigasi" class="mobile-menu-toggle" id="mobileMenuToggle" type="button">
 <span></span><span></span>
 </button>
-<nav aria-label="Navigasi utama" class="primary-nav" id="primaryNav">
+<nav aria-label="Navigasi utama" class="primary-nav" data-i18n-aria-label="nav.mainLabel" id="primaryNav">
 <a class="nav-link is-active" data-i18n="nav.home" href="#top">Beranda</a>
 <a class="nav-link" data-i18n="nav.features" href="#fitur">Fitur</a>
 <a class="nav-link" data-i18n="nav.how" href="#alur">Cara Belajar</a>
@@ -55,14 +55,14 @@
 <a class="text-link" href="#fitur"><span data-i18n="hero.explore">Jelajahi fitur</span> <span aria-hidden="true">↓</span></a>
 </div>
 </div>
-<div aria-label="Nala, maskot interaktif NALAR" class="hero-visual motion-in">
+<div aria-label="Nala, maskot interaktif NALAR" class="hero-visual motion-in" data-i18n-aria-label="mascot.interactive">
 <div class="owl-scene" id="owlScene">
 <div aria-hidden="true" class="owl-scene-glow"></div>
 <div aria-hidden="true" class="owl-scene-ring ring-one"></div>
 <div aria-hidden="true" class="owl-scene-ring ring-two"></div>
 <div aria-hidden="true" class="owl-scene-dots"><i></i><i></i><i></i><i></i></div>
 <div class="owl-figure" id="owlFigure">
-<svg aria-label="Nala, maskot burung hantu biru NALAR" class="nala-owl-svg" focusable="false" id="nalaOwl" preserveaspectratio="xMidYMid meet" role="img" viewbox="260 140 1050 1320" xmlns="http://www.w3.org/2000/svg">
+<svg aria-label="Nala, maskot burung hantu biru NALAR" class="nala-owl-svg" data-i18n-aria-label="mascot.owl" focusable="false" id="nalaOwl" preserveaspectratio="xMidYMid meet" role="img" viewbox="260 140 1050 1320" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <lineargradient gradientunits="userSpaceOnUse" id="iris-gradient-left" x1="672" x2="672" y1="666.5" y2="854.5">
 <stop offset="0" stop-color="#0B4AAE"></stop><stop offset=".22" stop-color="#0C58C9"></stop><stop offset=".45" stop-color="#1469E2"></stop><stop offset=".55" stop-color="#2389FB"></stop><stop offset=".78" stop-color="#2B93FC"></stop><stop offset="1" stop-color="#32A2FF"></stop>
@@ -169,7 +169,7 @@
 <h2 id="intro-title"><span class="intro-title-base" data-i18n="intro.titleA">Informasi datang dari mana-mana.</span> <span class="intro-title-accent" data-i18n="intro.titleB">Kemampuan menilainya perlu dilatih.</span></h2>
 <p data-i18n="intro.description">NALAR membantumu melihat konteks, memeriksa bukti, dan mempertimbangkan sudut pandang lain sebelum mengambil kesimpulan.</p>
 </div>
-<div aria-label="Ilustrasi Nala belajar" class="intro-art motion-in">
+<div aria-label="Ilustrasi Nala belajar" class="intro-art motion-in" data-i18n-aria-label="mascot.learning">
 <div class="intro-art-backdrop"></div>
 <img alt="Maskot burung hantu NALAR berdiri di atas tumpukan buku." data-asset="/assets/mascot-reading.svg" loading="lazy"/>
 </div>
@@ -236,11 +236,11 @@
 </main>
 <footer class="site-footer">
 <div class="container footer-main">
-<div class="footer-brand-block"><a aria-label="NALAR, kembali ke atas" class="footer-brand" href="#top"><span aria-label="NALAR" class="nl" role="img"><svg aria-hidden="true" focusable="false" viewbox="0 0 466 371"><use href="#nl-owl"></use></svg><span aria-hidden="true">NALAR</span></span></a><p data-i18n="footer.description">Belajar memeriksa informasi dan menyusun alasan dengan lebih jernih.</p></div>
+<div class="footer-brand-block"><a aria-label="NALAR, kembali ke atas" class="footer-brand" data-i18n-aria-label="brand.backToTop" href="#top"><span aria-label="NALAR" class="nl" role="img"><svg aria-hidden="true" focusable="false" viewbox="0 0 466 371"><use href="#nl-owl"></use></svg><span aria-hidden="true">NALAR</span></span></a><p data-i18n="footer.description">Belajar memeriksa informasi dan menyusun alasan dengan lebih jernih.</p></div>
 <div class="footer-column"><strong data-i18n="footer.explore">Jelajahi</strong><a data-i18n="nav.features" href="#fitur">Fitur NALAR</a><a data-i18n="nav.how" href="#alur">Cara Belajar</a><a data-i18n="footer.about" href="#tentang">Tentang NALAR</a></div>
 <div class="footer-column"><strong data-i18n="footer.account">Akun</strong><a data-i18n="nav.login" href="#/login">Masuk</a><a data-i18n="footer.createAccount" href="#/register">Buat Akun</a><a data-i18n="footer.privacy" href="#/legal/privacy">Kebijakan Privasi</a><a data-i18n="footer.terms" href="#/legal/terms">Ketentuan Penggunaan</a></div>
 </div>
-<div class="container footer-bottom"><span>© <span id="currentYear">2026</span> NALAR</span><span data-i18n="footer.tagline">Asah Pikiran, Pahami Perspektif.</span></div>
+<div class="container footer-bottom"><span>© <span id="currentYear">2026</span> NALAR</span><span data-i18n="footer.tagline">Think Before You Believe</span></div>
 </footer>
 <button aria-hidden="true" aria-label="Kembali ke atas" class="floating-back-to-top" id="backToTop" tabindex="-1" title="Kembali ke atas" type="button">
 <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"></path></svg>

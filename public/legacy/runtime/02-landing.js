@@ -39,6 +39,21 @@
         selectedLanguage,
       );
     });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+      if (!('i18nAriaId' in element.dataset)) {
+        element.dataset.i18nAriaId = element.getAttribute('aria-label') || '';
+      }
+      element.setAttribute('aria-label', window.nalarI18n.landingText(
+        element.dataset.i18nAriaLabel,
+        element.dataset.i18nAriaId,
+        selectedLanguage,
+      ));
+    });
+    if (nav) nav.setAttribute('aria-label', window.nalarI18n.landingText(
+      'nav.mainLabel',
+      'Navigasi utama',
+      selectedLanguage,
+    ));
     if (languageToggle) languageToggle.setAttribute('aria-label', selectedLanguage === 'en' ? 'Choose language' : 'Pilih bahasa');
     if (languageSwitch) languageSwitch.setAttribute('aria-label', selectedLanguage === 'en' ? 'Language' : 'Bahasa');
     if (menuButton) {

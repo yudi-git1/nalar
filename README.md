@@ -1,43 +1,55 @@
-# NALAR
+# NALAR — Think Before You Believe
 
-Proyek ini adalah migrasi bertahap dari `index.html` asli NALAR. Desain dan markup asli tidak digambar ulang: landing page, login/register/forgot, onboarding, jalur belajar, Lab Nalar, Jelajah, Liga/Rank, profil, pengaturan, NALAR Plus, SVG sprite, serta gameplay tetap dipakai dari sumber asli.
+Aplikasi web untuk melatih literasi informasi dan berpikir kritis lewat materi, latihan, dan studi kasus. Tersedia dalam bahasa Indonesia dan Inggris.
 
-## Struktur
+## Fitur
 
-- `src/App.tsx` — React app shell dan pemuatan runtime lama secara berurutan.
-- `src/features/` — fitur landing, auth, onboarding, learning path, Lab, Explore, dan halaman aplikasi lainnya.
-- `src/pages/` — shell aplikasi dan halaman yang belum dipindah ke folder fitur.
-- `src/legacy/views/` — markup HTML hasil ekstraksi langsung dari file asli (bukan desain baru).
-- `src/legacy/routeController.ts` — controller login/onboarding/rute yang sudah diperbaiki, sekarang TypeScript.
-- `src/styles/` — CSS global dan kompatibilitas; CSS khusus fitur berada bersama fiturnya.
-- `public/legacy/runtime/` — runtime kompatibilitas lama yang dimuat setelah React memasang semua markup.
+- Landing page, login, daftar, dan onboarding
+- Jalur Belajar dan gameplay per level
+- NALAR Lab untuk latihan memeriksa informasi
+- Jelajah, Liga, Profil, Streak, dan Pengaturan
+- Halaman NALAR Plus
 
-## Jalankan
+## Teknologi
+
+React 18, TypeScript, Vite 6, dan sebagian runtime JavaScript lama.
+
+## Menjalankan proyek
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Build production:
+| Perintah | Fungsi |
+|---|---|
+| `npm run dev` | Server pengembangan |
+| `npm run build` | Cek tipe dan build produksi |
+| `npm run preview` | Melihat hasil build |
+| `npm run check:runtime` | Cek sintaks runtime lama |
 
-```bash
-npm run build
-npm run preview
+## Struktur
+
+```text
+public/
+  assets/           gambar dan ikon
+  legacy/runtime/   JavaScript lama, dimuat berurutan
+src/
+  App.tsx           kerangka aplikasi
+  main.tsx          titik masuk
+  audio/            efek suara
+  components/       komponen yang dipakai bersama
+  config/           pengaturan brand
+  data/             penyimpanan, tipe, dan konten belajar
+  features/         landing, auth, onboarding, jalur, Lab, Jelajah
+  i18n/             terjemahan Indonesia dan Inggris
+  legacy/           markup HTML lama dan pengatur rute
+  pages/            gameplay, profil, liga, pengaturan, dan lainnya
+  styles/           CSS
 ```
 
-## Alur aplikasi lokal
+## Catatan
 
-- Landing → Login/Register → Onboarding → aplikasi utama.
-- Login menerima email dan kata sandi; kata sandi tidak diverifikasi atau disimpan.
-- Sesi lokal disimpan pada `localStorage`. Ini bukan autentikasi produksi dan tidak memverifikasi identitas.
-- Rute hash memakai nama Inggris: `#/app/learning-path`, `#/app/lab`, `#/app/explore`, dan `#/app/league`.
-- Rute lama `#/app/jalur-belajar`, `#/app/lab-nalar`, `#/app/jelajah`, dan `#/app/rank` tetap dialihkan ke rute baru.
-
-## Catatan migrasi
-
-Ini adalah migrasi struktur yang mempertahankan seluruh UI dan logika lama, bukan rewrite visual. Shell, komponen halaman, entry point, dan route controller menggunakan React/TypeScript. Interaksi gameplay yang masih bergantung pada DOM lama sengaja dipertahankan sebagai JavaScript terpisah untuk menghindari hilangnya fitur. Konversi seluruh runtime ke TypeScript dapat dilakukan bertahap setelah setiap fitur diuji.
-
-## Deployment
-
-- **Vercel:** `vercel.json` sudah memakai rewrite ke `index.html`; import repository dan deploy dengan build `npm run build`, output `dist`.
+- Data belajar dan pengaturan disimpan di browser. Menghapus data browser akan menghapus progres.
+- Pilihan bahasa berlaku dari landing page sampai aplikasi.
+- Sebagian materi belum tersedia dalam bahasa Inggris.

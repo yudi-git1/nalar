@@ -1,3 +1,8 @@
+/*
+ * Fungsi: menampilkan rank, progres XP, papan peringkat, riwayat XP, dan roadmap Liga.
+ * Dipakai oleh: LearningApp.tsx pada view Liga.
+ * Data: membaca profile/XP/locale dan aturan rank; hanya state tampilan yang berubah, progres pengguna tidak ditulis.
+ */
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { getLeagueProgress, getLeagueThreshold, LEAGUE_TIERS, LEAGUE_TRACKS } from '../data/league';
 import { useNalarData } from '../data/useNalarData';
@@ -9,7 +14,7 @@ const rankLevels = LEAGUE_TRACKS.flatMap((track) =>
   LEAGUE_TIERS.map((tier) => ({ track, tier })),
 );
 
-// ===== NALAR · Liga — Pemain contoh untuk daftar peringkat =====
+// Baris contoh statis; nama dan XP pengguna aktif ditambahkan terpisah dari profile dan data.xp.
 const sampleLeaders = [
   { name: 'Raka Pratama', xp: 3150 },
   { name: 'Citra Azzahra', xp: 2960 },
@@ -73,10 +78,13 @@ const translations = {
   },
 } satisfies Record<Locale, Record<string, string>>;
 
+// Input: jumlah XP dan locale. Hasil: angka berformat lokal untuk tampilan.
 function formatXp(xp: number, locale: Locale) {
   return new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'id-ID').format(xp);
 }
 
+// Input: tidak ada. Proses: cari Senin berikutnya pukul 00.00.
+// Hasil: jumlah hari tersisa, minimal satu hari; tidak mengubah jadwal atau data.
 function getDaysUntilSeasonReset() {
   const now = new Date();
   const reset = new Date(now);
@@ -86,10 +94,13 @@ function getDaysUntilSeasonReset() {
   return Math.max(1, Math.ceil((reset.getTime() - now.getTime()) / 86400000));
 }
 
+// Input: indeks rank dan locale. Hasil: nama track/tier terlokalisasi dari helper i18n.
 function getLocalizedRankName(index: number, locale: Locale) {
   return translateLeagueRankName(index, locale);
 }
 
+// Input: indeks rank, ukuran, dan status terkunci. Proses: ambil markup badge runtime dengan indeks yang dibatasi.
+// Hasil: badge atau fallback tier; tidak mengubah progres.
 function RankBadge({ index, size, locked = false }: { index: number; size: number; locked?: boolean }) {
   const safeIndex = Math.max(0, Math.min(index, rankLevels.length - 1));
   const rank = rankLevels[safeIndex];
@@ -118,6 +129,8 @@ function RankBadge({ index, size, locked = false }: { index: number; size: numbe
   );
 }
 
+// Input: tidak menerima props. Proses: gabungkan baris contoh dengan rank pengguna dan hitung progres dari XP aktual.
+// Hasil: view Liga beserta modal roadmap/bantuan; efek samping sinkronisasi badge runtime dan state tampilan, bukan penyimpanan progres.
 export default function Rank() {
   const data = useNalarData();
   const locale = data.settings.language;
@@ -145,11 +158,13 @@ export default function Rank() {
   const nextRankXp = Math.max(0, progress.need - progress.have);
   const xpEvents = [...data.xp.events].reverse().slice(0, 10);
 
+  // Ikuti rank terbaru kecuali pengguna sedang menelusuri rank lain secara manual.
   useEffect(() => {
     setSelectedRank((rank) => rank === previousCurrentRank.current ? progress.index : rank);
     previousCurrentRank.current = progress.index;
   }, [progress.index]);
 
+  // Segarkan badge saat runtime mengumumkan perubahan rank dan bersihkan listener saat unmount.
   useEffect(() => {
     const updateBadges = () => setBadgeRevision((revision) => revision + 1);
     window.addEventListener('nalar:profile-rank-updated', updateBadges);
@@ -159,6 +174,7 @@ export default function Rank() {
     };
   }, []);
 
+  // Selaraskan elemen dialog native dengan state modal React.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -166,19 +182,24 @@ export default function Rank() {
     if (!modal && dialog.open) dialog.close();
   }, [modal]);
 
+  // Saat roadmap dibuka, arahkan viewport ke rank pengguna.
   useEffect(() => {
     if (modal === 'roadmap') {
       requestAnimationFrame(() => currentStepRef.current?.scrollIntoView({ block: 'center' }));
     }
   }, [modal]);
 
+  // Buka/tutup modal lokal tanpa mengubah data Liga.
   const openModal = (type: Exclude<ModalType, null>) => setModal(type);
   const closeModal = () => setModal(null);
 
+  // Input: selisih indeks dari tombol kiri/kanan. Proses: batasi ke daftar rank yang tersedia.
+  // Hasil: rank pratinjau berubah; progres pengguna tetap.
   function shiftRank(amount: number) {
     setSelectedRank((rank) => Math.max(0, Math.min(rankLevels.length - 1, rank + amount)));
   }
 
+  // Input: indeks yang dipilih dari roadmap. Hasil: perbarui pratinjau dan tutup modal.
   function selectRank(index: number) {
     setSelectedRank(index);
     closeModal();

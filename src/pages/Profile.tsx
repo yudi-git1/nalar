@@ -1,3 +1,8 @@
+/*
+ * Fungsi: menampilkan identitas, progres, pencapaian, dan editor bio pengguna.
+ * Dipakai oleh: LearningApp.tsx pada view Profil.
+ * Data: membaca profile/progress/XP/streak/settings; bio ditulis melalui layanan cloud, sementara badge berasal dari runtime.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import BottomSheet from '../components/BottomSheet';
@@ -17,7 +22,8 @@ type ProfileAchievement = {
   unlocked: boolean;
 };
 
-// ===== NALAR · Pencapaian — Delapan badge dari progres pengguna =====
+// Input: snapshot data pengguna dan streak. Proses: hitung progres delapan syarat pencapaian.
+// Hasil: daftar badge beserta status terbuka; tidak menulis progres.
 function getProfileAchievements(data: ReturnType<typeof useNalarData>, streak: number): ProfileAchievement[] {
   const completedLessons = data.progress.completedLevels.filter((key) => !/:exam/.test(key)).length;
   const definitions: Omit<ProfileAchievement, 'unlocked'>[] = [
@@ -46,6 +52,8 @@ function ProfileSettingsIcon() {
   );
 }
 
+// Input: tidak menerima props. Proses: turunkan ringkasan dari data pengguna dan sambungkan event badge/editor bio.
+// Hasil: halaman profil; efek samping: listener dibersihkan saat unmount dan penyimpanan bio memakai layanan cloud.
 export default function Profile() {
   const data = useNalarData();
   const locale = data.settings.language;
@@ -72,6 +80,7 @@ export default function Profile() {
     `${formatNumber(Math.min(achievement.value, achievement.target))} / ${formatNumber(achievement.target)} ${t(achievement.unitKey, locale)}`
   );
 
+  // Sinkronkan badge/flame ketika runtime memberi pembaruan rank; paksa hitung ulang pencapaian.
   useEffect(() => {
     function handleProfileRankUpdated(event: Event) {
       if (!(event instanceof CustomEvent)) return;
@@ -87,6 +96,7 @@ export default function Profile() {
     return () => window.removeEventListener('nalar:profile-rank-updated', handleProfileRankUpdated);
   }, [currentStreak, data.xp.total]);
 
+  // Ambil markup badge dan flame dari runtime sesuai rank serta streak saat ini.
   useEffect(() => {
     const rank = LEAGUE_TRACKS[rankProgress.track];
     const badgeMarkup = window.nalarBadges?.getRankBadgeMarkup(rank.id, rankProgress.tier + 1, 48);
@@ -95,10 +105,12 @@ export default function Profile() {
     if (typeof flameMarkup === 'string') setStreakFlameMarkup(flameMarkup);
   }, [currentStreak, rankProgress.tier, rankProgress.track]);
 
+  // Terapkan ulang teks legacy setelah state yang memengaruhinya berubah.
   useEffect(() => {
     window.applyAppLanguage?.();
   }, [bio, bioDraft, bioError, isBioEditorOpen, isBioSaving]);
 
+  // Buka editor dari bio tersimpan dengan batas input yang sama seperti form.
   function openBioEditor() {
     setBioError('');
     setBioDraft(bio.slice(0, 120));
@@ -107,6 +119,8 @@ export default function Profile() {
 
   const closeBioEditor = useCallback(() => setIsBioEditorOpen(false), []);
 
+  // Input: draft bio saat ini. Proses: trim dan batasi panjang, lalu simpan ke profil cloud.
+  // Hasil: editor ditutup bila berhasil; error dicatat dan ditampilkan bila gagal.
   async function saveBio() {
     setIsBioSaving(true);
     setBioError('');

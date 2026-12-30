@@ -119,6 +119,7 @@
         return;
       }
 
+      applyAppLanguage();
       const profile = readLegacyNalarProfile();
       const savedAvatar = profile ? normalizeProfileAvatar(profile.avatar) : '';
       selectedProfileAvatar = savedAvatar;
@@ -155,6 +156,11 @@
         const isSelected = (choice.dataset.avatar || '') === selectedProfileAvatar;
         choice.classList.toggle('is-selected', isSelected);
         choice.setAttribute('aria-pressed', String(isSelected));
+        if (choice.dataset.avatarNumber) {
+          choice.setAttribute('aria-label', window.nalarI18n.t('profile.avatarNumber', appSettings.language, {
+            number: Number(choice.dataset.avatarNumber)
+          }));
+        }
       });
       setAvatarImage('avatarPickerPreview', selectedProfileAvatar);
       const profile = readLegacyNalarProfile();
@@ -267,11 +273,15 @@
       reader.readAsDataURL(file);
     }
 
+    function localizeRuntimeMessage(message) {
+      return window.nalarI18n.legacyText(String(message), appSettings.language);
+    }
+
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       const txt = document.getElementById('toastText');
       if (!box || !txt) return;
-      txt.textContent = msg;
+      txt.textContent = localizeRuntimeMessage(msg);
       box.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(function () {
@@ -315,7 +325,20 @@
 
     function applyAppLanguage() {
       const appView = document.getElementById('appView');
-      if (appView) appView.lang = appSettings.language;
+      if (appView) {
+        appView.lang = appSettings.language;
+        appView.querySelectorAll('[data-i18n-key]').forEach(function (element) {
+          const key = element.getAttribute('data-i18n-key');
+          if (key) element.textContent = window.nalarI18n.t(key, appSettings.language);
+        });
+        appView.querySelectorAll('[data-i18n-aria-label]').forEach(function (element) {
+          const key = element.getAttribute('data-i18n-aria-label');
+          if (!key) return;
+          const number = element.getAttribute('data-avatar-number');
+          const params = number === null ? undefined : { number: Number(number) };
+          element.setAttribute('aria-label', window.nalarI18n.t(key, appSettings.language, params));
+        });
+      }
       window.nalarI18n.setLocale(appSettings.language);
     }
 
@@ -348,6 +371,14 @@
       if (languageChanged) {
         selectedSettingsLanguage = state.settings.language;
         if (typeof applyAppLanguage === 'function') applyAppLanguage();
+        const avatarDialog = document.getElementById('profileAvatarDialog');
+        if (avatarDialog && !avatarDialog.classList.contains('hidden')) updateProfileAvatarPicker();
+        if (typeof updateAccountUI === 'function') {
+          updateAccountUI(window.nalarCloud?.getSession() || null, {
+            display_name: state.profile.displayName,
+            bio: state.profile.bio
+          });
+        }
         if (typeof renderLearningPath === 'function') renderLearningPath();
       }
     });
@@ -420,21 +451,21 @@
       renderLearningPath();
       renderStreakCalendar();
       const syncStatus = document.getElementById('settingsSyncStatus');
-      if (syncStatus) syncStatus.textContent = 'Preferensi tersimpan di browser ini.';
+      if (syncStatus) syncStatus.textContent = localizeRuntimeMessage('Preferensi tersimpan di browser ini.');
       if (window.nalarCloud && window.nalarCloud.isConfigured() && window.nalarCloud.isSignedIn()) {
         Promise.all([
           window.nalarCloud.saveSettings(appSettings),
           window.nalarCloud.saveProfile(appSettings.displayName)
         ]).then(function () {
-          if (syncStatus) syncStatus.textContent = 'Preferensi tersimpan di browser ini.';
+          if (syncStatus) syncStatus.textContent = localizeRuntimeMessage('Preferensi tersimpan di browser ini.');
           applyAppLanguage();
         }).catch(function (error) {
           console.error('Gagal menyimpan preferensi akun lokal.', error);
-          if (syncStatus) syncStatus.textContent = 'Tidak dapat menyimpan preferensi di browser ini.';
+          if (syncStatus) syncStatus.textContent = localizeRuntimeMessage('Tidak dapat menyimpan preferensi di browser ini.');
           applyAppLanguage();
         });
       } else if (window.nalarCloud && window.nalarCloud.isConfigured()) {
-        if (syncStatus) syncStatus.textContent = 'Preferensi tersimpan di browser ini.';
+        if (syncStatus) syncStatus.textContent = localizeRuntimeMessage('Preferensi tersimpan di browser ini.');
       }
       applyAppLanguage();
     }
@@ -593,13 +624,13 @@
     function confirmLogoutAccount() {
       const cloud = window.nalarCloud;
       const hasSession = Boolean(cloud && cloud.isSignedIn());
-      openModal(hasSession ? 'Keluar dari akun?' : 'Keluar dari aplikasi?',
-        '<p class="text-sub mb-4">' + (hasSession
+      openModal(localizeRuntimeMessage(hasSession ? 'Keluar dari akun?' : 'Keluar dari aplikasi?'),
+        '<p class="text-sub mb-4">' + localizeRuntimeMessage(hasSession
           ? 'Kamu dapat masuk kembali kapan saja. Preferensi lokal tetap tersimpan di browser ini.'
           : 'Kamu akan kembali ke halaman awal. Preferensi lokal tetap tersimpan di browser ini.') + '</p>' +
           '<div class="nalar-modal-actions nalar-modal-actions--logout">' +
-            '<button type="button" onclick="logoutAccount()" class="nalar-modal-danger w-full">Ya, keluar</button>' +
-            '<button type="button" onclick="closeModal()" class="nalar-modal-secondary w-full">Tidak</button>' +
+            '<button type="button" onclick="logoutAccount()" class="nalar-modal-danger w-full">' + localizeRuntimeMessage('Ya, keluar') + '</button>' +
+            '<button type="button" onclick="closeModal()" class="nalar-modal-secondary w-full">' + localizeRuntimeMessage('Tidak') + '</button>' +
         '</div>');
     }
 
@@ -617,7 +648,7 @@
       document.querySelectorAll('[data-account-logout]').forEach(function (button) {
         button.disabled = false;
         button.removeAttribute('aria-disabled');
-        button.title = hasSession ? 'Keluar dari akun' : 'Kembali ke halaman awal';
+        button.title = localizeRuntimeMessage(hasSession ? 'Keluar dari akun' : 'Kembali ke halaman awal');
       });
       if (hasSession) {
         const displayName = profile && profile.display_name ? profile.display_name : appSettings.displayName;
@@ -630,20 +661,20 @@
           if (profileNameNode) profileNameNode.textContent = visibleName;
           if (profileFallback) profileFallback.textContent = visibleName.charAt(0).toUpperCase();
         }
-        if (status) status.textContent = session.user.email || 'Akun tersambung';
-        if (description) description.textContent = 'Kelola sesi lokal dan data di browser ini.';
-        if (syncStatus) syncStatus.textContent = 'Sesi lokal aktif. Preferensi tersimpan di browser ini.';
+        if (status) status.textContent = session.user.email || localizeRuntimeMessage('Akun tersambung');
+        if (description) description.textContent = localizeRuntimeMessage('Kelola sesi lokal dan data di browser ini.');
+        if (syncStatus) syncStatus.textContent = localizeRuntimeMessage('Sesi lokal aktif. Preferensi tersimpan di browser ini.');
       } else {
         if (profileBioNode) profileBioNode.textContent = visibleProfileBio('');
         if (status) status.textContent = window.nalarCloud && window.nalarCloud.isConfigured()
-          ? 'Mode lokal · belum masuk'
-          : 'Mode lokal · cloud belum dikonfigurasi';
+          ? localizeRuntimeMessage('Mode lokal · belum masuk')
+          : localizeRuntimeMessage('Mode lokal · cloud belum dikonfigurasi');
         if (description) description.textContent = window.nalarCloud && window.nalarCloud.isConfigured()
-          ? 'Masuk untuk memulai sesi lokal.'
-          : 'Mode sesi lokal aktif; pengaturan tersimpan di browser ini.';
+          ? localizeRuntimeMessage('Masuk untuk memulai sesi lokal.')
+          : localizeRuntimeMessage('Mode sesi lokal aktif; pengaturan tersimpan di browser ini.');
         if (syncStatus) syncStatus.textContent = window.nalarCloud && window.nalarCloud.isConfigured()
-          ? 'Preferensi tersimpan di browser ini.'
-          : 'Semua preferensi tersimpan di browser ini.';
+          ? localizeRuntimeMessage('Preferensi tersimpan di browser ini.')
+          : localizeRuntimeMessage('Semua preferensi tersimpan di browser ini.');
       }
       if (topProfileFallback) topProfileFallback.textContent = visibleProfileName(appSettings.displayName).charAt(0).toUpperCase();
       syncDefaultProfileAvatarPicker();
@@ -655,7 +686,7 @@
     function applyCloudSettings(result) {
       const preferences = result && result.preferences;
       if (preferences) {
-        appSettings.language = preferences.language === 'en' ? 'en' : 'id';
+        appSettings.language = window.nalarData.getSnapshot().settings.language;
         appSettings.learningMode = preferences.learning_mode === 'independent' ? 'independent' : 'guided';
         appSettings.audioEnabled = preferences.audio_enabled === true;
         appSettings.notifications = preferences.notifications?.learningActivity !== false;
@@ -674,8 +705,8 @@
     function openAccountSettings() {
       const cloud = window.nalarCloud;
       if (!cloud || !cloud.isConfigured()) {
-        openModal('Sesi lokal',
-          '<p class="text-sub mb-3">Pengaturan dan sesi saat ini tersimpan di browser ini. Sinkronisasi akun belum tersedia. Kata sandi tidak diverifikasi atau disimpan.</p><button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">Mengerti</button>');
+        openModal(localizeRuntimeMessage('Sesi lokal'),
+          '<p class="text-sub mb-3">' + localizeRuntimeMessage('Pengaturan dan sesi saat ini tersimpan di browser ini. Sinkronisasi akun belum tersedia. Kata sandi tidak diverifikasi atau disimpan.') + '</p><button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold">' + localizeRuntimeMessage('Mengerti') + '</button>');
         return;
       }
       if (cloud.isSignedIn()) {
@@ -691,29 +722,29 @@
       if (signedIn && action !== 'password') action = 'password';
       const passwordForm = action === 'password';
       const signupForm = action === 'signup';
-      const title = passwordForm ? 'Ubah kata sandi' : signupForm ? 'Buat akun NALAR' : 'Masuk ke NALAR';
+      const title = localizeRuntimeMessage(passwordForm ? 'Ubah kata sandi' : signupForm ? 'Buat akun NALAR' : 'Masuk ke NALAR');
       const sessionNotice = signupForm
-        ? '<p class="text-xs text-sub mt-3">Pendaftaran lokal tidak mengirim email verifikasi. Kata sandi tidak diverifikasi atau disimpan.</p>'
+        ? '<p class="text-xs text-sub mt-3">' + localizeRuntimeMessage('Pendaftaran lokal tidak mengirim email verifikasi. Kata sandi tidak diverifikasi atau disimpan.') + '</p>'
         : passwordForm
           ? ''
-          : '<p class="text-xs text-sub mt-3">Sesi disimpan di browser ini. Kata sandi tidak diverifikasi atau disimpan.</p>';
+          : '<p class="text-xs text-sub mt-3">' + localizeRuntimeMessage('Sesi disimpan di browser ini. Kata sandi tidak diverifikasi atau disimpan.') + '</p>';
       const nameInput = signupForm
-        ? '<label class="block text-xs font-bold mb-3">Nama tampilan<input class="settings-control mt-1 w-full" name="displayName" maxlength="40" autocomplete="name" required></label>'
+        ? '<label class="block text-xs font-bold mb-3">' + localizeRuntimeMessage('Nama tampilan') + '<input class="settings-control mt-1 w-full" name="displayName" maxlength="40" autocomplete="name" required></label>'
         : '';
       const emailInput = passwordForm
         ? ''
-        : '<label class="block text-xs font-bold mb-3">Email<input class="settings-control mt-1 w-full" name="email" type="text" autocomplete="email" required></label>';
-      const passwordLabel = passwordForm ? 'Kata sandi baru' : 'Kata sandi';
+        : '<label class="block text-xs font-bold mb-3">' + localizeRuntimeMessage('Email') + '<input class="settings-control mt-1 w-full" name="email" type="text" autocomplete="email" required></label>';
+      const passwordLabel = localizeRuntimeMessage(passwordForm ? 'Kata sandi baru' : 'Kata sandi');
       const passwordMinLength = signupForm || passwordForm ? '' : '';
       const passwordInput = '<label class="block text-xs font-bold mb-3">' + passwordLabel + '<input class="settings-control mt-1 w-full" name="password" type="password" ' + passwordMinLength + ' autocomplete="' + (passwordForm ? 'new-password' : signupForm ? 'new-password' : 'current-password') + '" required></label>';
       const alternatives = passwordForm
-        ? '<button type="button" onclick="logoutAccount()" class="w-full py-2.5 rounded-full border border-slate-200 text-main font-extrabold">Keluar dari akun</button>'
-        : '<button type="button" onclick="showAccountForm(\'' + (signupForm ? 'signin' : 'signup') + '\')" class="w-full py-2.5 rounded-full border border-slate-200 text-main font-extrabold">' + (signupForm ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar') + '</button>';
+        ? '<button type="button" onclick="logoutAccount()" class="w-full py-2.5 rounded-full border border-slate-200 text-main font-extrabold">' + localizeRuntimeMessage('Keluar dari akun') + '</button>'
+        : '<button type="button" onclick="showAccountForm(\'' + (signupForm ? 'signin' : 'signup') + '\')" class="w-full py-2.5 rounded-full border border-slate-200 text-main font-extrabold">' + localizeRuntimeMessage(signupForm ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar') + '</button>';
       openModal(title,
         (passwordForm ? '<p id="accountEmail" class="text-sub mb-3"></p>' : '') +
         '<form id="accountSettingsForm" data-account-action="' + action + '" onsubmit="submitAccountForm(event)">' +
         nameInput + emailInput + passwordInput +
-        '<button type="submit" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold mb-2">' + (passwordForm ? 'Simpan kata sandi' : signupForm ? 'Daftar' : 'Masuk') + '</button>' +
+        '<button type="submit" class="w-full py-2.5 rounded-full bg-[#1769E8] text-white font-extrabold mb-2">' + localizeRuntimeMessage(passwordForm ? 'Simpan kata sandi' : signupForm ? 'Daftar' : 'Masuk') + '</button>' +
         '<p id="accountFormStatus" class="text-xs text-sub mb-3" role="status" aria-live="polite"></p></form>' +
         alternatives +
         sessionNotice);
@@ -727,7 +758,7 @@
       const status = document.getElementById('accountFormStatus');
       const cloud = window.nalarCloud;
       if (!cloud || !cloud.isConfigured()) {
-        if (status) status.textContent = 'Sesi lokal belum tersedia.';
+        if (status) status.textContent = localizeRuntimeMessage('Sesi lokal belum tersedia.');
         return;
       }
       const formData = new FormData(form);
@@ -737,7 +768,7 @@
       try {
         if (action === 'password') {
           await cloud.updatePassword(password);
-          if (status) status.textContent = 'Kata sandi berhasil diperbarui.';
+          if (status) status.textContent = localizeRuntimeMessage('Kata sandi berhasil diperbarui.');
           applyAppLanguage();
           return;
         }
@@ -752,7 +783,7 @@
             closeModal();
             showToast('Sesi lokal dibuat. Kata sandi tidak diverifikasi atau disimpan.');
           } else if (status) {
-            status.textContent = 'Pendaftaran lokal tidak mengirim email verifikasi.';
+            status.textContent = localizeRuntimeMessage('Pendaftaran lokal tidak mengirim email verifikasi.');
             applyAppLanguage();
           }
           return;
@@ -769,7 +800,7 @@
         showToast('Sesi lokal dimulai. Kata sandi tidak diverifikasi atau disimpan.');
       } catch (error) {
         console.error('Operasi sesi akun lokal gagal.', error);
-        if (status) status.textContent = error.message || 'Permintaan akun gagal. Coba lagi.';
+        if (status) status.textContent = localizeRuntimeMessage(error.message || 'Permintaan akun gagal. Coba lagi.');
         applyAppLanguage();
       }
     }
@@ -944,14 +975,14 @@
       }
       currentView = viewName;
       const pageNames = {
-        jalur: 'Jalur Belajar',
-        lab: 'Lab NALAR',
-        jelajah: 'Jelajah',
-        liga: 'Liga',
-        profil: 'Profil',
-        pengaturan: 'Pengaturan',
+        jalur: 'Learning Path',
+        lab: 'NALAR Lab',
+        jelajah: 'Explore',
+        liga: 'League',
+        profil: 'Profile',
+        pengaturan: 'Settings',
         plus: 'NALAR Plus',
-        streak: 'Streak'
+        streak: 'Learning Streak'
       };
       if (pageNames[viewName]) document.title = window.nalarPageTitle(pageNames[viewName]);
       const appView = document.getElementById('appView');
@@ -1013,7 +1044,11 @@
         return;
       }
       if (window.renderLigaRank) window.renderLigaRank();
-      if (appSettings.notifications) showToast('Hebat! Kamu mendapatkan +' + amount + ' XP!');
+      if (appSettings.notifications) {
+        showToast(appSettings.language === 'en'
+          ? 'Great! You earned +' + amount + ' XP!'
+          : 'Hebat! Kamu mendapatkan +' + amount + ' XP!');
+      }
     }
 
     function openModal(title, htmlBody) {

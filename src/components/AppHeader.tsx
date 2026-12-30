@@ -12,11 +12,11 @@ export default function AppHeader() {
   return (
     <header id="topStatusBar" className="nalar-app-header">
       <button
-        aria-label="Buka Profil"
+        aria-label={t('appHeader.openProfile', locale)}
         className="top-status-stat nalar-app-header__profile"
         id="topProfileButton"
         onClick={() => window.navigateTo('profil')}
-        title="Buka Profil"
+        title={t('appHeader.openProfile', locale)}
         type="button"
       >
         <span className="nalar-app-header__avatar">
@@ -25,24 +25,24 @@ export default function AppHeader() {
         </span>
       </button>
       <button
-        aria-label="Buka kalender streak"
+        aria-label={t('appHeader.openStreak', locale)}
         className="top-status-stat nalar-app-header__stat"
         id="topStreakButton"
         onClick={() => window.openStreakCalendar()}
-        title="Buka kalender aktivitas belajar"
+        title={t('appHeader.openStreakTitle', locale)}
         type="button"
       >
         <span aria-hidden="true" className="nalar-app-header__flame" id="topStreakFlame" />
         <span id="topStreakCount">{currentStreak}</span>
       </button>
       <button
-        aria-label="Buka Energi Otak"
+        aria-label={t('appHeader.openEnergy', locale)}
         aria-controls="energyPopup"
         aria-haspopup="dialog"
         className="top-status-stat nalar-app-header__stat"
         id="topEnergyButton"
         onClick={() => window.dispatchEvent(new Event('nalar:open-energy'))}
-        title="Buka Energi Otak"
+        title={t('appHeader.openEnergy', locale)}
         type="button"
       >
         <span aria-hidden="true" className="nalar-app-header__energy-icon">
@@ -62,14 +62,14 @@ export default function AppHeader() {
         <span id="topEnergyText">{data.energy.isPlus ? '∞' : data.energy.current}</span>
       </button>
       <button
-        aria-label="Jelajahi NALAR Plus"
+        aria-label={t('appHeader.explorePlus', locale)}
         className="nalar-app-header__promo"
         onClick={() => window.navigateTo('plus')}
         type="button"
       >
         <b>NALAR Plus</b>
-        <small>Coba semua 6 mode Lab tanpa batas energi.</small>
-        <span>Jelajahi NALAR Plus</span>
+        <small>{t('appHeader.plusDescription', locale)}</small>
+        <span>{t('appHeader.explorePlus', locale)}</span>
       </button>
     </header>
   );

@@ -1,3 +1,6 @@
+// Fungsi: menyiapkan data, bahasa, dan jembatan global NALAR sebelum React dipasang.
+// Dipakai oleh: entry point halaman melalui Vite.
+// Data: membaca preferensi tersimpan melalui storage; menulis global NALAR, judul/bahasa dokumen, dan React ke #root.
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
@@ -22,6 +25,5 @@ window.nalarI18n = {
   translateLeagueRankName,
 };
 
-// Avoid StrictMode's development double-mount because the preserved legacy runtime
-// registers document-level listeners and is intentionally initialized once.
+// Runtime legacy memasang listener global, jadi entry point ini tidak memakai StrictMode agar inisialisasi tidak berulang.
 createRoot(rootElement).render(<App />);

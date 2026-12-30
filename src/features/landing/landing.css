@@ -12,7 +12,7 @@
   --color-muted: #62758F;
   --color-line: #DCE6F3;
   --font-primary: "Plus Jakarta Sans", sans-serif;
-  --container: 1320px;
+  --container: 1280px;
   --ease-out: cubic-bezier(.2,.75,.25,1);
   --ease-spring: cubic-bezier(.2,.85,.25,1.2);
   /* palette used by the supplied blue-owl SVG rig */
@@ -246,6 +246,7 @@ a.button.button-primary:active {
 }
 @media (max-width: 850px) {
   .container { width: min(100% - 44px,var(--container)); }
+  .feature-grid { grid-template-columns: 1fr; }
   .nav-shell { min-height: 72px; gap: 20px; }
   .brand { width: 128px; }
   .mobile-menu-toggle { width: 46px; height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-left: auto; border: 1px solid var(--color-line); border-radius: 12px; background: #fff; cursor: pointer; }
@@ -357,7 +358,13 @@ a.button.button-primary:active {
   .intro-layout { grid-template-columns: minmax(0,1fr) minmax(0,.95fr); gap: 76px; }
   .feature-grid { gap: 24px; }
   .feature-card { min-height: 330px; padding: 28px; gap: 28px; }
-  .feature-visual { height: 270px; }
+}
+
+@media (min-width: 1024px) {
+  /* Jaga ilustrasi dan teks kartu tetap di kolom masing-masing pada desktop. */
+  .feature-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .feature-visual { width: 100%; height: auto; aspect-ratio: 13 / 10; }
+  .feature-copy { width: 100%; }
 }
 
 
