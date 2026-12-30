@@ -3,6 +3,7 @@
  * Dipakai oleh: App.tsx sebagai shell halaman aplikasi.
  * Data: tidak membaca/menulis data langsung; memasang komponen yang memakai layanan NALAR dan memasukkan markup legacy ke DOM.
  */
+import { Fragment } from 'react';
 import LegacyElement from '../components/LegacyElement';
 import AppHeader from '../components/AppHeader';
 import AppNav from '../components/AppNav';
@@ -20,23 +21,27 @@ import Settings from './Settings';
 import NalarPlus from './NalarPlus';
 import Streak from './Streak';
 import Gameplay from './Gameplay';
+import { useNalarData } from '../data/useNalarData';
 
 // Input: tidak menerima props. Proses: mount semua view sekaligus lalu runtime mengatur view yang terlihat.
 // Hasil: kerangka aplikasi; efek samping: LegacyElement memasang markup statis untuk toast, modal, dan simbol.
 export default function LearningApp() {
+  const accountId = useNalarData().user?.id ?? 'anonymous';
   return (
     <div id="appView" className="flat-view" hidden>
       <LegacyElement tag="div" attributes={{ id: 'toastBox', className: 'toast-popup fixed top-4 left-1/2 z-50 bg-[#14294B] text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap border border-white/20' }} html={toast} />
       <AppHeader />
       <main id="mainScrollArea" className="scroll-area px-4 pt-1">
-        <LearningPath />
-        <NalarLab />
-        <Explore />
-        <Rank />
-        <Profile />
-        <Settings />
-        <NalarPlus />
-        <Streak />
+        <Fragment key={accountId}>
+          <LearningPath />
+          <NalarLab />
+          <Explore />
+          <Rank />
+          <Profile />
+          <Settings />
+          <NalarPlus />
+          <Streak />
+        </Fragment>
       </main>
       <BuildingSpriteDefinitions />
       <LegacyElement tag="svg" attributes={{ className: 'nav-symbol-defs', 'aria-hidden': 'true', focusable: 'false' }} html={navSymbols} />
@@ -49,7 +54,7 @@ export default function LearningApp() {
           html={profileDialog}
         />
       </div>
-      <Gameplay />
+      <Gameplay key={accountId} />
     </div>
   );
 }

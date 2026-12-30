@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import Button3D from '../../components/Button3D';
 import { buildingNames, type BuildingName } from '../../components/BuildingSprite';
@@ -15,6 +15,8 @@ const EMPTY_SNAPSHOT: NalarLearningPathSnapshot = {
 
 const MAP_WIDTH = 360;
 const MAP_SCALE = MAP_WIDTH / 430;
+const MAP_DESKTOP_RENDER_WIDTH = 520;
+const MAP_MOBILE_PAGE_WIDTH = 560;
 const NODE_GAP = 140;
 const FIRST_NODE_Y = 300;
 const ROUTE_EXIT_LENGTH = 96;
@@ -56,6 +58,7 @@ export default function LearningPath() {
   );
   const [mapScreenOpen, setMapScreenOpen] = useState(false);
   const [selectedNodeIndex, setSelectedNodeIndex] = useState<number | null>(null);
+  const [mapContainerWidth, setMapContainerWidth] = useState(0);
   const nodeRefs = useRef<Array<SVGGElement | null>>([]);
   const popupActionRef = useRef<HTMLButtonElement>(null);
   const mapCloseButtonRef = useRef<HTMLButtonElement>(null);
@@ -121,6 +124,32 @@ export default function LearningPath() {
   const mapHeight = lastPoint
     ? lastPoint.y + (isMobileMap ? ROUTE_EXIT_LENGTH + MAP_BOTTOM_PADDING : 70)
     : 0;
+  const originalRenderWidth = Math.min(
+    mapContainerWidth || MAP_WIDTH,
+    isMobileMap ? MAP_MOBILE_PAGE_WIDTH : MAP_DESKTOP_RENDER_WIDTH,
+  );
+  const mapViewBoxWidth = Math.max(
+    MAP_WIDTH,
+    (mapContainerWidth || MAP_WIDTH) * MAP_WIDTH / originalRenderWidth,
+  );
+  const mapViewBoxLeft = (MAP_WIDTH - mapViewBoxWidth) / 2;
+
+  useLayoutEffect(() => {
+    const map = mapRef.current;
+    if (!map) return undefined;
+    const updateWidth = () => {
+      const width = Math.round(map.getBoundingClientRect().width * 100) / 100;
+      if (width > 0) setMapContainerWidth(width);
+    };
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateWidth);
+      return () => window.removeEventListener('resize', updateWidth);
+    }
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(map);
+    return () => observer.disconnect();
+  }, [activeChapter?.id]);
   const route = points.reduce((path, point, index) => {
     if (index === 0) return `M${point.x} ${point.y}`;
     const previous = points[index - 1];
@@ -363,7 +392,7 @@ export default function LearningPath() {
               setSelectedNodeIndex(null);
             }}
             ref={mapRef}
-            style={{ aspectRatio: `${MAP_WIDTH} / ${mapHeight}` }}
+            style={{ aspectRatio: `${mapViewBoxWidth} / ${mapHeight}` }}
           >
             <svg
               aria-label={t('learningPath.cityRouteLabel', locale, {
@@ -372,30 +401,9 @@ export default function LearningPath() {
               })}
               className="jalur-city__svg"
               role="group"
-              viewBox={`0 0 ${MAP_WIDTH} ${mapHeight}`}
+              viewBox={`${mapViewBoxLeft} 0 ${mapViewBoxWidth} ${mapHeight}`}
             >
               <defs>
-                {/* NALAR | UBAH: tekstur tanah */}
-                <pattern
-                  height={26 * MAP_SCALE}
-                  id="jalur-field-texture"
-                  patternUnits="userSpaceOnUse"
-                  width={26 * MAP_SCALE}
-                >
-                  <circle cx={3 * MAP_SCALE} cy={4 * MAP_SCALE} r={1.1 * MAP_SCALE} fill="#9DC581" />
-                  <circle cx={16 * MAP_SCALE} cy={9 * MAP_SCALE} r={0.8 * MAP_SCALE} fill="#E2F3D2" />
-                  <circle cx={9 * MAP_SCALE} cy={19 * MAP_SCALE} r={0.9 * MAP_SCALE} fill="#A8CD8D" />
-                  <circle cx={22 * MAP_SCALE} cy={22 * MAP_SCALE} r={1.2 * MAP_SCALE} fill="#D8EDC6" />
-                  <circle cx={21 * MAP_SCALE} cy={2 * MAP_SCALE} r={0.6 * MAP_SCALE} fill="#8FBA73" />
-                </pattern>
-                <radialGradient id="jalur-patch-dark">
-                  <stop offset=".55" stopColor="#A9CF8C" stopOpacity=".75" />
-                  <stop offset="1" stopColor="#A9CF8C" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id="jalur-patch-light">
-                  <stop offset=".55" stopColor="#DCF0C9" stopOpacity=".85" />
-                  <stop offset="1" stopColor="#DCF0C9" stopOpacity="0" />
-                </radialGradient>
                 {/* NALAR | UBAH: kerikil hanya pada permukaan jalan */}
                 <pattern
                   height={18 * MAP_SCALE}
@@ -412,12 +420,12 @@ export default function LearningPath() {
                   id="jalur-road-surface-mask"
                   maskContentUnits="userSpaceOnUse"
                   maskUnits="userSpaceOnUse"
-                  x="0"
+                  x={mapViewBoxLeft}
                   y="0"
-                  width={MAP_WIDTH}
+                  width={mapViewBoxWidth}
                   height={mapHeight}
                 >
-                  <rect width={MAP_WIDTH} height={mapHeight} fill="#000" />
+                  <rect x={mapViewBoxLeft} width={mapViewBoxWidth} height={mapHeight} fill="#000" />
                   <path
                     d={mobileRouteEntry}
                     fill="none"
@@ -442,28 +450,10 @@ export default function LearningPath() {
                     />
                   ))}
                 </mask>
+                <clipPath id="jalur-map-content-clip">
+                  <rect width={MAP_WIDTH} height={mapHeight} />
+                </clipPath>
               </defs>
-              {/* NALAR | UBAH: warna dasar, bercak, dan titik tanah */}
-              <rect
-                fill="#C4E0AE"
-                width={MAP_WIDTH}
-                height={mapHeight}
-              />
-              {Array.from({ length: Math.ceil(mapHeight / (62 * MAP_SCALE)) }, (_, i) => (
-                <ellipse
-                  key={i}
-                  cx={(i * 157 * MAP_SCALE) % MAP_WIDTH}
-                  cy={(i * 263 * MAP_SCALE) % mapHeight}
-                  rx={(60 + (i % 5) * 16) * MAP_SCALE}
-                  ry={(26 + (i % 4) * 9) * MAP_SCALE}
-                  fill={`url(#jalur-patch-${i % 2 ? 'dark' : 'light'})`}
-                />
-              ))}
-              <rect
-                fill="url(#jalur-field-texture)"
-                width={MAP_WIDTH}
-                height={mapHeight}
-              />
               {/* NALAR | UBAH: lapisan warna jalan */}
               <g aria-hidden="true" fill="none" strokeLinecap="round">
                 <path
@@ -552,7 +542,8 @@ export default function LearningPath() {
                   />
                 ))}
                 <rect
-                  width={MAP_WIDTH}
+                  x={mapViewBoxLeft}
+                  width={mapViewBoxWidth}
                   height={mapHeight}
                   fill="url(#jalur-road-gravel)"
                   mask="url(#jalur-road-surface-mask)"
@@ -570,7 +561,11 @@ export default function LearningPath() {
                   strokeDasharray={`${2 * MAP_SCALE} ${16 * MAP_SCALE}`}
                 />
               </g>
-              <g className="jalur-city__props" aria-hidden="true">
+              <g
+                className="jalur-city__props"
+                aria-hidden="true"
+                clipPath="url(#jalur-map-content-clip)"
+              >
                 {points.map((point, index) => {
                   const propIndex = (activeChapter.id * 11 + index * 7) % LEARNING_PATH_PROPS.length;
                   const propX = point.x < 180 ? -35 : 255;

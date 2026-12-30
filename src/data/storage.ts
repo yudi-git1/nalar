@@ -13,6 +13,9 @@ import { getLeagueProgress } from './league';
 
 // ===== NALAR · Penyimpanan — Kunci versi dan nilai bawaan =====
 const STORAGE_KEY = 'nalar.data.v1';
+const ACCOUNT_STORAGE_PREFIX = `${STORAGE_KEY}.account.`;
+const DEVICE_SETTINGS_KEY = `${STORAGE_KEY}.device-settings`;
+const ACTIVE_USER_KEY = `${STORAGE_KEY}.active-user`;
 const LEGACY_KEYS = [
   'nalar-demo-session.v1',
   'nalar-demo-profile.v1',
@@ -142,6 +145,36 @@ function defaultData(now: number): NalarData {
     energy: { current: ENERGY_MAX, max: ENERGY_MAX, lastRefillAt: now, isPlus: false },
     settings: { ...DEFAULT_SETTINGS },
     onboarding: null,
+  };
+}
+
+function accountStorageKey(user: User): string {
+  return `${ACCOUNT_STORAGE_PREFIX}${encodeURIComponent(user.id.toLowerCase())}`;
+}
+
+function readDeviceSettings(storage: Storage): Pick<Settings, 'language' | 'audioEnabled'> | null {
+  const value = readJson(storage, DEVICE_SETTINGS_KEY);
+  if (!isRecord(value)) return null;
+  return {
+    language: asLocale(value.language, DEFAULT_SETTINGS.language),
+    audioEnabled: typeof value.audioEnabled === 'boolean' ? value.audioEnabled : DEFAULT_SETTINGS.audioEnabled,
+  };
+}
+
+function readActiveUser(storage: Storage): User | null {
+  const value = readJson(storage, ACTIVE_USER_KEY);
+  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.email !== 'string') return null;
+  return { id: value.id, email: value.email };
+}
+
+function accountData(data: NalarData): NalarData {
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      language: DEFAULT_SETTINGS.language,
+      audioEnabled: DEFAULT_SETTINGS.audioEnabled,
+    },
   };
 }
 
@@ -344,21 +377,89 @@ function cleanLegacyKeys(storage: Storage, email: string) {
 // ===== NALAR · Penyimpanan — Satu pintu baca/tulis state =====
 export function createNalarDataStore(storage: Storage, now = Date.now()): NalarDataBridge {
   const listeners = new Set<() => void>();
-  const canonical = parseCanonical(readJson(storage, STORAGE_KEY), now);
-  let state = migrateLegacy(storage, now, canonical);
+  const legacyCanonical = parseCanonical(readJson(storage, STORAGE_KEY), now);
+  const legacyState = migrateLegacy(storage, now, legacyCanonical);
+  let deviceSettings = readDeviceSettings(storage) || {
+    language: legacyState.settings.language,
+    audioEnabled: legacyState.settings.audioEnabled,
+  };
+  const activeUser = legacyState.user || readActiveUser(storage);
+  const accountValue = activeUser ? readJson(storage, accountStorageKey(activeUser)) : null;
+  const savedAccount = parseCanonical(accountValue, now);
+  let state = savedAccount || legacyState;
+  if (!activeUser) state = defaultData(now);
+  state = {
+    ...state,
+    user: activeUser ? { ...activeUser } : null,
+    settings: { ...state.settings, ...deviceSettings },
+  };
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(state));
-    cleanLegacyKeys(storage, state.user?.email || '');
+    storage.setItem(DEVICE_SETTINGS_KEY, JSON.stringify(deviceSettings));
+    if (state.user) storage.setItem(accountStorageKey(state.user), JSON.stringify(accountData(state)));
+    if (state.user) storage.setItem(ACTIVE_USER_KEY, JSON.stringify(state.user));
+    if (legacyCanonical || legacyState.user) storage.removeItem(STORAGE_KEY);
+    if (legacyState.user) cleanLegacyKeys(storage, legacyState.user.email);
   } catch (error) {
     console.error('Data lokal NALAR hasil migrasi belum dapat disimpan.', error);
   }
 
   function commit(next: NalarData) {
-    storage.setItem(STORAGE_KEY, JSON.stringify(next));
+    const nextDeviceSettings = {
+      language: next.settings.language,
+      audioEnabled: next.settings.audioEnabled,
+    };
+    storage.setItem(DEVICE_SETTINGS_KEY, JSON.stringify(nextDeviceSettings));
+    if (next.user) {
+      storage.setItem(accountStorageKey(next.user), JSON.stringify(accountData(next)));
+      storage.setItem(ACTIVE_USER_KEY, JSON.stringify(next.user));
+    } else {
+      storage.removeItem(ACTIVE_USER_KEY);
+    }
+    deviceSettings = nextDeviceSettings;
     state = next;
     listeners.forEach((listener) => listener());
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('nalar:data-change', { detail: state }));
+    }
+  }
+
+  function changeAccount(user: User | null, displayName?: string) {
+    const previousUserId = state.user?.id ?? null;
+    const nextUserId = user?.id ?? null;
+    if (previousUserId && state.user) {
+      storage.setItem(accountStorageKey(state.user), JSON.stringify(accountData(state)));
+    }
+
+    if (previousUserId === nextUserId) {
+      const nextProfileName = displayName?.trim().slice(0, 40);
+      commit({
+        ...state,
+        user: user ? { ...user } : null,
+        ...(nextProfileName ? { profile: { ...state.profile, displayName: nextProfileName } } : {}),
+      });
+      return;
+    }
+
+    const target = user
+      ? parseCanonical(readJson(storage, accountStorageKey(user)), now)
+      : null;
+    const nextState = target || defaultData(Date.now());
+    const fallbackName = user?.email.split('@')[0] || 'Pengguna NALAR';
+    commit({
+      ...nextState,
+      user: user ? { ...user } : null,
+      profile: {
+        ...nextState.profile,
+        displayName: target
+          ? nextState.profile.displayName
+          : displayName?.trim().slice(0, 40) || fallbackName,
+      },
+      settings: { ...nextState.settings, ...deviceSettings },
+    });
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('nalar:account-change', {
+        detail: { previousUserId, userId: nextUserId },
+      }));
     }
   }
 
@@ -390,20 +491,16 @@ export function createNalarDataStore(storage: Storage, now = Date.now()): NalarD
       return () => listeners.delete(listener);
     },
     setUser(user) {
-      replace({ user: user ? { ...user } : null });
+      if (user && (!user.id.trim() || !user.email.trim())) throw new Error('Identitas akun lokal tidak valid.');
+      changeAccount(user ? { id: user.id, email: user.email } : null);
     },
     setSessionUser(email, name) {
       const normalizedEmail = email.trim().slice(0, 120);
       if (!normalizedEmail) throw new Error('Alamat email sesi lokal tidak boleh kosong.');
-      const displayName = name?.trim().slice(0, 40);
-      commit({
-        ...state,
-        user: { id: `local-${encodeURIComponent(normalizedEmail.toLowerCase())}`, email: normalizedEmail },
-        profile: {
-          ...state.profile,
-          displayName: displayName || state.profile.displayName || normalizedEmail.split('@')[0],
-        },
-      });
+      changeAccount(
+        { id: `local-${encodeURIComponent(normalizedEmail.toLowerCase())}`, email: normalizedEmail },
+        name,
+      );
     },
     updateProfile(updates) {
       replace({ profile: { ...state.profile, ...updates } });

@@ -383,6 +383,29 @@
       }
     });
 
+    window.addEventListener('nalar:account-change', function () {
+      selectedProfileAvatar = '';
+      appSettings = loadAppSettings();
+      selectedSettingsLanguage = appSettings.language;
+      completedLearningSteps.clear();
+      learningActivityDates.clear();
+      passedChapterExams.clear();
+      activeChapterId = 1;
+      activeLearningStep = null;
+      loadLearningProgress();
+      applyAppLanguage();
+      hydrateSettingsControls();
+      syncDefaultProfileAvatarPicker();
+      applySavedProfileAvatar();
+      renderLearningPath();
+      renderStreakCalendar();
+      renderProfileRank();
+      updateAccountUI(window.nalarCloud?.getSession() || null, {
+        display_name: appSettings.displayName,
+        bio: window.nalarData.getSnapshot().profile.bio
+      });
+    });
+
     function hydrateSettingsControls() {
       const name = document.getElementById('settingDisplayName');
       const language = document.getElementById('settingLanguage');
@@ -1385,6 +1408,9 @@
 
     function loadLearningProgress() {
       const state = window.nalarData.getSnapshot();
+      completedLearningSteps.clear();
+      learningActivityDates.clear();
+      passedChapterExams.clear();
       state.progress.completedLevels.forEach(function (key) { completedLearningSteps.add(key); });
       state.streak.activityDates.forEach(function (dateKey) {
         if (isValidActivityDateKey(dateKey)) learningActivityDates.add(dateKey);
@@ -2055,23 +2081,21 @@
       );
     }
 
-    const rankBox = document.getElementById('rankBox');
-    if (rankBox) {
-      rankBox.addEventListener('click', function (event) {
-        const button = event.target.closest('button');
-        if (!button) return;
-        if (button.hasAttribute('data-rank-track')) {
-          selectedLigaRankTrack = Number(button.getAttribute('data-rank-track'));
-        } else if (button.hasAttribute('data-rank-tier')) {
-          selectedLigaRankTier = Number(button.getAttribute('data-rank-tier'));
-        } else if (button.hasAttribute('data-rank-shift')) {
-          selectedLigaRankTrack += Number(button.getAttribute('data-rank-shift'));
-        } else {
-          return;
-        }
-        renderLigaRank();
-      });
-    }
+    document.getElementById('appView')?.addEventListener('click', function (event) {
+      const target = event.target instanceof Element ? event.target : null;
+      const button = target?.closest('#rankBox button');
+      if (!button) return;
+      if (button.hasAttribute('data-rank-track')) {
+        selectedLigaRankTrack = Number(button.getAttribute('data-rank-track'));
+      } else if (button.hasAttribute('data-rank-tier')) {
+        selectedLigaRankTier = Number(button.getAttribute('data-rank-tier'));
+      } else if (button.hasAttribute('data-rank-shift')) {
+        selectedLigaRankTrack += Number(button.getAttribute('data-rank-shift'));
+      } else {
+        return;
+      }
+      renderLigaRank();
+    });
 
     Object.assign(window, {
       addXP: addXP,

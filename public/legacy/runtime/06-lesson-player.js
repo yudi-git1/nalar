@@ -150,6 +150,7 @@ function end(){const n=ex?12:tot,id=CT.ch.id,pk=id+':'+KEY,wasComplete=completed
  if(celebrate){$('lpBody').querySelectorAll('[data-count-to]').forEach((value,index)=>{const target=Number(value.dataset.countTo),prefix=value.dataset.countPrefix||'',suffix=value.dataset.countSuffix||'';if(!Number.isFinite(target))return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){value.textContent=prefix+target+suffix;return}const started=performance.now(),duration=1000;value.parentElement.style.setProperty('--lp-win-index',index);const tick=now=>{const progress=Math.min((now-started)/duration,1),eased=1-Math.pow(1-progress,3);value.textContent=prefix+Math.round(target*eased)+suffix;if(progress<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
  $('lpFt').className='lp-ft';$('lpFb').innerHTML='';const g=$('lpGo');g.className='lp-btn';g.disabled=false;g.textContent=ex&&!pz?'COBA LAGI':'SELESAI';mode='fin'}
 function close(){$('lpPlayer').hidden=true;$('lpSheet').hidden=true;document.documentElement.style.overflow='';activeLearningStep=null;brain.set(0);eShow()}
+window.addEventListener('nalar:account-change',function(){if(!$('lpPlayer').hidden||!$('lpSheet').hidden)close()});
 $('lpBody').onclick=e=>{if(e.target.id=='lpBk')return close();const o=e.target.closest('.lp-op');if(!o||lock)return;const q=Q[p];
  if(q.t=='p')return pair(o,q);
  const k=+o.dataset.k;

@@ -9,6 +9,7 @@ import AuthContainer from './features/auth/AuthContainer';
 import LearningApp from './pages/LearningApp';
 import GlobalOverlays from './components/GlobalOverlays';
 import EnergyPopup from './components/EnergyPopup';
+import { useNalarData } from './data/useNalarData';
 import './styles/index.css';
 
 // Urutan wajib dipertahankan karena setiap runtime berikutnya memakai global dari runtime sebelumnya.
@@ -38,6 +39,7 @@ function loadClassicScript(src: string): Promise<void> {
 // Hasil: antarmuka aplikasi; efek samping: listener/runtime global dan pesan error bila pemuatan gagal.
 export default function App() {
   const [runtimeError, setRuntimeError] = useState('');
+  const accountId = useNalarData().user?.id ?? 'anonymous';
 
   useEffect(() => {
     let active = true;
@@ -59,7 +61,7 @@ export default function App() {
       <AuthContainer />
       <LearningApp />
       <GlobalOverlays />
-      <EnergyPopup />
+      <EnergyPopup key={accountId} />
       {runtimeError && <div role="alert" className="nalar-runtime-error">Sebagian fitur gagal dimuat: {runtimeError}</div>}
     </>
   );
