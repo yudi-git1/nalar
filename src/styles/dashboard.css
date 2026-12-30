@@ -1218,8 +1218,8 @@
       vertical-align: -0.2em;
     }
 
-    #appView.flat-view,
-    #appView.flat-view #mainScrollArea {
+    #appView.flat-view:not(:has(#view-jalur.active)),
+    #appView.flat-view:not(:has(#view-jalur.active)) #mainScrollArea {
       background: #F5F8FE;
     }
 

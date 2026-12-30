@@ -12,6 +12,10 @@ const messages = {
   'settings.title': { id: 'Pengaturan', en: 'Settings' },
   'settings.done': { id: 'Selesai', en: 'Done' },
   'settings.account': { id: 'Akun', en: 'Account' },
+  'audio.inAppBrowserHint': {
+    id: 'Audio bermasalah. Buka di Chrome/Safari.',
+    en: 'Audio failed. Open in Chrome/Safari.',
+  },
   'settings.language': { id: 'Bahasa', en: 'Language' },
   'settings.indonesian': { id: 'Bahasa Indonesia', en: 'Indonesian' },
   'settings.english': { id: 'Inggris', en: 'English' },

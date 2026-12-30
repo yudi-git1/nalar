@@ -3,9 +3,17 @@
  * Dipakai oleh: komponen React dan runtime legacy melalui window.nalarSfx.play.
  * Data: membaca settings.audioEnabled dan file WAV; cache audio hanya berada di memori, tanpa menulis pengaturan.
  */
+import { t } from '../i18n';
+
 export type SfxName = 'correct' | 'wrong' | 'victory';
 
 const sfxNames: SfxName[] = ['correct', 'wrong', 'victory'];
+type WebkitAudioWindow = Window & { webkitAudioContext?: new () => AudioContext };
+type DecodeAudioDataWithCallbacks = (
+  data: ArrayBuffer,
+  onSuccess: (buffer: AudioBuffer) => void,
+  onError: (error: unknown) => void,
+) => Promise<AudioBuffer> | void;
 const playbackOffsets: Record<SfxName, number> = {
   correct: 0.01,
   wrong: 0.02,
@@ -19,9 +27,10 @@ const fallbackSounds: Record<SfxName, HTMLAudioElement> | null = typeof window =
       victory: createFallbackSound('victory'),
     };
 const decodedSounds = new Map<SfxName, AudioBuffer>();
+const pendingFallbackUnlocks = new Map<SfxName, () => void>();
 const debugEnabled = typeof window !== 'undefined'
   && new URLSearchParams(window.location.search).get('debugsfx') === '1';
-let audioContext = createAudioContext();
+let audioContext: AudioContext | null = null;
 let resumeInProgress: Promise<void> | null = null;
 let unlockRequested = false;
 let retryUntilRunning = false;
@@ -31,6 +40,10 @@ let retryTimer: number | null = null;
 let lastPlaybackPath = 'Belum diputar';
 let lastAudioError = '';
 let debugPanel: HTMLPreElement | null = null;
+let resumeRetryAttempts = 0;
+let lastInAppHintAt = 0;
+
+audioContext = createAudioContext();
 
 function setAudioError(error: unknown): void {
   lastAudioError = error instanceof Error ? error.message : String(error);
@@ -45,6 +58,7 @@ function updateDebugPanel(): void {
     `${name}: ${decodedSounds.has(name) ? 'siap' : 'belum siap'}`,
   ).join(' · ');
   debugPanel.textContent = [
+    `browser: ${navigator.userAgent || 'tidak diketahui'}`,
     `audioEnabled: ${state ? state.settings.audioEnabled : 'belum tersedia'}`,
     `context: ${contextState}`,
     `buffer: ${buffers}`,
@@ -80,10 +94,14 @@ function mountDebugPanel(): void {
 
 // Satu context dipakai bersama seluruh efek; bila API gagal, caller tetap memakai elemen audio cadangan.
 function createAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined' || !window.AudioContext) return null;
+  if (typeof window === 'undefined') return null;
+  const ContextConstructor = window.AudioContext ?? (window as WebkitAudioWindow).webkitAudioContext;
+  if (!ContextConstructor) return null;
   try {
-    const context = new window.AudioContext({ latencyHint: 'interactive' });
-    context.addEventListener('statechange', updateDebugPanel);
+    const context = window.AudioContext
+      ? new window.AudioContext({ latencyHint: 'interactive' })
+      : new ContextConstructor();
+    context.addEventListener('statechange', () => handleAudioContextStateChange(context));
     return context;
   } catch (error) {
     setAudioError(error);
@@ -124,7 +142,7 @@ function preloadSound(name: SfxName, context: AudioContext): void {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.arrayBuffer();
     })
-    .then((data) => context.decodeAudioData(data))
+    .then((data) => decodeSound(context, data))
     .then((buffer) => {
       if (audioContext !== context) return;
       decodedSounds.set(name, buffer);
@@ -141,6 +159,31 @@ function preloadSounds(context: AudioContext): void {
 }
 
 if (audioContext) preloadSounds(audioContext);
+
+function decodeSound(context: AudioContext, data: ArrayBuffer): Promise<AudioBuffer> {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const succeed = (buffer: AudioBuffer) => {
+      if (settled) return;
+      settled = true;
+      resolve(buffer);
+    };
+    const fail = (error: unknown) => {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    };
+    const decode = context.decodeAudioData as DecodeAudioDataWithCallbacks;
+    try {
+      const result = decode.call(context, data, succeed, fail);
+      if (result && typeof result.then === 'function') {
+        void result.then(succeed, fail);
+      }
+    } catch (error) {
+      fail(error);
+    }
+  });
+}
 
 function setPlaybackAudioSession(): void {
   if (typeof navigator === 'undefined') return;
@@ -175,38 +218,82 @@ function playSilentBuffer(context: AudioContext): void {
 function unlockFallbackSounds(): void {
   if (!fallbackSounds || fallbackUnlockAttempted) return;
   fallbackUnlockAttempted = true;
-  Object.values(fallbackSounds).forEach((sound) => {
+  sfxNames.forEach((name) => {
+    const sound = fallbackSounds[name];
+    if (pendingFallbackUnlocks.has(name)) return;
     const wasMuted = sound.muted;
     const previousTime = sound.currentTime;
     const restore = () => {
+      if (pendingFallbackUnlocks.get(name) !== restore) return;
+      pendingFallbackUnlocks.delete(name);
       try {
         sound.pause();
         sound.currentTime = previousTime;
+      } catch (error) {
+        setAudioError(error);
+        console.warn('Elemen audio cadangan NALAR tidak dapat dipulihkan.', error);
       } finally {
         sound.muted = wasMuted;
       }
     };
+    pendingFallbackUnlocks.set(name, restore);
     sound.muted = true;
     try {
-      void sound.play().then(restore).catch((error: unknown) => {
-        sound.muted = wasMuted;
-        fallbackUnlockAttempted = false;
-        setAudioError(error);
-      });
+      const playback = sound.play();
+      if (playback && typeof playback.then === 'function') {
+        void playback.then(restore, (error: unknown) => {
+          restore();
+          if (error instanceof DOMException && error.name === 'AbortError') return;
+          fallbackUnlockAttempted = false;
+          setAudioError(error);
+        });
+      } else {
+        restore();
+      }
     } catch (error) {
-      sound.muted = wasMuted;
+      restore();
       fallbackUnlockAttempted = false;
       setAudioError(error);
     }
   });
 }
 
+function clearResumeRetry(): void {
+  if (retryTimer === null) return;
+  window.clearTimeout(retryTimer);
+  retryTimer = null;
+}
+
 function scheduleResumeRetry(): void {
-  if (!unlockRequested || !retryUntilRunning || !audioContext || retryTimer !== null) return;
+  if (
+    !unlockRequested
+    || !retryUntilRunning
+    || !audioContext
+    || retryTimer !== null
+    || resumeRetryAttempts >= 4
+    || document.visibilityState !== 'visible'
+  ) return;
   retryTimer = window.setTimeout(() => {
     retryTimer = null;
+    resumeRetryAttempts += 1;
     attemptResumeAudioContext();
   }, 250);
+}
+
+function handleAudioContextStateChange(context: AudioContext): void {
+  if (audioContext !== context) return;
+  if (context.state === 'running') {
+    playSilentBuffer(context);
+    unlockRequested = false;
+    retryUntilRunning = false;
+    resumeRetryAttempts = 0;
+    clearResumeRetry();
+  } else if (context.state === 'closed') {
+    decodedSounds.clear();
+    silentContext = null;
+  }
+  updateDebugPanel();
+  scheduleResumeRetry();
 }
 
 function attemptResumeAudioContext(): void {
@@ -223,6 +310,8 @@ function attemptResumeAudioContext(): void {
     playSilentBuffer(context);
     unlockRequested = false;
     retryUntilRunning = false;
+    resumeRetryAttempts = 0;
+    clearResumeRetry();
     updateDebugPanel();
     return;
   }
@@ -265,6 +354,7 @@ function requestAudioUnlock(fromGesture = false): void {
   if (fromGesture) {
     unlockFallbackSounds();
     retryUntilRunning = true;
+    resumeRetryAttempts = 0;
   }
   unlockRequested = true;
   attemptResumeAudioContext();
@@ -273,28 +363,39 @@ function requestAudioUnlock(fromGesture = false): void {
 if (typeof window !== 'undefined') {
   mountDebugPanel();
   window.addEventListener('nalar:data-change', updateDebugPanel);
-  ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'click'].forEach((eventName) => {
+  ['pointerdown', 'touchstart'].forEach((eventName) => {
     window.addEventListener(eventName, () => requestAudioUnlock(true), { capture: true, passive: true });
   });
   window.addEventListener('keydown', () => requestAudioUnlock(true), true);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') requestAudioUnlock();
+    if (document.visibilityState === 'visible') {
+      requestAudioUnlock();
+    } else {
+      retryUntilRunning = false;
+      fallbackUnlockAttempted = false;
+      pendingFallbackUnlocks.forEach((restore) => restore());
+      clearResumeRetry();
+    }
   });
   window.addEventListener('pageshow', () => requestAudioUnlock());
+  window.addEventListener('pagehide', () => {
+    retryUntilRunning = false;
+    clearResumeRetry();
+  });
   window.setTimeout(updateDebugPanel, 0);
 }
 
 // Input: nama efek. Proses: cek setting, lalu mulai buffer siap atau gunakan fallback.
 // Hasil: pemutaran langsung tanpa menunggu fetch/decode dan jalur terakhir terlihat saat debug aktif.
 export function playSfx(name: SfxName): void {
-  if (!fallbackSounds || !window.nalarData?.getSnapshot().settings.audioEnabled) {
+  if (typeof window === 'undefined' || !window.nalarData?.getSnapshot().settings.audioEnabled) {
     lastPlaybackPath = 'audio dinonaktifkan';
     updateDebugPanel();
     return;
   }
   const buffer = decodedSounds.get(name);
   if (!audioContext || audioContext.state !== 'running' || !buffer) {
-    lastPlaybackPath = 'HTMLAudioElement';
+    lastPlaybackPath = fallbackSounds ? 'HTMLAudioElement' : 'HTMLAudioElement tidak tersedia';
     requestAudioUnlock();
     playFallbackSfx(name);
     return;
@@ -325,19 +426,48 @@ function playDecodedSfx(name: SfxName, buffer: AudioBuffer): void {
 // Hasil: bunyi cadangan langsung atau error tercatat; tidak mengubah setting audio.
 function playFallbackSfx(name: SfxName): void {
   const sound = fallbackSounds?.[name];
-  if (!sound) return;
+  if (!sound) {
+    lastPlaybackPath = 'HTMLAudioElement tidak tersedia';
+    const error = new Error('Elemen audio cadangan NALAR tidak tersedia.');
+    setAudioError(error);
+    showInAppBrowserHint();
+    return;
+  }
+  pendingFallbackUnlocks.get(name)?.();
   try {
     sound.currentTime = 0;
-    void sound.play().then(() => {
+    const playback = sound.play();
+    if (playback && typeof playback.then === 'function') {
+      void playback.then(() => {
+        lastPlaybackPath = 'HTMLAudioElement';
+        updateDebugPanel();
+      }, (error: unknown) => {
+        lastPlaybackPath = 'HTMLAudioElement (gagal)';
+        setAudioError(error);
+        console.warn(`Efek suara "${name}" tidak dapat diputar.`, error);
+        showInAppBrowserHint();
+      });
+    } else {
       lastPlaybackPath = 'HTMLAudioElement';
       updateDebugPanel();
-    }, (error: unknown) => {
-      setAudioError(error);
-      console.warn(`Efek suara "${name}" tidak dapat diputar.`, error);
-    });
+    }
   } catch (error) {
+    lastPlaybackPath = 'HTMLAudioElement (gagal)';
     setAudioError(error);
     console.warn(`Efek suara "${name}" tidak dapat diputar.`, error);
+    showInAppBrowserHint();
+  }
+}
+
+function showInAppBrowserHint(): void {
+  if (!/(WhatsApp|Instagram|TikTok|musical_ly|FBAN|FBAV|FB_IAB|Messenger|Line\/|Snapchat|; wv\))/i.test(navigator.userAgent)) return;
+  const now = Date.now();
+  if (now - lastInAppHintAt < 5000) return;
+  lastInAppHintAt = now;
+  const locale = window.nalarData?.getSnapshot().settings.language
+    ?? (document.documentElement.lang === 'en' ? 'en' : 'id');
+  if (typeof window.showToast === 'function') {
+    window.showToast(t('audio.inAppBrowserHint', locale));
   }
 }
 

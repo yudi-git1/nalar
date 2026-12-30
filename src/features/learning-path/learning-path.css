@@ -10,15 +10,9 @@
 
 #appView.flat-view:has(#view-jalur.active) #mainScrollArea {
   background-color: #C4E0AE;
-  background-image:
-    radial-gradient(ellipse 68px 34px at 78px 70px, rgba(220, 240, 201, .78) 0 55%, transparent 100%),
-    radial-gradient(ellipse 68px 34px at 282px 70px, rgba(169, 207, 140, .45) 0 55%, transparent 100%),
-    radial-gradient(ellipse 68px 34px at 78px 210px, rgba(169, 207, 140, .45) 0 55%, transparent 100%),
-    radial-gradient(ellipse 68px 34px at 282px 210px, rgba(220, 240, 201, .78) 0 55%, transparent 100%),
-    radial-gradient(circle, rgba(83, 131, 75, .12) 0 .7px, transparent 1.1px),
-    radial-gradient(circle, rgba(255, 255, 255, .62) 0 .7px, transparent 1px);
-  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 12px 12px;
-  background-size: 360px 280px, 360px 280px, 360px 280px, 360px 280px, 24px 24px, 31px 31px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='480'%20viewBox='0%200%20360%20480'%3E%3Cg%20fill='%23BBD7A5'%3E%3Cellipse%20cx='72'%20cy='92'%20rx='54'%20ry='18'/%3E%3Cellipse%20cx='282'%20cy='250'%20rx='60'%20ry='20'/%3E%3Cellipse%20cx='96'%20cy='398'%20rx='48'%20ry='16'/%3E%3C/g%3E%3Cpath%20fill='none'%20stroke='%237FA66B'%20stroke-width='5'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M28%2060%20l-5-14%20M37%2060%20v-18%20M46%2060%20l5-14%20M316%20142%20l-5-14%20M325%20142%20v-18%20M334%20142%20l5-14%20M46%20286%20l-5-14%20M55%20286%20v-18%20M64%20286%20l5-14%20M300%20412%20l-5-14%20M309%20412%20v-18%20M318%20412%20l5-14'/%3E%3Cpath%20fill='%23A4C58F'%20d='M150%2034%20q9-11%2015%200%20q6-11%2015%200%20q-15-5-30%200%20z%20M240%20108%20q9-11%2015%200%20q6-11%2015%200%20q-15-5-30%200%20z%20M20%20176%20q9-11%2015%200%20q6-11%2015%200%20q-15-5-30%200%20z%20M182%20214%20q9-11%2015%200%20q6-11%2015%200%20q-15-5-30%200%20z%20M310%20324%20q9-11%2015%200%20q6-11%2015%200%20q-15-5-30%200%20z%20M120%20340%20q9-11%2015%200%20q6-11%2015%200%20q-15-5-30%200%20z%20M206%20452%20q9-11%2015%200%20q6-11%2015%200%20q-15-5-30%200%20z'/%3E%3Cg%20fill='%23A9B7A0'%3E%3Cellipse%20cx='336'%20cy='48'%20rx='11'%20ry='3'/%3E%3Cellipse%20cx='130'%20cy='152'%20rx='8'%20ry='2'/%3E%3Cellipse%20cx='228'%20cy='366'%20rx='10'%20ry='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-position: top center;
+  background-size: 360px 480px;
   background-repeat: repeat;
   background-attachment: local;
 }
@@ -593,7 +587,7 @@
 
 @media (max-width: 767px) {
   #appView:has(#view-jalur.active) {
-    background: #D3E5BD;
+    background: #C4E0AE;
   }
 
   #appView:has(#view-jalur.active) #topStatusBar.nalar-app-header {
